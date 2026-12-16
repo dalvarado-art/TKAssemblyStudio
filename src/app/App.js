@@ -177,6 +177,7 @@ export class App {
   }
   async selectComponent(item){
     this.selectedId=item.id;this.library.setSelected(item.id);this.properties.render(item);
+    const inspector=document.querySelector('#properties-panel');inspector.hidden=false;this.root.classList.add('inspector-open');requestAnimationFrame(()=>this.viewer.sceneManager.resize());
     document.querySelector('#viewer-empty').hidden=true;document.querySelector('#active-model-label').textContent=item.name;
     document.querySelector('#viewer-loading').hidden=false;
     try{await this.viewer.load(item);document.querySelector('#scene-status').textContent='Modelo cargado';}
