@@ -1745,6 +1745,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       const baseNormal = hit.face.normal.clone().normalize();
       const axis = new THREE.Vector3();
       let samples = 0;
+      let referenceAxis = null;
       const triangles = Math.min(Math.floor(positions.count / 3), 3000);
       for (let i = 0; i < triangles; i++) {
         const k = i * 3;
@@ -1755,7 +1756,10 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         const normal = b.clone().sub(a).cross(d.clone().sub(a)).normalize();
         const cross = baseNormal.clone().cross(normal);
         if (cross.lengthSq() < 1e-5 || Math.abs(baseNormal.dot(normal)) > 0.985) continue;
-        axis.add(cross.normalize());
+        cross.normalize();
+        if (!referenceAxis) referenceAxis = cross.clone();
+        else if (cross.dot(referenceAxis) < 0) cross.negate();
+        axis.add(cross);
         samples++;
       }
       if (samples < 3 || axis.lengthSq() < 0.15) return null;
