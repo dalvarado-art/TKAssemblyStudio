@@ -1700,7 +1700,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       display: 'none', whiteSpace: 'nowrap'
     });
     document.body.appendChild(mateDetectionStatus);
-    function setMateDetectionStatus(kind) {
+    function setMateDetectionStatus(kind, feature = null) {
       const labels = {
         'cylindrical-axis': 'Eje cilíndrico aproximado',
         'cylindrical-bore-blind': 'Agujero ciego estimado · centro y eje',
@@ -1711,7 +1711,10 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         face: 'Centro de cara',
         surface: 'Superficie'
       };
-      mateDetectionStatus.textContent = labels[kind] || 'Superficie';
+      const base = labels[kind] || 'Superficie';
+      mateDetectionStatus.textContent = feature?.diameter
+        ? base + ' · Ø' + feature.diameter.toFixed(2) + ' u.'
+        : base;
       mateDetectionStatus.style.display = 'block';
     }
 
@@ -1983,7 +1986,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       const feature = resolveMateConnectorFeature(hit, clientX, clientY);
       matePreviewSnapKind = feature.kind;
       matePreviewCylinder = feature.feature ? feature : null;
-      setMateDetectionStatus(matePreviewSnapKind);
+      setMateDetectionStatus(matePreviewSnapKind, feature.feature);
       const worldNormal = feature.axis || hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize();
       const worldQuaternion = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), worldNormal);
       mateConnectorPreview.position.copy(feature.point);
