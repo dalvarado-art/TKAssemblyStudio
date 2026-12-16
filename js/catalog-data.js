@@ -24,5 +24,11 @@ export const HARDWARE_CATEGORIES = [
 
 // Se mantienen ambos exports para que los módulos actuales arranquen sin
 // cargar catálogos ni geometrías de K'NEX heredadas.
-export const PRELOADED_PARTS = [];
+export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
+  id: 'fastener_m3x' + length + '_phillips_ss', name: 'Tornillo M3 × ' + length + ' mm Phillips', category: 'Tornillería',
+  description: 'Tornillo métrico M3 de acero inoxidable, cabeza Phillips, acabado plateado. Longitud nominal: ' + length + ' mm.',
+  diameter: 3, nominalLength: length, headType: 'Phillips', material: 'Acero inoxidable', colorHex: '#C7CDD4',
+  materialColors: ['#C7CDD4', '#59616B'], materialOptions: { metalness: 0.88, roughness: 0.24 },
+  fallbackProcedural: 'm3_phillips_screw', fallbackPorts: [], rawOrientation: true, scale: 1
+}));
 export const KID_KNEX_PARTS = [];
