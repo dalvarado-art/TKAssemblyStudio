@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tk-assembly-studio-shell-v7';
+const CACHE_NAME = 'tk-assembly-studio-shell-v8';
 const APP_SHELL = [
   './',
   './index.html',
@@ -47,6 +47,7 @@ const APP_SHELL = [
   './modelos/tornilleria/tornillos/screw-m35.stl',
   './modelos/tornilleria/tornillos/screw-m36.stl',
   './modelos/tornilleria/tornillos/screw-m310.stl',
+  './modelos/tornilleria/tornillos/screw-m330.stl',
   './vendor/three/examples/jsm/exporters/GLTFExporter.js',
   './vendor/three/examples/jsm/utils/TextureUtils.js',
   './vendor/qr/qrcode.min.js',
