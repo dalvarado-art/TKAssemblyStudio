@@ -1,0 +1,36 @@
+{
+  "name": "tk-design-system",
+  "version": "1.3.0",
+  "license": "UNLICENSED",
+  "description": "Versioned framework-agnostic browser assets for Tecnikids applications.",
+  "entrypoints": {
+    "tokens": "tokens/tk-tokens.css",
+    "coreCss": "assets/tk-core.css",
+    "coreJs": "assets/tk-core.js",
+    "appShellCss": "assets/tk-app-shell.css",
+    "appShellJs": "assets/tk-app-shell.js",
+    "appHeaderCss": "assets/tk-app-header.css",
+    "appHeaderJs": "assets/tk-app-header.js",
+    "appFooterCss": "assets/tk-app-footer.css",
+    "appFooterJs": "assets/tk-app-footer.js"
+  },
+  "fonts": [
+    "Poppins 300",
+    "Poppins 400",
+    "Poppins 500",
+    "Poppins 600",
+    "Poppins 700"
+  ],
+  "components": {
+    "appShellFooter": "assets/tk-app-shell.css",
+    "pwaInstall": "assets/tk-app-shell.js",
+    "appHeader": "assets/tk-app-header.js",
+    "appFooter": "assets/tk-app-footer.js"
+  },
+  "compatibility": {
+    "browser": "Modern evergreen browsers",
+    "runtimeDependencies": [],
+    "buildStep": false
+  },
+  "distribution": "Private GitHub repository snapshot; vendor a versioned copy into consuming applications."
+}
