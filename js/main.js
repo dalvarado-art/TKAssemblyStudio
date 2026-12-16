@@ -4050,6 +4050,16 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         if (!matePickState.connectorA) { showToast('Primero selecciona el primer conector.', 'warning'); return; }
         beginMateConnectorPick('B');
       });
+      // Mantener Mates en la fila superior visible: la barra CAD secundaria puede quedar oculta en ciertos anchos/layouts.
+      const matesButton = document.getElementById('btnOpenMates');
+      const noteButton = document.getElementById('btnAddNote');
+      if (matesButton && noteButton && matesButton.parentElement !== noteButton.parentElement) {
+        matesButton.classList.remove('px-2.5', 'py-1', 'text-xs');
+        matesButton.classList.add('h-8', 'px-2.5', 'rounded-lg', 'text-xs', 'font-semibold', 'shrink-0');
+        matesButton.title = 'Abrir relaciones mecánicas (Mates)';
+        noteButton.insertAdjacentElement('afterend', matesButton);
+      }
+
       document.getElementById('btnOpenMates')?.addEventListener('click', () => {
         const modal = document.getElementById('matesModal');
         const selectA = document.getElementById('mateInstanceA');
