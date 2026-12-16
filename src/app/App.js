@@ -42,6 +42,8 @@ export class App {
       components:this.components,categories,onSelect:item=>this.selectComponent(item)
     });
     this.properties=new PropertiesPanel(root.querySelector('#properties-content'));
+    this.viewer.onTransformChange=()=>{if(this.currentProject){this.currentProject.placements=this.viewer.getPlacements();this.saveCurrentProject(false);}};
+    this.viewer.onSelectionChange=mesh=>{if(mesh){this.selectedId=mesh.userData.componentId||null;this.library.setSelected(this.selectedId);}};
     const input=root.querySelector('#stl-input');
     const open=()=>{input.click();};
     root.querySelector('#add-component').addEventListener('click',open);
@@ -61,6 +63,12 @@ export class App {
     root.querySelector('#home-list-view').addEventListener('click',()=>this.setHomeView('list'));
     input.addEventListener('change',async e=>{for(const file of [...e.target.files||[]])await this.importFile(file);input.value='';});
     root.querySelector('#view-home').addEventListener('click',()=>this.viewer.resetCamera());
+    const setView=view=>{this.viewer.setView(view);root.querySelectorAll('[id^="view-"]').forEach(button=>button.classList.toggle('is-active',button.id===`view-${view}`));};
+    root.querySelector('#view-iso').addEventListener('click',()=>setView('iso'));
+    root.querySelector('#view-top').addEventListener('click',()=>setView('top'));
+    root.querySelector('#view-front').addEventListener('click',()=>setView('front'));
+    root.querySelector('#transform-translate').addEventListener('click',()=>{this.viewer.setTransformMode('translate');root.querySelector('#transform-translate').classList.add('is-active');root.querySelector('#transform-rotate').classList.remove('is-active');});
+    root.querySelector('#transform-rotate').addEventListener('click',()=>{this.viewer.setTransformMode('rotate');root.querySelector('#transform-rotate').classList.add('is-active');root.querySelector('#transform-translate').classList.remove('is-active');});
     const grid=root.querySelector('#view-grid');
     grid.addEventListener('click',()=>{const visible=this.viewer.toggleGrid();grid.setAttribute('aria-pressed',String(visible));grid.classList.toggle('is-active',visible);});
     window.addEventListener('hashchange',()=>this.syncRoute());
@@ -122,6 +130,7 @@ export class App {
   async saveCurrentProject(askName=false){
     if(!this.currentProject)return;
     if(askName){const name=prompt('Nombre del ensamblaje:',this.currentProject.name);if(name===null)return;if(name.trim())this.currentProject.name=name.trim();}
+    this.currentProject.placements=this.viewer.getPlacements();
     this.currentProject.updatedAt=Date.now();
     this.projects=this.projects.map(p=>p.id===this.currentProject.id?this.currentProject:p);
     writeProjects(this.projects);this.renderHomeLibrary();
@@ -180,7 +189,7 @@ export class App {
     const inspector=document.querySelector('#properties-panel');inspector.hidden=false;this.root.classList.add('inspector-open');requestAnimationFrame(()=>this.viewer.sceneManager.resize());
     document.querySelector('#viewer-empty').hidden=true;document.querySelector('#active-model-label').textContent=item.name;
     document.querySelector('#viewer-loading').hidden=false;
-    try{await this.viewer.load(item);document.querySelector('#scene-status').textContent='Modelo cargado';}
+    try{await this.viewer.load(item,this.currentProject?.placements?.find(p=>p.id===item.id));document.querySelector('#scene-status').textContent='Modelo cargado';}
     catch(error){console.error(error);window.TKDesignSystem?.toast?.('No se pudo cargar el modelo STL.',{type:'error'});document.querySelector('#scene-status').textContent='Error al cargar';}
     finally{document.querySelector('#viewer-loading').hidden=true;}
     document.querySelector('#scene-piece-count').textContent=this.viewer.count;
