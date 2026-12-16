@@ -3493,9 +3493,10 @@ let catalogController, persistenceController, tools3DController, interfaceContro
             state.partsCatalog.push(part);
             // getPartGeometry centra cada malla individualmente. Reaplicamos
             // el centro original de su contorno para reconstruir el nesting.
-            await addPartInstanceToScene(part.id, {
-              position: Array.isArray(part.importPlacementCenter) ? part.importPlacementCenter : [0, 0, 0]
-            });
+            const importCenter = Array.isArray(part.importPlacementCenter)
+              ? new THREE.Vector3(...part.importPlacementCenter).applyAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2).toArray()
+              : [0, 0, 0];
+            await addPartInstanceToScene(part.id, { position: importCenter });
             createdParts.push(part);
           }
 
