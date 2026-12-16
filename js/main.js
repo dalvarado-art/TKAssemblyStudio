@@ -4234,6 +4234,12 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       document.getElementById('btnCancelMatePreview')?.addEventListener('click', () => cancelMatePreview(true));
       document.getElementById('btnAcceptMatePreview')?.addEventListener('click', () => {
         if (!pendingMatePreview) return;
+        stopMatePreviewAnimation();
+        matePreviewAnimationStart = 0;
+        restoreInstancePose(pendingMatePreview.moving, pendingMatePreview.originalPose);
+        pendingMatePreview.mate.params.angle = Number(document.getElementById('mateInitialAngle')?.value) || 0;
+        pendingMatePreview.mate.params.offset = Number(document.getElementById('mateInitialOffset')?.value) || 0;
+        solveMateSet(THREE, [pendingMatePreview.mate], state.sceneInstances);
         const mate = pendingMatePreview.mate;
         state.mates.push(mate);
         pendingMatePreview = null;
