@@ -9,6 +9,7 @@ import { createExportController } from './export.js';
 import { createQrShareController } from './qr-share.js?v=7';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { KNEX_COLORS, PRELOADED_PARTS, KID_KNEX_PARTS } from './catalog-data.js';
 import { createGreenConnectorGeometry, createGrey45ConnectorGeometry, createWhite8WayConnectorGeometry, createMediumGearGeometry, createSmallGearGeometry, createBlueRodGeometry, createM3PhillipsScrewGeometry } from './geometry-factories.js';
 import { db } from './storage/catalog-db.js';
@@ -377,20 +378,28 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       }
       let geom = null;
       let usedProceduralFallback = false;
-      usedProceduralFallback = true;
+      if (part.modelPath) {
+        const modelUrl = new URL(part.modelPath, document.baseURI);
+        const response = await fetch(modelUrl);
+        if (!response.ok) throw new Error(`No se pudo cargar el modelo ${part.modelPath} (${response.status}).`);
+        const buffer = await response.arrayBuffer();
+        geom = new STLLoader().parse(buffer);
+        if (!geom.attributes.normal) geom.computeVertexNormals();
+      } else {
+        usedProceduralFallback = true;
+      }
       // Geometrías provisionales para componentes sin modelo propio.
-      // La forma exacta se sustituirá cuando se incorpore el modelo del hardware.
-      if (part.fallbackProcedural === 'grey_45_connector') geom = createGrey45ConnectorGeometry();
-      else if (part.fallbackProcedural === 'white_8way_connector') geom = createWhite8WayConnectorGeometry();
-      else if (part.fallbackProcedural === 'medium_gear') geom = createMediumGearGeometry();
-      else if (part.fallbackProcedural === 'small_gear') geom = createSmallGearGeometry();
-      else if (part.fallbackProcedural === 'm3_phillips_screw') geom = createM3PhillipsScrewGeometry(part.nominalLength || 5);
-      else if (part.category === 'Actuadores') geom = new THREE.CylinderGeometry(8, 8, 22, 32);
-      else if (part.category === 'Sensores') geom = new THREE.BoxGeometry(22, 12, 18);
-      else if (part.category === 'Placas') geom = new THREE.BoxGeometry(42, 3, 28);
-      else if (part.category === 'Impresiones 3D') geom = new THREE.BoxGeometry(28, 12, 28);
-      else if (part.category === 'MDF') geom = new THREE.BoxGeometry(40, 3, 30);
-      else geom = new THREE.BoxGeometry(20, 12, 20);
+      if (!geom && part.fallbackProcedural === 'grey_45_connector') geom = createGrey45ConnectorGeometry();
+      else if (!geom && part.fallbackProcedural === 'white_8way_connector') geom = createWhite8WayConnectorGeometry();
+      else if (!geom && part.fallbackProcedural === 'medium_gear') geom = createMediumGearGeometry();
+      else if (!geom && part.fallbackProcedural === 'small_gear') geom = createSmallGearGeometry();
+      else if (!geom && part.fallbackProcedural === 'm3_phillips_screw') geom = createM3PhillipsScrewGeometry(part.nominalLength || 5);
+      else if (!geom && part.category === 'Actuadores') geom = new THREE.CylinderGeometry(8, 8, 22, 32);
+      else if (!geom && part.category === 'Sensores') geom = new THREE.BoxGeometry(22, 12, 18);
+      else if (!geom && part.category === 'Placas') geom = new THREE.BoxGeometry(42, 3, 28);
+      else if (!geom && part.category === 'Impresiones 3D') geom = new THREE.BoxGeometry(28, 12, 28);
+      else if (!geom && part.category === 'MDF') geom = new THREE.BoxGeometry(40, 3, 30);
+      else if (!geom) geom = new THREE.BoxGeometry(20, 12, 20);
       if (usedProceduralFallback && Array.isArray(part.fallbackPorts)) {
         part.ports = JSON.parse(JSON.stringify(part.fallbackPorts));
       }
