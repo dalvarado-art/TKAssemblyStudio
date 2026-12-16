@@ -166,6 +166,10 @@ export function createCloudSyncController(getContext) {
 
   async function ensureFirebaseReady() {
     if (auth && firestore && firebaseModules) return true;
+    if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
+      updateCloudStatusUI('signed_out');
+      return false;
+    }
     if (!navigator.onLine) {
       updateCloudStatusUI('offline');
       return false;
