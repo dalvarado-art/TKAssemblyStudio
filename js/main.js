@@ -385,6 +385,9 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         const buffer = await response.arrayBuffer();
         geom = new STLLoader().parse(buffer);
         if (!geom.attributes.normal) geom.computeVertexNormals();
+        // STLLoader genera geometría sin grupos; crear un grupo permite renderizarla
+        // también cuando el componente usa un arreglo de materiales.
+        if (!geom.groups.length) geom.addGroup(0, geom.index ? geom.index.count : geom.attributes.position.count, 0);
       } else {
         usedProceduralFallback = true;
       }
