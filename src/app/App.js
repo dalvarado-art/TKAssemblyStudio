@@ -165,11 +165,13 @@ export class App {
   async importFile(file){
     if(!file.name.toLowerCase().endsWith('.stl')){window.TKDesignSystem?.toast?.('Selecciona un archivo STL válido.',{type:'warning'});return;}
     if(!this.currentProject){this.createProject();}
-    const assetKey=this.currentProject.id;await storeAsset(assetKey,file);
-    const item={id:assetKey,name:file.name.replace(/\.stl$/i,''),category:'custom',description:'Modelo STL guardado en este ensamblaje.',format:'stl',file,size:file.size,source:'local'};
-    this.currentProject.assetKey=assetKey;this.currentProject.modelName=item.name;this.currentProject.updatedAt=Date.now();
+    const assetKey=crypto.randomUUID();await storeAsset(assetKey,file);
+    const item={id:assetKey,name:file.name.replace(/\.stl$/i,''),category:'custom',description:'Modelo físico STL del ensamblaje.',format:'stl',file,size:file.size,source:'local'};
+    this.currentProject.assets??=(this.currentProject.assetKey?[{key:this.currentProject.assetKey,name:this.currentProject.modelName||'Componente.stl'}]:[]);
+    this.currentProject.assets.push({key:assetKey,name:file.name,category:'custom'});this.currentProject.updatedAt=Date.now();
     this.projects=this.projects.map(p=>p.id===this.currentProject.id?this.currentProject:p);writeProjects(this.projects);
-    this.components=[item];this.library.setComponents(this.components);this.library.render();this.renderHomeLibrary();await this.selectComponent(item);
+    this.components.push(item);this.library.setComponents(this.components);this.library.render();this.renderHomeLibrary();await this.selectComponent(item);
+    document.querySelector('#viewer-empty').hidden=true;document.querySelector('#scene-piece-count').textContent=this.viewer.count;
   }
   async selectComponent(item){
     this.selectedId=item.id;this.library.setSelected(item.id);this.properties.render(item);
