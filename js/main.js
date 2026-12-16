@@ -1691,6 +1691,51 @@ let catalogController, persistenceController, tools3DController, interfaceContro
     mateConnectorPreview.add(matePreviewAxes, matePreviewPoint, matePreviewRing);
     scene.add(mateConnectorPreview);
 
+    const MATE_SNAP_RADIUS_PX = 16;
+    function resolveMateSnap(hit, clientX, clientY) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      const pointer = new THREE.Vector2(
+        ((clientX - rect.left) / rect.width) * 2 - 1,
+        -((clientY - rect.top) / rect.height) * 2 + 1
+      );
+      const geometry = hit.object.geometry;
+      const position = geometry?.attributes?.position;
+      const face = hit.face;
+      if (!position || !face) return { point: hit.point.clone(), kind: 'surface' };
+      const indices = [face.a, face.b, face.c];
+      const candidates = [];
+      const addCandidate = (a, b, kind) => {
+        const local = a.clone().add(b).multiplyScalar(0.5);
+        const world = local.applyMatrix4(hit.object.matrixWorld);
+        candidates.push({ point: world, kind });
+      };
+      indices.forEach(index => {
+        const local = new THREE.Vector3().fromBufferAttribute(position, index);
+        candidates.push({ point: local.applyMatrix4(hit.object.matrixWorld), kind: 'vertex' });
+      });
+      const vertices = indices.map(index => new THREE.Vector3().fromBufferAttribute(position, index));
+      addCandidate(vertices[0], vertices[1], 'edge-midpoint');
+      addCandidate(vertices[1], vertices[2], 'edge-midpoint');
+      addCandidate(vertices[2], vertices[0], 'edge-midpoint');
+      const center = vertices[0].clone().add(vertices[1]).add(vertices[2]).multiplyScalar(1 / 3)
+        .applyMatrix4(hit.object.matrixWorld);
+      candidates.push({ point: center, kind: 'face-center' });
+      let best = null;
+      let bestDistance = MATE_SNAP_RADIUS_PX;
+      for (const candidate of candidates) {
+        const projected = candidate.point.clone().project(activeCamera);
+        const dx = (projected.x - pointer.x) * rect.width / 2;
+        const dy = (projected.y - pointer.y) * rect.height / 2;
+        const distance = Math.hypot(dx, dy);
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          best = candidate;
+        }
+      }
+      return best || { point: hit.point.clone(), kind: 'surface' };
+    }
+
+    let matePreviewSnapKind = 'surface';
     function updateMateConnectorPreview(clientX, clientY) {
       if (!matePickState.active) {
         mateConnectorPreview.visible = false;
@@ -1704,14 +1749,15 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         mateConnectorPreview.visible = false;
         return;
       }
-      const instance = hit.object.userData.instance;
-      instance.mesh.updateMatrixWorld(true);
+      const snap = resolveMateSnap(hit, clientX, clientY);
+      matePreviewSnapKind = snap.kind;
       const worldNormal = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize();
       const worldQuaternion = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), worldNormal);
-      mateConnectorPreview.position.copy(hit.point);
+      mateConnectorPreview.position.copy(snap.point);
       mateConnectorPreview.quaternion.copy(worldQuaternion);
       matePreviewRing.quaternion.identity();
       matePreviewRing.position.set(0, 0, 0.15);
+      matePreviewRing.scale.setScalar(snap.kind === 'surface' ? 1 : 1.35);
       mateConnectorPreview.visible = true;
     }
     renderer.domElement.addEventListener('pointermove', event => {
@@ -1737,7 +1783,8 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       }
       const instance = hit.object.userData.instance;
       instance.mesh.updateMatrixWorld(true);
-      const worldPoint = hit.point.clone();
+      const snap = resolveMateSnap(hit, clientX, clientY);
+      const worldPoint = snap.point.clone();
       const localPoint = instance.mesh.worldToLocal(worldPoint.clone());
       const worldNormal = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize();
       const localNormal = worldNormal.clone().transformDirection(instance.mesh.matrixWorld.clone().invert()).normalize();
