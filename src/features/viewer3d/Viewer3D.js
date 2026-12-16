@@ -56,6 +56,7 @@ export class Viewer3D {
     this.sceneManager.controls.target.copy(sphere.center);
     this.sceneManager.controls.update();
   }
+  clear(){for(const mesh of this.objects.values()){mesh.geometry.dispose();mesh.material.dispose();}this.objects.clear();this.assembly.clear();this.currentObject=null;this.sceneManager.resetCamera();}
   resetCamera(){this.frameAssembly();}
   toggleGrid(){this.gridVisible=!this.gridVisible;this.sceneManager.grid.visible=this.gridVisible;return this.gridVisible;}
   get count(){return this.objects.size;}
