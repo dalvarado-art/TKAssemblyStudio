@@ -4,8 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#181C24" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="application-name" content="TK Assembly Studio" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="TK Assembly Studio" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="description" content="TK Assembly Studio — entorno de ensamblaje y visualización 3D de componentes Tecnikids." />
   <title>TK Assembly Studio | Tecnikids</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="./img/IsotipoTK-app-192.png" />
+  <link rel="apple-touch-icon" href="./img/IsotipoTK-app.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="stylesheet" href="./vendor/tk-design-system/1.3.0/tokens/tk-tokens.css" />
   <link rel="stylesheet" href="./vendor/tk-design-system/1.3.0/assets/tk-core.css" />
@@ -19,7 +27,7 @@
 </head>
 <body class="tk-ui">
   <div class="app-root">
-    <div data-tk-app-header='{"title":"TK Assembly Studio","subtitle":"3D ASSEMBLY WORKSPACE","status":"Diseña, organiza y ensambla componentes","navigation":[{"label":"Editor","href":"#workspace","active":true}],"showThemeToggle":true,"logout":false}'></div>
+    <div data-tk-app-header='{"logoLight":"./img/logo-modo-claro.svg","logoDark":"./img/logo-modo-oscuro.svg","title":"TK Assembly Studio","subtitle":"3D ASSEMBLY WORKSPACE","status":"Diseña, organiza y ensambla componentes","navigation":[{"label":"Editor","href":"#workspace","active":true}],"showThemeToggle":true,"logout":false}'></div>
     <main id="workspace" class="workspace">
       <aside class="library-panel" aria-label="Biblioteca de componentes">
         <div class="panel-heading">
