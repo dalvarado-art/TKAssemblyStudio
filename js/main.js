@@ -1786,12 +1786,13 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       return cached;
     }
 
-    function inferCylinderAxis(hit) {
+    function inferCylinderFeature(hit) {
       const geometry = hit.object.geometry;
       const features = getCylinderFeatureData(geometry);
       if (!features) return null;
-      const localHit = hit.point.clone().applyMatrix4(hit.object.matrixWorld.clone().invert());
-      const tolerance = Math.max(1, features.radius * 0.08);
+      const inverseWorld = hit.object.matrixWorld.clone().invert();
+      const localHit = hit.point.clone().applyMatrix4(inverseWorld);
+      const tolerance = Math.max(0.75, features.radius * 0.055);
       const toleranceSq = tolerance * tolerance;
       const base = hit.face.normal.clone().normalize();
       const bx = base.x, by = base.y, bz = base.z;
@@ -1817,9 +1818,74 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         samples++;
       }
       const axisLengthSq = ax*ax + ay*ay + az*az;
-      if (samples < 3 || axisLengthSq < 0.15) return null;
+      if (samples < 5 || axisLengthSq < 0.2) return null;
       const localAxis = new THREE.Vector3(ax, ay, az).normalize();
-      return localAxis.transformDirection(hit.object.matrixWorld).normalize();
+
+      // Estimate a circle in the plane perpendicular to the inferred axis.
+      // Radial normal directions intersect the plane at the axis centre.
+      const ref = Math.abs(localAxis.y) < 0.9
+        ? new THREE.Vector3(0, 1, 0)
+        : new THREE.Vector3(1, 0, 0);
+      const u = new THREE.Vector3().crossVectors(localAxis, ref).normalize();
+      const v = new THREE.Vector3().crossVectors(localAxis, u).normalize();
+      let suu = 0, suv = 0, svv = 0, su = 0, sv = 0, nSamples = 0;
+      const radialSamples = [];
+      const point = new THREE.Vector3();
+      const normal = new THREE.Vector3();
+      const maxDistance = Math.max(2, features.radius * 0.16);
+      for (let i = 0; i < triangleCount; i++) {
+        const t = i * 9, ni = i * 3;
+        point.set(
+          (vertices[t] + vertices[t + 3] + vertices[t + 6]) / 3,
+          (vertices[t + 1] + vertices[t + 4] + vertices[t + 7]) / 3,
+          (vertices[t + 2] + vertices[t + 5] + vertices[t + 8]) / 3
+        );
+        if (point.distanceTo(localHit) > maxDistance) continue;
+        normal.set(normals[ni], normals[ni + 1], normals[ni + 2]);
+        if (Math.abs(normal.dot(localAxis)) > 0.24) continue;
+        const nu = normal.dot(u), nv = normal.dot(v);
+        const lenSq = nu * nu + nv * nv;
+        if (lenSq < 0.3) continue;
+        const inv = 1 / Math.sqrt(lenSq);
+        const a = nu * inv, b = nv * inv;
+        const pu = point.dot(u), pv = point.dot(v);
+        // Circle centre c obeys: 2*p.c = |p|^2 - r^2, solved as a
+        // least-squares line intersection using outward radial normals.
+        radialSamples.push({ pu, pv, a, b, radius: point.distanceTo(localHit) });
+        suu += a * a; suv += a * b; svv += b * b;
+        su += a * (a * pu + b * pv);
+        sv += b * (a * pu + b * pv);
+        nSamples++;
+      }
+      const determinant = suu * svv - suv * suv;
+      if (nSamples < 8 || Math.abs(determinant) < 1e-5) {
+        return { axis: localAxis, center: null, radius: null, confidence: 'axis-only' };
+      }
+      const centerU = (su * svv - sv * suv) / determinant;
+      const centerV = (sv * suu - su * suv) / determinant;
+      const localCenter = u.clone().multiplyScalar(centerU).addScaledVector(v, centerV);
+      const radii = radialSamples.map(sample => Math.hypot(sample.pu - centerU, sample.pv - centerV));
+      const sorted = radii.slice().sort((a, b) => a - b);
+      const radius = sorted[Math.floor(sorted.length / 2)];
+      const residuals = radii.map(value => Math.abs(value - radius));
+      const meanResidual = residuals.reduce((sum, value) => sum + value, 0) / residuals.length;
+      const angularBins = new Set(radialSamples.map(sample => {
+        let angle = Math.atan2(sample.pv - centerV, sample.pu - centerU);
+        if (angle < 0) angle += Math.PI * 2;
+        return Math.floor(angle / (Math.PI * 2) * 12);
+      }));
+      const coverage = angularBins.size / 12;
+      const plausibleRadius = radius > 0.5 && radius < features.radius * 1.05;
+      const accurate = meanResidual < Math.max(0.45, radius * 0.055);
+      if (!plausibleRadius || !accurate || coverage < 0.42) {
+        return { axis: localAxis, center: null, radius: null, confidence: 'axis-only' };
+      }
+      return { axis: localAxis, center: localCenter, radius, confidence: 'circle-fit' };
+    }
+
+    function inferCylinderAxis(hit) {
+      return inferCylinderFeature(hit)?.axis?.clone()
+        .transformDirection(hit.object.matrixWorld).normalize() || null;
     }
 
     let matePreviewSnapKind = 'surface';
