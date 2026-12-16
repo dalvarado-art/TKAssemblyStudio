@@ -81,7 +81,7 @@ export function initMobileAndPwaSupport({ showToast } = {}) {
       panel.style.top = `${Math.min(rect.bottom + 6, window.innerHeight - panel.offsetHeight - 8)}px`;
     });
     panel.addEventListener('click', event => {
-      if (event.target.closest('#btnToggleLayersMenu, #layersDropdownMenu')) return;
+      if (event.target.closest('#btnToggleLayersMenu, #layersDropdownMenu, #matesToolbarMenu')) return;
       if (event.target.closest('button, label')) requestAnimationFrame(() => { menu.open = false; });
     });
     return { menu, panel };
