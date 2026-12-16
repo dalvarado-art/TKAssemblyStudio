@@ -30,7 +30,7 @@ export class App {
   constructor() {
     this.components=[...catalog]; this.selectedId=null;
     this.homeQuery='';this.homeCategory='all';this.homeSort='recent';this.homeView='grid';
-    this.projects=readProjects();this.currentProject=null;this.routeInitialized=false;
+    this.projects=readProjects();this.currentProject=null;this.openedFromHome=false;
   }
   mount(root) {
     if (!root) return;
@@ -46,8 +46,6 @@ export class App {
     const open=()=>{input.click();};
     root.querySelector('#add-component').addEventListener('click',open);
     root.querySelector('#empty-import').addEventListener('click',open);
-    root.querySelector('#import-from-home').addEventListener('click',()=>{this.createProject();});
-    root.querySelector('#home-empty-import').addEventListener('click',()=>this.createProject());
     root.querySelector('#new-assembly').addEventListener('click',()=>this.createProject());
     root.querySelector('#load-assembly').addEventListener('click',()=>root.querySelector('#project-file-input').click());
     root.querySelector('#project-file-input').addEventListener('change',e=>this.importProjectFile(e.target.files?.[0]));
@@ -73,7 +71,7 @@ export class App {
     grid.setAttribute('aria-pressed',String(view==='grid'));list.setAttribute('aria-pressed',String(view==='list'));
     this.renderHomeLibrary();
   }
-  navigate(route){const next=route==='home'?'#/home':`#/editor/${route}`;if(location.hash!==next)location.hash=next;else this.syncRoute();}
+  navigate(route){const next=route==='home'?'#/home':`#/editor/${route}`;if(route!=='home'&&(!location.hash||location.hash==='#/home'||location.hash==='#'))this.openedFromHome=true;if(location.hash!==next){history.pushState({tkAssemblyRoute:route==='home'?'home':'editor'},'',location.pathname+location.search+next);this.syncRoute();}else this.syncRoute();}
   async syncRoute(initial=false){
     const match=location.hash.match(/^#\/editor\/([^/]+)$/);
     if(!match){this.showHome(false);return;}
@@ -98,12 +96,12 @@ export class App {
   }
   showHome(updateRoute=true){
     document.querySelector('#workspace').hidden=true;document.querySelector('#home-screen').hidden=false;
-    this.currentProject=null;this.renderHomeLibrary();
+    this.currentProject=null;this.openedFromHome=false;this.renderHomeLibrary();
     if(updateRoute&&location.hash!=='#/home')history.replaceState(null,'',location.pathname+location.search+'#/home');
     window.scrollTo({top:0,behavior:'instant'});
   }
   goBackHome(){
-    if(history.state?.tkAssemblyRoute==='editor'){history.back();return;}
+    if(this.openedFromHome){history.back();return;}
     this.navigate('home');
   }
   async saveCurrentProject(askName=false){
@@ -130,8 +128,9 @@ export class App {
       const actions=document.createElement('div');actions.className='home-project-card__actions';
       const open=document.createElement('button');open.type='button';open.className='tk-btn tk-btn--primary';open.textContent='Abrir';open.addEventListener('click',()=>this.navigate(project.id));
       const rename=document.createElement('button');rename.type='button';rename.className='tk-btn tk-btn--secondary';rename.textContent='✎';rename.title='Renombrar';rename.addEventListener('click',()=>{const name=prompt('Nombre del ensamblaje:',project.name);if(name?.trim()){project.name=name.trim();project.updatedAt=Date.now();writeProjects(this.projects);this.renderHomeLibrary();}});
+      const exportButton=document.createElement('button');exportButton.type='button';exportButton.className='tk-btn tk-btn--secondary';exportButton.textContent='↓';exportButton.title='Exportar JSON';exportButton.addEventListener('click',()=>this.exportProject(project));
       const remove=document.createElement('button');remove.type='button';remove.className='tk-btn tk-btn--secondary';remove.textContent='⌫';remove.title='Eliminar';remove.addEventListener('click',()=>{if(!confirm(`¿Eliminar "${project.name}"?`))return;this.projects=this.projects.filter(p=>p.id!==project.id);if(this.currentProject?.id===project.id)this.currentProject=null;writeProjects(this.projects);this.renderHomeLibrary();});
-      body.append(title,meta,actions);actions.append(open,rename,remove);card.append(preview,body);return card;
+      body.append(title,meta,actions);actions.append(open,rename,exportButton,remove);card.append(preview,body);return card;
     }));
   }
   async importProjectFile(file){
