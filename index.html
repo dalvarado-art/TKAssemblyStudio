@@ -6,7 +6,7 @@
   <script>
     try {
       const activeModelId = new URLSearchParams(location.hash.slice(1)).get('model') ||
-        sessionStorage.getItem('tk_knex_active_model_id');
+        sessionStorage.getItem('tk_assembly_active_model_id');
       if (activeModelId) document.documentElement.classList.add('tk-restore-pending');
     } catch {}
   </script>
@@ -14,13 +14,13 @@
   <meta name="theme-color" content="#232833" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="K'nex Studio" />
+  <meta name="apple-mobile-web-app-title" content="TK Assembly Studio" />
   <link rel="manifest" href="./manifest.webmanifest?v=2" />
   <link rel="icon" type="image/png" sizes="192x192" href="./img/IsotipoTK-app-192.png?v=2" />
   <link rel="icon" type="image/png" sizes="512x512" href="./img/IsotipoTK-app.png?v=2" />
   <link rel="shortcut icon" href="./img/IsotipoTK-app-192.png?v=2" />
   <link rel="apple-touch-icon" href="./img/IsotipoTK-app.png?v=2" />
-  <title>TK K'nex 3D Studio — Simulador CAD & Ensamblaje</title>
+  <title>TK TK Assembly Studio — Simulador CAD & Ensamblaje</title>
   <link href="./styles/fonts.css" rel="stylesheet">
   
 
@@ -44,7 +44,7 @@
 </head>
 <body class="font-sans antialiased text-sm flex flex-col h-screen w-screen overflow-hidden overflow-x-hidden">
 
-  <!-- PANTALLA DE INICIO Y GESTIÓN DE MODELOS K'NEX (TECNIKIDS) -->
+  <!-- PANTALLA DE INICIO Y GESTIÓN DE MODELOS Hardware (TECNIKIDS) -->
   <div id="homeLobbyOverlay" class="fixed inset-0 z-40 min-h-[100dvh] w-full bg-[#181c24] dark:bg-[#181c24] flex flex-col overflow-y-auto transition-colors duration-200">
     <div id="lobbyShell" class="w-full max-w-[1120px] mx-auto px-3 py-4 sm:px-6 sm:py-0 flex-1 flex flex-col">
       <div>
@@ -59,7 +59,7 @@
             <div class="h-8 w-[1px] bg-slate-300 dark:bg-[#454f63]"></div>
             <div>
               <h1 class="font-bold text-lg sm:text-xl text-[#FFFFFF] tracking-tight leading-tight">
-                <span>TK K'nex</span> <span class="text-[#22c55e]">Studio</span>
+                <span>TK Assembly</span> <span class="text-[#22c55e]">Studio</span>
               </h1>
               <p id="lobbyCatalogTagline" class="lobby-catalog-tagline"><span>CONSTRUCCIÓN MECÁNICA 3D ·</span> <span id="lobbyPartsCount">30</span> <span>PIEZAS</span></p>
             </div>
@@ -79,7 +79,7 @@
               </svg>
               <span class="lobby-theme-label">Tema</span>
             </button>
-            <button id="btnLobbyInstallApp" data-install-app class="hidden h-8 w-8 rounded-xl bg-[#FFFFFF] dark:bg-[#2F3644] border border-slate-200 dark:border-[#454f63] text-[#2F3644] dark:text-[#FFFFFF] items-center justify-center" title="Instalar TK K'nex Studio" aria-label="Instalar aplicación">
+            <button id="btnLobbyInstallApp" data-install-app class="hidden h-8 w-8 rounded-xl bg-[#FFFFFF] dark:bg-[#2F3644] border border-slate-200 dark:border-[#454f63] text-[#2F3644] dark:text-[#FFFFFF] items-center justify-center" title="Instalar TK TK Assembly Studio" aria-label="Instalar aplicación">
               <svg class="w-4 h-4 text-[#2F3644] dark:text-[#FFFFFF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 17v3h14v-3"/></svg>
             </button>
           </div>
@@ -176,7 +176,7 @@
 
       <!-- Pie de Página Oficial Tecnikids -->
       <footer class="mt-auto pt-3 border-t border-slate-200 dark:border-[#394152] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-300/80">
-        <div class="lobby-footer-brand"><span>TK K'nex 3D Studio • Almacenamiento local automático</span><div id="lobbyFooterUtilities"></div></div>
+        <div class="lobby-footer-brand"><span>TK TK Assembly Studio • Almacenamiento local automático</span><div id="lobbyFooterUtilities"></div></div>
         <div class="flex items-center gap-2 font-medium">
           <a href="https://www.instagram.com/tecnikids.cr/" target="_blank" rel="noopener noreferrer" class="hover:text-[#567DF6] underline-offset-2 hover:underline transition">@tecnikids.cr</a>
           <span>•</span>
@@ -192,7 +192,7 @@
   <div id="renameModelModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-cad-panel border border-cad-border rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
       <div class="px-5 py-3.5 border-b border-cad-border flex items-center justify-between">
-        <h3 class="font-bold text-cad-text text-sm">Renombrar Armado K'nex</h3>
+        <h3 class="font-bold text-cad-text text-sm">Renombrar Armado TK Assembly</h3>
         <button id="btnCloseRenameModal" class="text-cad-muted hover:text-cad-text">✕</button>
       </div>
       <div class="p-5 space-y-3">
@@ -223,7 +223,7 @@
     </div>
   </div>
 
-  <!-- MODAL BOM (LISTA DE MATERIALES K'NEX) -->
+  <!-- MODAL BOM (LISTA DE MATERIALES Hardware) -->
   <div id="bomModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-cad-panel border border-cad-border rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
       <div class="px-5 py-3.5 border-b border-cad-border flex items-center justify-between">
@@ -256,7 +256,7 @@
     </div>
   </div>
 
-  <!-- MODAL GENERADOR DE MANUAL DE ARMADO PASO A PASO (ESTILO INSTRUCTIVO K'NEX + PDF) -->
+  <!-- MODAL GENERADOR DE MANUAL DE ARMADO PASO A PASO (ESTILO INSTRUCTIVO Hardware + PDF) -->
   <div id="manualBuilderModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
     <div id="manualModalDialog" class="bg-cad-panel border border-cad-border rounded-2xl w-full max-w-6xl h-[92vh] shadow-2xl flex flex-col overflow-hidden">
       <!-- Cabecera del Generador -->
@@ -266,7 +266,7 @@
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
           </div>
           <div>
-            <h3 class="font-bold text-cad-text text-sm leading-tight">Manual de Armado Paso a Paso — <span id="manualDocTitle" class="text-[#567DF6]">Modelo K'nex</span></h3>
+            <h3 class="font-bold text-cad-text text-sm leading-tight">Manual de Armado Paso a Paso — <span id="manualDocTitle" class="text-[#567DF6]">Modelo TK Assembly</span></h3>
           </div>
         </div>
 
@@ -283,7 +283,7 @@
         </div>
       </div>
 
-      <!-- Cuerpo Dividido: Organizador de Pasos (Izquierda) + Láminas Estilo Instructivo K'nex (Derecha) -->
+      <!-- Cuerpo Dividido: Organizador de Pasos (Izquierda) + Láminas Estilo Instructivo TK Assembly (Derecha) -->
       <div class="flex-1 flex flex-col md:flex-row overflow-hidden">
         <!-- Columna Izquierda: Organizador de Pasos -->
         <div id="manualBuilderControls" class="w-full md:w-80 border-b md:border-b-0 md:border-r border-cad-border bg-cad-bg/50 p-3 flex flex-col gap-2.5 shrink-0 max-h-56 md:max-h-none overflow-y-auto">
@@ -334,7 +334,7 @@
           <img src="img/IsotipoTK-color.png" alt="Tecnikids" class="w-8 h-8 rounded-lg object-contain shrink-0" />
           <div class="leading-none">
             <div class="font-bold text-xs sm:text-sm text-cad-text tracking-tight whitespace-nowrap">
-              TK K'nex <span class="text-[#567DF6]">Studio</span>
+              TK Assembly <span class="text-[#567DF6]">Studio</span>
             </div>
             <div id="workspaceBrandSubtitle" class="text-[10px] text-cad-muted font-medium mt-0.5">Tecnikids</div>
           </div>
@@ -343,7 +343,7 @@
         <div class="h-5 w-[1px] bg-cad-border mx-1"></div>
 
         <!-- Campo Editable Nombre del Proyecto -->
-        <input id="activeModelTitleInput" type="text" value="Armado K'nex #1" class="h-8 bg-slate-100 dark:bg-[#232833] hover:bg-slate-200/70 dark:hover:bg-[#323947] focus:bg-[#FFFFFF] dark:focus:bg-[#232833] border border-slate-300 dark:border-[#454f63] focus:border-[#567DF6] rounded-lg px-3 text-xs font-semibold text-[#2F3644] dark:text-[#FFFFFF] w-40 sm:w-48 focus:outline-none transition" title="Haz clic para renombrar este armado" />
+        <input id="activeModelTitleInput" type="text" value="Armado TK Assembly #1" class="h-8 bg-slate-100 dark:bg-[#232833] hover:bg-slate-200/70 dark:hover:bg-[#323947] focus:bg-[#FFFFFF] dark:focus:bg-[#232833] border border-slate-300 dark:border-[#454f63] focus:border-[#567DF6] rounded-lg px-3 text-xs font-semibold text-[#2F3644] dark:text-[#FFFFFF] w-40 sm:w-48 focus:outline-none transition" title="Haz clic para renombrar este armado" />
 
         <!-- Indicador Autoguardado (Píldora Verde) -->
         <span id="autosaveIndicator" class="h-7 inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 rounded-lg bg-[#13D18D]/18 dark:bg-[#e6fcf3] text-[#0b875b] border border-[#13D18D]/35 whitespace-nowrap">
@@ -411,7 +411,7 @@
         </button>
 
         <!-- Botón Generador de Manual de Armado Paso a Paso (PDF) -->
-        <button id="btnOpenManualBuilder" class="h-8 px-2.5 rounded-lg bg-[#13D18D]/15 hover:bg-[#13D18D]/25 border border-[#13D18D]/45 text-[#0ea870] dark:text-[#13D18D] text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap" title="Generar Manual de Armado Paso a Paso estilo K'nex y exportar a PDF">
+        <button id="btnOpenManualBuilder" class="h-8 px-2.5 rounded-lg bg-[#13D18D]/15 hover:bg-[#13D18D]/25 border border-[#13D18D]/45 text-[#0ea870] dark:text-[#13D18D] text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap" title="Generar Manual de Armado Paso a Paso estilo TK Assembly y exportar a PDF">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
           <span>Manual PDF</span>
         </button>
@@ -433,7 +433,7 @@
           </svg>
         </button>
 
-        <button id="btnInstallApp" data-install-app class="hidden h-8 w-8 rounded-lg bg-cad-surface hover:bg-cad-border border border-cad-border text-cad-text flex items-center justify-center transition shrink-0" title="Instalar TK K'nex Studio" aria-label="Instalar aplicación">
+        <button id="btnInstallApp" data-install-app class="hidden h-8 w-8 rounded-lg bg-cad-surface hover:bg-cad-border border border-cad-border text-cad-text flex items-center justify-center transition shrink-0" title="Instalar TK TK Assembly Studio" aria-label="Instalar aplicación">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 17v3h14v-3"/></svg>
         </button>
 
@@ -568,7 +568,7 @@
 
       <!-- Grupo Derecho: Acople Magnético, Paso de Cuadrícula y Cámara -->
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btnTogglePortSnap" class="px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-[#13D18D]/20 text-[#0ea870] dark:text-[#13D18D] border border-[#13D18D]/45 transition whitespace-nowrap" title="Acople magnético entre puertos K'NEX (Mantén ALT al arrastrar para desactivar temporalmente)">
+        <button id="btnTogglePortSnap" class="px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-[#13D18D]/20 text-[#0ea870] dark:text-[#13D18D] border border-[#13D18D]/45 transition whitespace-nowrap" title="Acople magnético entre puertos Hardware (Mantén ALT al arrastrar para desactivar temporalmente)">
           <span class="w-2 h-2 rounded-full bg-[#13D18D] snap-badge"></span>
           <span>Imán: ON</span>
         </button>
@@ -584,7 +584,7 @@
           </select>
           <span class="text-cad-border">|</span>
           <select id="selectRotStep" class="bg-transparent text-cad-text font-mono focus:outline-none cursor-pointer">
-            <option value="45" selected>45° (K'NEX)</option>
+            <option value="45" selected>45° (Hardware)</option>
             <option value="15">15°</option>
             <option value="90">90°</option>
             <option value="0">Libre</option>
@@ -613,7 +613,7 @@
         <div class="flex items-center gap-1.5">
           <button id="btnOpenUploadModal" class="px-2.5 py-1.5 rounded-lg bg-[#567DF6] hover:bg-[#466ee8] text-white font-semibold text-xs flex items-center gap-1 shadow-sm transition cursor-pointer">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-            Subir STL
+            Agregar componente
           </button>
           <button id="btnCollapseSidebarInner" class="p-1.5 rounded-lg bg-cad-surface hover:bg-cad-border text-cad-muted hover:text-cad-text border border-cad-border transition" title="Ocultar catálogo">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
@@ -623,16 +623,18 @@
 
       <!-- Buscador y Filtros -->
       <div class="p-2.5 border-b border-cad-border space-y-2 bg-cad-bg/40">
-        <input id="searchPartsInput" type="text" placeholder="Buscar pieza (ej. Eje, Conector)..." class="w-full px-3 py-1.5 rounded-lg bg-cad-bg border border-cad-border text-xs text-cad-text placeholder-cad-muted focus:outline-none focus:border-[#567DF6]" />
-        <div class="grid grid-cols-2 gap-1.5" role="group" aria-label="Seleccionar kit de piezas">
-          <button id="btnKitStandard" type="button" aria-pressed="true" class="px-2 py-2 rounded-lg border border-[#567DF6] bg-[#567DF6]/15 text-[#567DF6] text-xs font-semibold">K’NEX estándar</button>
-          <button id="btnKitKid" type="button" aria-pressed="false" class="px-2 py-2 rounded-lg border border-cad-border bg-cad-bg text-cad-muted text-xs font-semibold">Kid K’NEX</button>
+        <input id="searchPartsInput" type="text" placeholder="Buscar componente (ej. Servo, sensor, placa)..." class="w-full px-3 py-1.5 rounded-lg bg-cad-bg border border-cad-border text-xs text-cad-text placeholder-cad-muted focus:outline-none focus:border-[#567DF6]" />
+        <div class="hidden" aria-hidden="true">
+          <button id="btnKitStandard" type="button" aria-pressed="true" class="px-2 py-2 rounded-lg border border-[#567DF6] bg-[#567DF6]/15 text-[#567DF6] text-xs font-semibold">Hardware estándar</button>
+          <button id="btnKitKid" type="button" aria-pressed="false" class="px-2 py-2 rounded-lg border border-cad-border bg-cad-bg text-cad-muted text-xs font-semibold">Kid Hardware</button>
         </div>
         <select id="filterPartsCategory" aria-label="Filtrar piezas por categor&iacute;a" class="w-full px-3 py-1.5 rounded-lg bg-cad-bg border border-cad-border text-xs text-cad-text focus:outline-none focus:border-[#567DF6]">
           <option value="ALL">Todas las categorías</option>
-          <option value="Ejes">Ejes</option>
-          <option value="Conectores">Conectores</option>
-          <option value="Ruedas / Engranajes">Ruedas / Engranajes</option>
+          <option value="Actuadores">Actuadores</option>
+          <option value="Sensores">Sensores</option>
+          <option value="Placas">Placas</option>
+          <option value="Impresiones 3D">Impresiones 3D</option>
+          <option value="MDF">MDF</option>
           <option value="Otros">Otros</option>
         </select>
       </div>
@@ -742,7 +744,7 @@
         <div class="flex items-center justify-between border-b border-cad-border pb-2">
           <div class="flex items-center gap-2 truncate">
             <span id="qpColorDot" class="w-3 h-3 rounded-full shrink-0 border border-white/30"></span>
-            <span id="qpPartName" class="font-bold text-cad-text truncate">Pieza K'nex</span>
+            <span id="qpPartName" class="font-bold text-cad-text truncate">Pieza TK Assembly</span>
           </div>
           <button id="btnCloseQuickPopover" class="text-cad-muted hover:text-cad-text text-xs px-1 cursor-pointer">✕</button>
         </div>
@@ -857,7 +859,7 @@
       <div id="partSpecModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-cad-panel border border-cad-border rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden text-xs">
           <div class="px-4 py-3 border-b border-cad-border flex items-center justify-between">
-            <h3 class="font-bold text-cad-text text-sm">Ficha Técnica de Pieza K'nex</h3>
+            <h3 class="font-bold text-cad-text text-sm">Ficha Técnica de Pieza TK Assembly</h3>
             <button id="btnClosePartSpecModal" class="text-cad-muted hover:text-cad-text">✕</button>
           </div>
           <div id="partSpecModalBody" class="p-4 space-y-2.5 text-cad-text"></div>
@@ -945,7 +947,7 @@
         <div class="flex items-center justify-between mb-1.5">
           <span class="text-xs font-bold text-[#567DF6] flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-[#567DF6] animate-ping"></span>
-            Editor de Puertos K'NEX
+            Editor de Puertos Hardware
           </span>
           <span id="portCountBadge" class="text-[11px] font-mono bg-[#567DF6]/15 text-[#567DF6] px-2 py-0.5 rounded">0 puertos</span>
         </div>
@@ -975,7 +977,7 @@
     </main>
   </div>
 
-  <!-- MODAL PARA SUBIR NUEVO STL Y ASIGNAR COLOR K'NEX -->
+  <!-- MODAL PARA SUBIR NUEVO STL Y ASIGNAR COLOR Hardware -->
   <div id="uploadModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-cad-panel border border-cad-border rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
       <div class="px-5 py-3.5 border-b border-cad-border flex items-center justify-between">
@@ -1014,7 +1016,7 @@
 
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label class="text-xs font-medium text-cad-muted">Color Plástico K'NEX</label>
+            <label class="text-xs font-medium text-cad-muted">Color Plástico Hardware</label>
             <span id="selectedColorName" class="text-xs font-mono text-cad-text">Rojo (#ED1C24)</span>
           </div>
           <div class="flex flex-wrap items-center gap-2">
