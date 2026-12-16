@@ -7,8 +7,7 @@ export function createCatalogController(getContext) {
 
       const q = state.searchQuery.trim().toLowerCase();
       const filtered = state.partsCatalog.filter(p => {
-        const partKit = p.kit === 'kid-knex' ? 'kid-knex' : 'standard';
-        const matchKit = partKit === activeKit;
+        const matchKit = true;
         const matchCat = state.filterCategory === 'ALL' || p.category === state.filterCategory;
         const matchQuery = !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
         return matchKit && matchCat && matchQuery;
@@ -49,7 +48,7 @@ export function createCatalogController(getContext) {
       };
 
       if (state.filterCategory === 'ALL') {
-        const categoryOrder = ['Conectores', 'Ejes', 'Ruedas / Engranajes', 'Otros'];
+        const categoryOrder = ['Actuadores', 'Sensores', 'Placas', 'Impresiones 3D', 'MDF', 'Otros'];
         const groupedHtml = categoryOrder.map(cat => {
           const items = filtered.filter(p => p.category === cat);
           if (items.length === 0) return '';
@@ -192,7 +191,7 @@ export function createCatalogController(getContext) {
       ctx.fill();
     }
   function setActiveKit(kit) {
-    activeKit = kit === 'kid-knex' ? 'kid-knex' : 'standard';
+    activeKit = 'hardware';
     state.filterCategory = 'ALL';
     const categorySelect = document.getElementById('filterPartsCategory');
     if (categorySelect) categorySelect.value = 'ALL';
