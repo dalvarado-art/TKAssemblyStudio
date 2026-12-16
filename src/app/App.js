@@ -83,13 +83,19 @@ export class App {
     this.currentProject=project;this.showWorkspace(false);
     document.querySelector('#active-model-label').textContent=project.name;
     document.querySelector('#project-name').value=project.name;
-    if(project.assetKey&&!this.selectedId){
-      try{const blob=await readAsset(project.assetKey);if(blob){const file=new File([blob],project.modelName||'component.stl',{type:'model/stl'});const item={id:project.assetKey,name:project.modelName||'Componente',category:'custom',description:'Modelo recuperado del ensamblaje.',format:'stl',file,size:file.size,source:'local'};this.components=[item];this.library.setComponents(this.components);this.library.render();await this.selectComponent(item);}}
-      catch(error){console.error('No se pudo recuperar el modelo guardado',error);}
+    const assets=project.assets?.length?project.assets:(project.assetKey?[{key:project.assetKey,name:project.modelName||'Componente.stl'}]:[]);
+    if(assets.length&&!this.selectedId){
+      try{
+        this.components=[];
+        for(const asset of assets){const blob=await readAsset(asset.key);if(!blob)continue;const file=new File([blob],asset.name||'component.stl',{type:'model/stl'});this.components.push({id:asset.key,name:(asset.name||'Componente.stl').replace(/\\.stl$/i,''),category:asset.category||'custom',description:'Componente físico del ensamblaje.',format:'stl',file,size:file.size,source:'local'});}
+        this.library.setComponents(this.components);this.library.render();
+        for(const item of this.components)await this.selectComponent(item);
+      }catch(error){console.error('No se pudieron recuperar los modelos guardados',error);}
     }
+    document.querySelector('#scene-piece-count').textContent=this.viewer.count;
   }
   createProject(){
-    const now=Date.now();const project={id:crypto.randomUUID(),name:'Nuevo ensamblaje',createdAt:now,updatedAt:now,assetKey:null,modelName:null};
+    const now=Date.now();const project={id:crypto.randomUUID(),name:'Nuevo ensamblaje',createdAt:now,updatedAt:now,assets:[]};
     this.projects.unshift(project);writeProjects(this.projects);this.currentProject=project;
     document.querySelector('#project-name').value=project.name;
     this.renderHomeLibrary();this.navigate(project.id);
@@ -121,17 +127,17 @@ export class App {
   }
   renderHomeLibrary(){
     const grid=document.querySelector('#home-component-grid'),count=document.querySelector('#home-component-count');if(!grid||!count)return;
-    let items=this.projects.filter(p=>(this.homeCategory==='all'||(this.homeCategory==='with-model'?!!p.assetKey:!p.assetKey))&&(!this.homeQuery||p.name.toLocaleLowerCase().includes(this.homeQuery)));
+    let items=this.projects.filter(p=>(this.homeCategory==='all'||(this.homeCategory==='with-model'?!!(p.assets?.length||p.assetKey):!(p.assets?.length||p.assetKey)))&&(!this.homeQuery||p.name.toLocaleLowerCase().includes(this.homeQuery)));
     if(this.homeSort==='name-asc')items.sort((a,b)=>a.name.localeCompare(b.name,'es'));else if(this.homeSort==='name-desc')items.sort((a,b)=>b.name.localeCompare(a.name,'es'));else items.sort((a,b)=>b.updatedAt-a.updatedAt);
     count.textContent=`${items.length} guardados`;grid.classList.toggle('is-list',this.homeView==='list');
     if(!items.length){const empty=document.createElement('div');empty.className='home-empty';const icon=document.createElement('span');icon.className='home-empty__icon';icon.textContent='◇';const title=document.createElement('strong');title.textContent=this.projects.length?'No encontramos ensamblajes':'Aún no tienes ensamblajes';const p=document.createElement('p');p.textContent=this.projects.length?'Prueba con otro nombre o filtro.':'Crea un modelo nuevo para comenzar tu biblioteca de proyectos.';empty.append(icon,title,p);grid.replaceChildren(empty);return;}
     grid.replaceChildren(...items.map(project=>{
       const card=document.createElement('article');card.className='home-project-card';
       const preview=document.createElement('div');preview.className='home-project-card__preview';preview.textContent='TK 3D';
-      const pieces=document.createElement('span');pieces.className='home-project-card__pieces';pieces.textContent=project.assetKey?'1 modelo':'Vacío';preview.append(pieces);
+      const pieces=document.createElement('span');pieces.className='home-project-card__pieces';pieces.textContent=(project.assets?.length||(project.assetKey?1:0))+' piezas';preview.append(pieces);
       const body=document.createElement('div');body.className='home-project-card__body';
       const title=document.createElement('strong');title.textContent=project.name;
-      const meta=document.createElement('small');meta.textContent=`Actualizado: ${new Date(project.updatedAt).toLocaleString('es-CR')} · ${project.assetKey?'con modelo STL':'sin componentes'}`;
+      const meta=document.createElement('small');meta.textContent=`Actualizado: ${new Date(project.updatedAt).toLocaleString('es-CR')} · ${(project.assets?.length||(project.assetKey?1:0))+' componentes físicos'}`;
       const actions=document.createElement('div');actions.className='home-project-card__actions';
       const open=document.createElement('button');open.type='button';open.className='tk-btn tk-btn--primary';open.textContent='Abrir';open.addEventListener('click',()=>this.navigate(project.id));
       const rename=document.createElement('button');rename.type='button';rename.className='tk-btn tk-btn--secondary';rename.textContent='✎';rename.title='Renombrar';rename.addEventListener('click',()=>{const name=prompt('Nombre del ensamblaje:',project.name);if(name?.trim()){project.name=name.trim();project.updatedAt=Date.now();writeProjects(this.projects);this.renderHomeLibrary();}});
@@ -143,14 +149,17 @@ export class App {
   async importProjectFile(file){
     if(!file)return;
     try{const data=JSON.parse(await file.text());if(!data||data.format!=='tk-assembly-project'||!data.project)throw new Error('Formato de proyecto no válido');
-      const project={...data.project,id:crypto.randomUUID(),createdAt:Date.now(),updatedAt:Date.now()};if(data.model?.base64){const bytes=Uint8Array.from(atob(data.model.base64),c=>c.charCodeAt(0));const blob=new Blob([bytes],{type:'model/stl'});project.assetKey=project.id;project.modelName=data.model.name;await storeAsset(project.assetKey,blob);}
+      const project={...data.project,id:crypto.randomUUID(),createdAt:Date.now(),updatedAt:Date.now(),assets:[]};
+      const incoming=data.assets||(data.model?[data.model]:[]);
+      for(const asset of incoming){if(!asset.base64)continue;const bytes=Uint8Array.from(atob(asset.base64),c=>c.charCodeAt(0));const blob=new Blob([bytes],{type:'model/stl'});const key=crypto.randomUUID();await storeAsset(key,blob);project.assets.push({key,name:asset.name||'Componente.stl',category:asset.category||'custom'});}
       this.projects.unshift(project);writeProjects(this.projects);this.renderHomeLibrary();this.navigate(project.id);
     }catch(error){console.error(error);window.TKDesignSystem?.toast?.('No se pudo abrir el archivo JSON.',{type:'error'});}
     finally{document.querySelector('#project-file-input').value='';}
   }
   async exportProject(project){
-    const payload={format:'tk-assembly-project',version:1,project:{name:project.name,assetKey:project.assetKey||null,modelName:project.modelName||null}};
-    if(project.assetKey){const blob=await readAsset(project.assetKey);if(blob){const bytes=new Uint8Array(await blob.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));payload.model={name:project.modelName,base64:btoa(binary)};}}
+    const payload={format:'tk-assembly-project',version:2,project:{name:project.name},assets:[]};
+    const assets=project.assets?.length?project.assets:(project.assetKey?[{key:project.assetKey,name:project.modelName||'Componente.stl'}]:[]);
+    for(const asset of assets){const blob=await readAsset(asset.key);if(!blob)continue;const bytes=new Uint8Array(await blob.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));payload.assets.push({name:asset.name,category:asset.category||'custom',base64:btoa(binary)});}
     const url=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`${project.name.replace(/[^a-z0-9-_ ]/gi,'').trim()||'ensamblaje'}.json`;a.click();URL.revokeObjectURL(url);
   }
   async importFile(file){
@@ -169,6 +178,7 @@ export class App {
     try{await this.viewer.load(item);document.querySelector('#scene-status').textContent='Modelo cargado';}
     catch(error){console.error(error);window.TKDesignSystem?.toast?.('No se pudo cargar el modelo STL.',{type:'error'});document.querySelector('#scene-status').textContent='Error al cargar';}
     finally{document.querySelector('#viewer-loading').hidden=true;}
+    document.querySelector('#scene-piece-count').textContent=this.viewer.count;
     if(this.currentProject)this.saveCurrentProject(false);
   }
 }
