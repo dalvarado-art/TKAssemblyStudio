@@ -632,6 +632,7 @@
           <option value="Placas">Placas</option>
           <option value="Impresiones 3D">Impresiones 3D</option>
           <option value="MDF">MDF</option>
+          <option value="Acrílico">Acrílico</option>
           <option value="Tornillería">Tornillería</option>
           <option value="Otros">Otros</option>
         </select>
@@ -641,6 +642,8 @@
       <div id="partsCatalogList" class="flex-1 overflow-y-auto p-2.5 space-y-2">
         <!-- Renderizado dinámicamente -->
       </div>
+
+      <div class="px-2.5 pt-2"><button id="btnImportLaserDrawing" type="button" class="w-full py-2 px-3 rounded-lg bg-[#567DF6] hover:bg-[#466ee8] text-white text-xs font-semibold transition">＋ Importar MDF / Acrílico (SVG / DXF)</button></div>
 
       <!-- Pie de Biblioteca: Respaldo JSON -->
       <div class="p-2.5 border-t border-cad-border bg-cad-bg/60 flex items-center justify-between gap-2 text-xs">
@@ -1023,11 +1026,35 @@
     </section>
   </div>
 
+  <div id="laserDrawingModal" class="hidden fixed inset-0 z-[120] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="laserDrawingTitle">
+    <section class="w-full max-w-lg rounded-2xl border border-cad-border bg-cad-panel shadow-2xl overflow-hidden">
+      <header class="flex items-center justify-between px-5 py-4 border-b border-cad-border">
+        <div><h2 id="laserDrawingTitle" class="font-bold text-cad-text">Importar diseño para corte láser</h2><p class="text-xs text-cad-muted mt-1">SVG o DXF · Extrusión 3D</p></div>
+        <button id="btnCloseLaserDrawing" type="button" class="text-cad-muted hover:text-cad-text" aria-label="Cerrar">✕</button>
+      </header>
+      <div class="p-5 space-y-3">
+        <label class="block text-xs font-semibold text-cad-muted">Archivo de diseño</label>
+        <input id="laserDrawingFile" type="file" accept=".svg,.dxf,image/svg+xml,application/dxf" class="w-full text-xs text-cad-text file:mr-3 file:rounded-lg file:border-0 file:bg-cad-surface file:px-3 file:py-2 file:text-cad-text" />
+        <label class="block text-xs font-semibold text-cad-muted">Material</label>
+        <select id="laserMaterialType" class="w-full rounded-lg border border-cad-border bg-cad-bg px-3 py-2 text-sm text-cad-text"><option value="MDF">MDF</option><option value="Acrílico">Acrílico</option></select>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label for="laserThickness" class="block text-xs font-semibold text-cad-muted mb-1">Espesor (mm)</label><input id="laserThickness" type="number" min="0.5" max="30" step="0.5" value="3" class="w-full rounded-lg border border-cad-border bg-cad-bg px-3 py-2 text-sm text-cad-text" /></div>
+          <div><label for="laserColor" class="block text-xs font-semibold text-cad-muted mb-1">Color</label><input id="laserColor" type="color" value="#D9B887" class="w-full h-10 rounded-lg border border-cad-border bg-cad-bg p-1" /></div>
+        </div>
+        <div id="laserOpacityRow" class="hidden"><label for="laserOpacity" class="block text-xs font-semibold text-cad-muted mb-1">Transparencia del acrílico</label><input id="laserOpacity" type="range" min="0.15" max="1" step="0.05" value="0.55" class="w-full accent-[#567DF6]" /></div>
+        <div><label for="laserPartName" class="block text-xs font-semibold text-cad-muted mb-1">Nombre de la pieza</label><input id="laserPartName" type="text" placeholder="Ej. Soporte de sensor" class="w-full rounded-lg border border-cad-border bg-cad-bg px-3 py-2 text-sm text-cad-text" /></div>
+        <label class="flex items-start gap-2 rounded-lg bg-cad-bg/70 p-3 text-xs text-cad-muted"><input id="saveLaserPartLocally" type="checkbox" class="mt-0.5 accent-[#567DF6]" /><span><strong class="text-cad-text">Guardar también en Mis piezas locales</strong><br/>Si no lo marcas, la pieza solo formará parte de este proyecto.</span></label>
+        <p id="laserDrawingStatus" class="text-xs text-cad-muted" aria-live="polite">Selecciona un archivo SVG o DXF.</p>
+      </div>
+      <footer class="flex justify-end gap-2 px-5 py-3 border-t border-cad-border bg-cad-bg/50"><button id="btnCancelLaserDrawing" type="button" class="rounded-lg px-4 py-2 text-xs text-cad-muted hover:text-cad-text">Cancelar</button><button id="btnCreateLaserPart" type="button" disabled class="rounded-lg bg-[#567DF6] px-4 py-2 text-xs font-semibold text-white disabled:opacity-40">Crear pieza 3D</button></footer>
+    </section>
+  </div>
+
   <div id="toastContainer" class="fixed bottom-10 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col gap-2"></div>
 
   <!-- LÓGICA PRINCIPAL DE LA APLICACIÓN -->
   <script src="./vendor/qr/qrcode.min.js"></script>
-  <script type="module" src="./js/main.js?v=78"></script>
+  <script type="module" src="./js/main.js?v=79"></script>
   <div id="arViewerModal" class="hidden fixed inset-0 z-[100] bg-black/70 p-3 sm:p-6 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="arViewerTitle">
     <section class="relative w-full max-w-3xl rounded-2xl border border-cad-border bg-cad-surface shadow-2xl overflow-hidden">
       <header class="flex items-center gap-3 px-4 py-3 border-b border-cad-border">
