@@ -18,6 +18,7 @@ export const HARDWARE_CATEGORIES = [
   'Placas',
   'Impresiones 3D',
   'MDF',
+  'Tornillería',
   'Otros'
 ];
 
