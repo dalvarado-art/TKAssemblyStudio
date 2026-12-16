@@ -14,7 +14,7 @@ export function createCatalogController(getContext) {
       });
 
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="text-center py-8 text-xs text-cad-muted">No se encontraron piezas con ese filtro.</div>`;
+        container.innerHTML = `<div class="text-center py-8 text-xs text-cad-muted">Aún no hay componentes en esta categoría. El catálogo de hardware se irá incorporando progresivamente.</div>`;
         return;
       }
 
