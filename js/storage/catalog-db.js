@@ -1,6 +1,6 @@
 // 3. BASE DE DATOS INDEXEDDB (CATÁLOGO Y MODELOS AUTOGUARDADOS)
     // =========================================================================
-    const DB_NAME = 'KnexStudioDB_v2';
+    const DB_NAME = 'TKAssemblyStudioDB_v1';
     const STORE_NAME = 'custom_parts';
     const MODELS_STORE = 'saved_models';
 
