@@ -24,7 +24,9 @@ export function createMateRecord(type, instanceA, instanceB, params = {}) {
     params: {
       angle: Number(params.angle) || 0,
       offset: Number(params.offset) || 0,
-      enabled: true
+      enabled: true,
+      flipPrimary: Boolean(params.flipPrimary),
+      secondaryQuarter: Number(params.secondaryQuarter) || 0
     },
     createdAt: Date.now()
   };
@@ -40,8 +42,9 @@ function motionMatrix(type, params = {}) {
   const angle = THREE.MathUtils.degToRad(Number(params.angle) || 0);
   const offset = Number(params.offset) || 0;
   const rotation = new THREE.Matrix4().makeRotationZ(
-    type === 'revolute' || type === 'cylindrical' ? angle : 0
+    (type === 'revolute' || type === 'cylindrical' ? angle : 0) + (Number(params.secondaryQuarter) || 0) * Math.PI / 2
   );
+  if (params.flipPrimary) rotation.multiply(new THREE.Matrix4().makeRotationX(Math.PI));
   const translation = new THREE.Matrix4().makeTranslation(
     0, 0, type === 'slider' || type === 'cylindrical' ? offset : 0
   );
