@@ -3609,7 +3609,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
           return;
         }
         try {
-          const mate = createMateRecord(type, a, b);
+          const mate = createMateRecord(type, a, b, { angle: Number(document.getElementById('mateInitialAngle')?.value) || 0, offset: Number(document.getElementById('mateInitialOffset')?.value) || 0 });
           state.mates.push(mate);
           solveMateSet(THREE, [mate], state.sceneInstances);
           renderMateList();
@@ -3630,8 +3630,24 @@ let catalogController, persistenceController, tools3DController, interfaceContro
             const inst = state.sceneInstances.find(item => item.uid === uid);
             return state.partsCatalog.find(part => part.id === inst?.partId)?.name || 'Pieza';
           };
-          return `<div class="flex items-center justify-between gap-2 rounded-lg border border-cad-border bg-cad-bg p-2"><div class="min-w-0"><strong class="block truncate">${MATE_TYPES[mate.type]?.label || mate.type}</strong><span class="text-[10px] text-cad-muted">${name(mate.instanceAUid)} ↔ ${name(mate.instanceBUid)}</span></div><button type="button" data-delete-mate="${mate.id}" class="rounded px-2 py-1 text-[#ED6762] hover:bg-[#ED6762]/10">Eliminar</button></div>`;
+          return `<div class="rounded-lg border border-cad-border bg-cad-bg p-2 space-y-2"><div class="flex items-center justify-between gap-2"><div class="min-w-0"><strong class="block truncate">${MATE_TYPES[mate.type]?.label || mate.type}</strong><span class="text-[10px] text-cad-muted">${name(mate.instanceAUid)} ↔ ${name(mate.instanceBUid)}</span></div><button type="button" data-delete-mate="${mate.id}" class="rounded px-2 py-1 text-[#ED6762] hover:bg-[#ED6762]/10">Eliminar</button></div>${mate.type === 'revolute' || mate.type === 'cylindrical' ? `<label class="block text-[10px] text-cad-muted">Ángulo <span>${mate.params.angle}°</span><input data-mate-angle="${mate.id}" type="range" min="-180" max="180" step="1" value="${mate.params.angle}" class="w-full accent-[#567DF6]"></label>` : ''}${mate.type === 'slider' || mate.type === 'cylindrical' ? `<label class="block text-[10px] text-cad-muted">Desplazamiento <span>${mate.params.offset.toFixed(1)} mm</span><input data-mate-offset="${mate.id}" type="range" min="-100" max="100" step="0.5" value="${mate.params.offset}" class="w-full accent-[#567DF6]"></label>` : ''}</div>`;
         }).join('') || '<p class="text-xs text-cad-muted">Todavía no hay relaciones.</p>';
+        list.querySelectorAll('[data-mate-angle]').forEach(input => input.addEventListener('input', () => {
+          const mate = state.mates.find(item => item.id === input.dataset.mateAngle);
+          if (!mate) return;
+          mate.params.angle = Number(input.value);
+          const label = input.previousElementSibling?.querySelector('span');
+          if (label) label.textContent = `${mate.params.angle}°`;
+          solveMateSet(THREE, [mate], state.sceneInstances);
+        }));
+        list.querySelectorAll('[data-mate-offset]').forEach(input => input.addEventListener('input', () => {
+          const mate = state.mates.find(item => item.id === input.dataset.mateOffset);
+          if (!mate) return;
+          mate.params.offset = Number(input.value);
+          const label = input.previousElementSibling?.querySelector('span');
+          if (label) label.textContent = `${mate.params.offset.toFixed(1)} mm`;
+          solveMateSet(THREE, [mate], state.sceneInstances);
+        }));
         list.querySelectorAll('[data-delete-mate]').forEach(button => button.addEventListener('click', () => {
           state.mates = state.mates.filter(mate => mate.id !== button.dataset.deleteMate);
           renderMateList();
