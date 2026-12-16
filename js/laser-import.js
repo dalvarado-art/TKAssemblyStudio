@@ -243,7 +243,7 @@ function parseDxf(text) {
     // DXF R12 suele repetir vértices consecutivos y cerrar repitiendo el primero.
     // Esos microsegmentos provocan autointersecciones falsas en la triangulación.
     let vertices = [];
-    for ( (const vertex) of inputVertices) {
+    for (const vertex of inputVertices) {
       const previous = vertices[vertices.length - 1];
       if (!previous || Math.hypot(vertex.x - previous.x, vertex.y - previous.y) > 0.01) {
         vertices.push({ ...vertex });
