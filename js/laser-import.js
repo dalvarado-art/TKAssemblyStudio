@@ -465,11 +465,30 @@ export function importLaserDrawing(THREERef, text, fileName, materialType, thick
   if (!loops) throw new Error('Formato no compatible. Selecciona un archivo SVG o DXF.');
   const shapes = loopsToShapes(loops);
   if (!shapes.length) throw new Error('No fue posible construir superficies a partir de los contornos.');
-  const geometry = new THREERef.ExtrudeGeometry(shapes, { depth: Number(thickness) || DEFAULT_THICKNESS, bevelEnabled: false, curveSegments: 16, steps: 1 });
-  geometry.computeVertexNormals();
-  const positions = Array.from(geometry.attributes.position.array);
-  const index = geometry.index ? Array.from(geometry.index.array) : null;
-  return { geometryData: { positions, index }, sourceFormat: ext.toUpperCase(), thickness: Number(thickness) || DEFAULT_THICKNESS, sourceName: fileName, materialType };
+
+  const depth = Number(thickness) || DEFAULT_THICKNESS;
+  const pieces = shapes.map((shape, pieceIndex) => {
+    const geometry = new THREERef.ExtrudeGeometry(shape, {
+      depth, bevelEnabled: false, curveSegments: 16, steps: 1
+    });
+    geometry.computeVertexNormals();
+    return {
+      pieceIndex,
+      geometryData: {
+        positions: Array.from(geometry.attributes.position.array),
+        index: geometry.index ? Array.from(geometry.index.array) : null
+      }
+    };
+  });
+
+  return {
+    pieces,
+    pieceCount: pieces.length,
+    sourceFormat: ext.toUpperCase(),
+    thickness: depth,
+    sourceName: fileName,
+    materialType
+  };
 }
 
 export function geometryFromStoredData(THREERef, data) {
