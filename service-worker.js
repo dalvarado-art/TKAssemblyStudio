@@ -1,4 +1,4 @@
-const CACHE_NAME = 'knex-studio-shell-v110';
+const CACHE_NAME = 'tk-assembly-studio-shell-v1';
 const APP_SHELL = [
   './',
   './index.html',
@@ -43,50 +43,10 @@ const APP_SHELL = [
   './vendor/three/build/three.module.js',
   './vendor/three/examples/jsm/controls/OrbitControls.js',
   './vendor/three/examples/jsm/controls/TransformControls.js',
-  './vendor/three/examples/jsm/loaders/STLLoader.js',
   './vendor/three/examples/jsm/exporters/GLTFExporter.js',
   './vendor/three/examples/jsm/utils/TextureUtils.js',
   './vendor/qr/qrcode.min.js',
   './vendor/qr/jsQR.js',
-  './modelos/acomple-azul-con-azul.stl',
-  './modelos/Kid Knex/kid-conector-verde.stl',
-  './modelos/Kid Knex/kid-eje-amarillo.stl',
-  './modelos/Kid Knex/kid-eje-azul.stl',
-  './modelos/Kid Knex/kid-eje-blanco.stl',
-  './modelos/Kid Knex/kid-eje-morado-flexible.stl',
-  './modelos/Kid Knex/kid-eje-naranja.stl',
-  './modelos/Kid Knex/kid-eje-rojo-flexible.stl',
-  './modelos/Kid Knex/kid-eje-verde.stl',
-  './modelos/Kid Knex/kid-pico.stl',
-  './modelos/acomple-gris-con-gris.stl',
-  './modelos/acople-gris-con-azul.stl',
-  './modelos/bisagra-azul-negra.stl',
-  './modelos/caucho-jumbo.stl',
-  './modelos/caucho-mediano.stl',
-  './modelos/caucho-pequeno.stl',
-  './modelos/clip-beige-de-seguridad.stl',
-  './modelos/conector-amarillo.stl',
-  './modelos/conector-azul-con-acople.stl',
-  './modelos/conector-blanco.stl',
-  './modelos/conector-gris-a-45.stl',
-  './modelos/conector-gris-con-acople.stl',
-  './modelos/conector-morado.stl',
-  './modelos/conector-naranja.stl',
-  './modelos/conector-rojo.stl',
-  './modelos/conector-verde.stl',
-  './modelos/eje-amarilo.stl',
-  './modelos/eje-azul.stl',
-  './modelos/eje-blanco.stl',
-  './modelos/eje-gris.stl',
-  './modelos/eje-rojo.stl',
-  './modelos/eje-verde-flexible.stl',
-  './modelos/eje-verde.stl',
-  './modelos/engrane-amarillo-grande.stl',
-  './modelos/engrane-amarillo-mediano.stl',
-  './modelos/engrane-azul-pequeno.stl',
-  './modelos/espaciador-celeste.stl',
-  './modelos/polea-grande.stl',
-  './modelos/polea-pequena.stl'
 ];
 
 self.addEventListener('install', event => {
@@ -101,7 +61,7 @@ self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(
-        keys.filter(key => key.startsWith('knex-studio-shell-') && key !== CACHE_NAME)
+        keys.filter(key => key.startsWith('tk-assembly-studio-shell-') && key !== CACHE_NAME)
           .map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
