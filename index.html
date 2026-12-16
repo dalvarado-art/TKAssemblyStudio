@@ -86,6 +86,34 @@
         <div id="viewer" class="viewer">
           <div class="viewer-grid"></div>
           <div class="viewer-axis"><span>X</span><span>Y</span><span>Z</span></div>
+          <div class="viewer-navigation" aria-label="Navegación de cámara">
+            <div class="viewer-nav-card">
+              <div class="viewer-cube" role="group" aria-label="Cubo de orientación">
+                <button class="viewer-cube-face viewer-cube-face--top" data-camera-view="top" type="button" aria-label="Vista superior">TOP</button>
+                <button class="viewer-cube-face viewer-cube-face--front" data-camera-view="front" type="button" aria-label="Vista frontal">FRONT</button>
+                <button class="viewer-cube-face viewer-cube-face--right" data-camera-view="right" type="button" aria-label="Vista derecha">RIGHT</button>
+              </div>
+              <button id="viewer-cube-iso" class="viewer-cube-iso" type="button">3D ISO</button>
+            </div>
+            <button id="viewer-ar" class="viewer-ar" type="button" title="Ver el ensamblaje en realidad aumentada">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5v8l-9 5-9-5V8l9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>
+              <span>Ver en AR</span>
+            </button>
+            <div class="viewer-quick-controls">
+              <button id="viewer-home" type="button" aria-label="Vista inicial" title="Vista inicial">
+                <svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-6h-4v6H4a1 1 0 0 1-1-1z"/></svg>
+              </button>
+              <button id="viewer-fit" type="button" aria-label="Encuadrar vista" title="Encuadrar modelo">
+                <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/></svg>
+              </button>
+              <button id="viewer-zoom-in" type="button" aria-label="Acercar" title="Acercar">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35M11 8v6m-3-3h6"/></svg>
+              </button>
+              <button id="viewer-zoom-out" type="button" aria-label="Alejar" title="Alejar">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35M8 11h6"/></svg>
+              </button>
+            </div>
+          </div>
           <div id="viewer-empty" class="viewer-empty"><div class="viewer-empty-mark">TK<span>3D</span></div><h2>Construye tu prototipo</h2><p>Agrega motores, servomotores, sensores, placas y elementos mecánicos para diseñar tu dispositivo.</p><button id="empty-import" class="tk-btn tk-btn--primary" type="button">＋ Importar modelo STL</button><small>Diseño y ensamblaje físico de hardware</small></div>
           <div class="viewer-hint"><span>🖱</span> Arrastrar: orbitar <span>·</span> Rueda: zoom <span>·</span> Clic derecho: desplazar</div>
           <div id="viewer-loading" class="viewer-loading" hidden><span class="loader"></span> Cargando modelo 3D…</div>
