@@ -31,5 +31,12 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   diameter: 3, nominalLength: length, headType: 'Phillips', material: 'Acero inoxidable', colorHex: '#C7CDD4',
   materialColors: ['#C7CDD4', '#59616B'], materialOptions: length === 5 ? { metalness: 0.22, roughness: 0.42 } : { metalness: 0.35, roughness: 0.32 },
   fallbackProcedural: 'm3_phillips_screw', fallbackPorts: [], rawOrientation: true, scale: 1
-}));
+})).concat([{
+  id: 'fastener_nut_m3', name: 'Tuerca M3', category: 'Tornillería',
+  description: 'Tuerca métrica M3. Modelo 3D incorporado desde la biblioteca de tornillería.',
+  modelPath: './modelos/tornilleria/tuercas/nut-m3.stl', diameter: 3,
+  material: 'Metal', colorHex: '#C7CDD4', materialColors: ['#C7CDD4'],
+  materialOptions: { metalness: 0.35, roughness: 0.32 },
+  fallbackPorts: [], rawOrientation: true, scale: 1
+}]);
 export const KID_KNEX_PARTS = [];
