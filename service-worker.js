@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tk-assembly-studio-shell-v3';
+const CACHE_NAME = 'tk-assembly-studio-shell-v4';
 const APP_SHELL = [
   './',
   './index.html',
@@ -20,7 +20,7 @@ const APP_SHELL = [
   './styles/fonts/pxiByp8kv8JHgFVrLEj6Z1xlFQ.woff2',
   './styles/fonts/pxiByp8kv8JHgFVrLGT9Z1xlFQ.woff2',
   './styles/fonts/pxiEyp8kv8JHgFVrJJfecg.woff2',
-  './js/main.js?v=73',
+  './js/main.js?v=74',
   './js/app-init.js',
   './js/cloud-sync.js',
   './js/firebase-config.js',
@@ -43,6 +43,8 @@ const APP_SHELL = [
   './vendor/three/build/three.module.js',
   './vendor/three/examples/jsm/controls/OrbitControls.js',
   './vendor/three/examples/jsm/controls/TransformControls.js',
+  './vendor/three/examples/jsm/loaders/STLLoader.js',
+  './modelos/tornilleria/tornillos/screw-m35.stl',
   './vendor/three/examples/jsm/exporters/GLTFExporter.js',
   './vendor/three/examples/jsm/utils/TextureUtils.js',
   './vendor/qr/qrcode.min.js',
