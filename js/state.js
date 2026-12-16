@@ -21,6 +21,7 @@ export const state = {
       autosaveTimer: null,
       geometryCache: new Map(),
       sceneInstances: [],
+      mates: [],
       layers: [
         { id: 'layer_default', name: 'Capa Base', visible: true, locked: false }
       ],
