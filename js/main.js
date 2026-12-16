@@ -1841,7 +1841,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       const u = new THREE.Vector3().crossVectors(axis, reference).normalize();
       const v = new THREE.Vector3().crossVectors(axis, u).normalize();
       const hitAxial = localHit.dot(axis);
-      const searchRadius = Math.max(3, features.radius * 0.55);
+      const searchRadius = Math.max(3, features.radius * 2.2);
       const axialBand = Math.max(1.5, features.radius * 0.22);
       let suu = 0, suv = 0, svv = 0, su = 0, sv = 0, count = 0;
       const samples = [];
@@ -1912,8 +1912,8 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         const n = i * 3;
         capPoint.set(centers[n], centers[n + 1], centers[n + 2]);
         const offset = capPoint.clone().sub(center);
-        const axial = offset.dot(axis);
-        const radial = offset.addScaledVector(axis, -axial).length();
+        const axial = offset.dot(axis) - hitAxial;
+        const radial = offset.addScaledVector(axis, -offset.dot(axis)).length();
         if (radial > radius * 0.82) continue;
         const normalDot = Math.abs(normals[n] * axis.x + normals[n + 1] * axis.y + normals[n + 2] * axis.z);
         if (normalDot < 0.9) continue;
