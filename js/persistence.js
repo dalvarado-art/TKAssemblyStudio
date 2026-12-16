@@ -9,6 +9,10 @@ function serializeSceneData() {
         notes: JSON.parse(JSON.stringify(state.sceneNotes)),
         manualSteps: JSON.parse(JSON.stringify(state.manualSteps)),
         hiddenInstanceUids: Array.from(state.hiddenInstanceUids),
+        customParts: Array.from(new Set(state.sceneInstances.map(inst => inst.partId)))
+          .map(id => state.partsCatalog.find(part => part.id === id))
+          .filter(part => part?.projectOnly && part.geometryData)
+          .map(part => JSON.parse(JSON.stringify(part))),
         instances: state.sceneInstances.map(inst => ({
           uid: inst.uid,
           partId: inst.partId,
@@ -48,6 +52,13 @@ function serializeSceneData() {
           disposeInstanceRenderResources(i);
         });
         state.sceneInstances = [];
+        state.partsCatalog = state.partsCatalog.filter(part => !part.projectOnly);
+        state.geometryCache.clear();
+        for (const customPart of (Array.isArray(data.customParts) ? data.customParts : [])) {
+          if (customPart?.id && customPart.geometryData?.positions?.length) {
+            state.partsCatalog.push({ ...JSON.parse(JSON.stringify(customPart)), projectOnly: true });
+          }
+        }
         state.hiddenInstanceUids.clear();
         state.manualStepIndex = null;
         document.getElementById('manualStepHud')?.classList.add('hidden');
