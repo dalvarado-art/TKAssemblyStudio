@@ -1735,6 +1735,33 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       return best || { point: hit.point.clone(), kind: 'surface' };
     }
 
+    function inferCylinderAxis(hit) {
+      const geometry = hit.object.geometry;
+      const positions = geometry?.attributes?.position;
+      if (!positions || positions.count < 18) return null;
+      const localHit = hit.point.clone().applyMatrix4(hit.object.matrixWorld.clone().invert());
+      const tolerance = Math.max(1, (geometry.boundingSphere?.radius || 30) * 0.08);
+      const toleranceSq = tolerance * tolerance;
+      const baseNormal = hit.face.normal.clone().normalize();
+      const axis = new THREE.Vector3();
+      let samples = 0;
+      const triangles = Math.min(Math.floor(positions.count / 3), 3000);
+      for (let i = 0; i < triangles; i++) {
+        const k = i * 3;
+        const a = new THREE.Vector3().fromBufferAttribute(positions, k);
+        const b = new THREE.Vector3().fromBufferAttribute(positions, k + 1);
+        const d = new THREE.Vector3().fromBufferAttribute(positions, k + 2);
+        if (Math.min(a.distanceToSquared(localHit), b.distanceToSquared(localHit), d.distanceToSquared(localHit)) > toleranceSq) continue;
+        const normal = b.clone().sub(a).cross(d.clone().sub(a)).normalize();
+        const cross = baseNormal.clone().cross(normal);
+        if (cross.lengthSq() < 1e-5 || Math.abs(baseNormal.dot(normal)) > 0.985) continue;
+        axis.add(cross.normalize());
+        samples++;
+      }
+      if (samples < 3 || axis.lengthSq() < 0.15) return null;
+      return axis.normalize().transformDirection(hit.object.matrixWorld).normalize();
+    }
+
     let matePreviewSnapKind = 'surface';
     function updateMateConnectorPreview(clientX, clientY) {
       if (!matePickState.active) {
@@ -1750,8 +1777,9 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         return;
       }
       const snap = resolveMateSnap(hit, clientX, clientY);
-      matePreviewSnapKind = snap.kind;
-      const worldNormal = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize();
+      const inferredAxis = inferCylinderAxis(hit);
+      matePreviewSnapKind = inferredAxis ? 'cylindrical-axis' : snap.kind;
+      const worldNormal = inferredAxis || hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize();
       const worldQuaternion = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), worldNormal);
       mateConnectorPreview.position.copy(snap.point);
       mateConnectorPreview.quaternion.copy(worldQuaternion);
@@ -1786,7 +1814,8 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       const snap = resolveMateSnap(hit, clientX, clientY);
       const worldPoint = snap.point.clone();
       const localPoint = instance.mesh.worldToLocal(worldPoint.clone());
-      const worldNormal = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize();
+      const inferredAxis = inferCylinderAxis(hit);
+      const worldNormal = (inferredAxis || hit.face.normal.clone().transformDirection(hit.object.matrixWorld)).normalize();
       const localNormal = worldNormal.clone().transformDirection(instance.mesh.matrixWorld.clone().invert()).normalize();
       const localQuaternion = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), localNormal);
       const connector = {
