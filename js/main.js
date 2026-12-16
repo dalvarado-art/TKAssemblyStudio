@@ -10,7 +10,7 @@ import { createQrShareController } from './qr-share.js?v=7';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { KNEX_COLORS, PRELOADED_PARTS, KID_KNEX_PARTS } from './catalog-data.js';
-import { createGreenConnectorGeometry, createGrey45ConnectorGeometry, createWhite8WayConnectorGeometry, createMediumGearGeometry, createSmallGearGeometry, createBlueRodGeometry } from './geometry-factories.js';
+import { createGreenConnectorGeometry, createGrey45ConnectorGeometry, createWhite8WayConnectorGeometry, createMediumGearGeometry, createSmallGearGeometry, createBlueRodGeometry, createM3PhillipsScrewGeometry } from './geometry-factories.js';
 import { db } from './storage/catalog-db.js';
 import { state, persistActiveModelId, clearActiveModelSession, getRequestedActiveModelId } from './state.js';
 import { initMobileAndPwaSupport, shareOrDownloadFile } from './mobile-pwa.js?v=49';
@@ -384,6 +384,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       else if (part.fallbackProcedural === 'white_8way_connector') geom = createWhite8WayConnectorGeometry();
       else if (part.fallbackProcedural === 'medium_gear') geom = createMediumGearGeometry();
       else if (part.fallbackProcedural === 'small_gear') geom = createSmallGearGeometry();
+      else if (part.fallbackProcedural === 'm3_phillips_screw') geom = createM3PhillipsScrewGeometry(part.nominalLength || 5);
       else if (part.category === 'Actuadores') geom = new THREE.CylinderGeometry(8, 8, 22, 32);
       else if (part.category === 'Sensores') geom = new THREE.BoxGeometry(22, 12, 18);
       else if (part.category === 'Placas') geom = new THREE.BoxGeometry(42, 3, 28);
