@@ -25,7 +25,7 @@ export function createModelManagementController(getContext) {
     }
     if (!model) {
       try {
-        const localModels = JSON.parse(localStorage.getItem('tk_knex_shared_models') || '[]');
+        const localModels = JSON.parse(localStorage.getItem('tk_assembly_shared_models') || '[]');
         model = Array.isArray(localModels)
           ? localModels.find(savedModel => String(savedModel.id) === String(modelId))
           : null;
@@ -270,7 +270,7 @@ export function createModelManagementController(getContext) {
     const lobby = document.getElementById('homeLobbyOverlay');
     try {
       persistActiveModelId(`model_${Date.now()}`);
-      state.activeModelName = translateText(`Armado K'nex #${state.savedModels.length + 1}`);
+      state.activeModelName = translateText(`Ensamblaje #${state.savedModels.length + 1}`);
       const titleInput = document.getElementById('activeModelTitleInput');
       if (titleInput) titleInput.value = state.activeModelName;
       await context.loadSceneData({
