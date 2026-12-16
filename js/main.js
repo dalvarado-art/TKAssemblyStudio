@@ -4060,11 +4060,27 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         noteButton.insertAdjacentElement('afterend', matesButton);
       }
 
-      document.getElementById('btnOpenMates')?.addEventListener('click', () => {
+      let pendingMatePreview = null;
+      const matesDropdown = document.getElementById('matesTypeDropdown');
+      const matesMenuButton = document.getElementById('btnOpenMates');
+      matesMenuButton?.addEventListener('click', event => {
+        event.stopPropagation();
+        const opening = matesDropdown?.classList.contains('hidden');
+        matesDropdown?.classList.toggle('hidden', !opening);
+        matesMenuButton.setAttribute('aria-expanded', String(Boolean(opening)));
+      });
+      document.addEventListener('click', event => {
+        if (!event.target.closest('#matesToolbarMenu')) {
+          matesDropdown?.classList.add('hidden');
+          matesMenuButton?.setAttribute('aria-expanded', 'false');
+        }
+      });
+      function openMateAssistant(type) {
         const modal = document.getElementById('matesModal');
         const selectA = document.getElementById('mateInstanceA');
         const selectB = document.getElementById('mateInstanceB');
         if (!modal || !selectA || !selectB) return;
+        cancelMatePreview(false);
         const options = state.sceneInstances.map((inst, index) => {
           const part = state.partsCatalog.find(item => item.id === inst.partId);
           return { uid: inst.uid, label: part?.name || `Pieza ${index + 1}` };
@@ -4073,49 +4089,120 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         selectA.innerHTML = markup;
         selectB.innerHTML = markup;
         if (options.length > 1) selectB.selectedIndex = 1;
+        document.getElementById('mateType').value = type;
         document.getElementById('mateCreateStatus').textContent = options.length > 1
-          ? 'Selecciona la pieza de referencia y la pieza que se moverá para crear la relación.'
+          ? 'Paso 1: selecciona el conector primario directamente sobre una pieza.'
           : 'Añade al menos dos piezas al ensamblaje.';
-        document.getElementById('btnCreateMate').disabled = options.length < 2;
+        document.getElementById('btnPreviewMate').disabled = true;
+        document.getElementById('matePreviewActions').classList.add('hidden');
+        document.getElementById('matePreviewActions').classList.remove('flex');
         modal.classList.remove('hidden');
         renderMateList();
+      }
+      matesDropdown?.querySelectorAll('[data-mate-type]').forEach(button => {
+        button.addEventListener('click', () => {
+          matesDropdown.classList.add('hidden');
+          matesMenuButton?.setAttribute('aria-expanded', 'false');
+          openMateAssistant(button.dataset.mateType);
+        });
       });
-      document.getElementById('btnCloseMates')?.addEventListener('click', () => document.getElementById('matesModal')?.classList.add('hidden'));
-      document.getElementById('btnCreateMate')?.addEventListener('click', () => {
+      document.getElementById('btnPickMateA')?.addEventListener('click', () => beginMateConnectorPick('A'));
+      document.getElementById('btnPickMateB')?.addEventListener('click', () => {
+        if (!matePickState.connectorA) { showToast('Primero selecciona el primer conector.', 'warning'); return; }
+        beginMateConnectorPick('B');
+      });
+      document.getElementById('btnCloseMates')?.addEventListener('click', () => {
+        cancelMatePreview(false);
+        document.getElementById('matesModal')?.classList.add('hidden');
+      });
+
+      function getMateSelection() {
         const a = state.sceneInstances.find(inst => inst.uid === document.getElementById('mateInstanceA')?.value);
         const b = state.sceneInstances.find(inst => inst.uid === document.getElementById('mateInstanceB')?.value);
-        const type = document.getElementById('mateType')?.value || 'fastened';
-        if (!a || !b || a === b) {
-          document.getElementById('mateCreateStatus').textContent = 'Selecciona dos piezas diferentes.';
-          return;
+        const connectorA = matePickState.connectorA;
+        const connectorB = matePickState.connectorB;
+        if (!a || !b || a === b) throw new Error('Selecciona dos piezas diferentes.');
+        if (!connectorA || !connectorB || a !== matePickState.instanceA || b !== matePickState.instanceB) {
+          throw new Error('Selecciona los dos conectores directamente sobre las piezas.');
         }
+        return { a, b, connectorA, connectorB, type: document.getElementById('mateType')?.value || 'fastened' };
+      }
+      function captureInstancePose(instance) {
+        return { position: instance.mesh.position.clone(), quaternion: instance.mesh.quaternion.clone(), scale: instance.mesh.scale.clone() };
+      }
+      function restoreInstancePose(instance, pose) {
+        if (!instance?.mesh || !pose) return;
+        instance.mesh.position.copy(pose.position);
+        instance.mesh.quaternion.copy(pose.quaternion);
+        instance.mesh.scale.copy(pose.scale);
+        instance.mesh.updateMatrixWorld(true);
+      }
+      function cancelMatePreview(updateStatus = true) {
+        if (!pendingMatePreview) return;
+        restoreInstancePose(pendingMatePreview.moving, pendingMatePreview.originalPose);
+        pendingMatePreview = null;
+        document.getElementById('matePreviewActions')?.classList.add('hidden');
+        document.getElementById('matePreviewActions')?.classList.remove('flex');
+        document.getElementById('btnPreviewMate')?.classList.remove('hidden');
+        if (updateStatus) document.getElementById('mateCreateStatus').textContent = 'Vista previa cancelada. El ensamblaje volvió a su posición anterior.';
+      }
+      function buildPendingMate() {
+        const { a, b, connectorA, connectorB, type } = getMateSelection();
+        const mate = createMateRecord(type, a, b, {
+          angle: Number(document.getElementById('mateInitialAngle')?.value) || 0,
+          offset: Number(document.getElementById('mateInitialOffset')?.value) || 0
+        });
+        mate.connectorA = { position: connectorA.position, quaternion: connectorA.quaternion };
+        mate.connectorB = { position: connectorB.position, quaternion: connectorB.quaternion };
+        mate.connectorFeatures = { A: connectorA.feature || null, B: connectorB.feature || null };
+        return { mate, a, b };
+      }
+      function previewMate() {
         try {
-          const connectorA = matePickState.connectorA;
-          const connectorB = matePickState.connectorB;
-          if (!connectorA || !connectorB || a !== matePickState.instanceA || b !== matePickState.instanceB) {
-            document.getElementById('mateCreateStatus').textContent = 'Selecciona los dos conectores directamente sobre las piezas.';
-            return;
-          }
-          const mate = createMateRecord(type, a, b, { angle: Number(document.getElementById('mateInitialAngle')?.value) || 0, offset: Number(document.getElementById('mateInitialOffset')?.value) || 0 });
-          mate.connectorA = { position: connectorA.position, quaternion: connectorA.quaternion };
-          mate.connectorB = { position: connectorB.position, quaternion: connectorB.quaternion };
-          mate.connectorFeatures = {
-            A: connectorA.feature || null,
-            B: connectorB.feature || null
-          };
-          state.mates.push(mate);
-          matePickState.connectorA = matePickState.connectorB = null;
-          matePickState.instanceA = matePickState.instanceB = null;
-          clearMateConnectorMarkers();
+          cancelMatePreview(false);
+          const { mate, b } = buildPendingMate();
+          pendingMatePreview = { mate, moving: b, originalPose: captureInstancePose(b) };
           solveMateSet(THREE, [mate], state.sceneInstances);
-          renderMateList();
-          document.getElementById('mateCreateStatus').textContent = `${MATE_TYPES[type].label} creada. El conector inicial se coloca en el origen local de cada pieza.`;
-          pushHistorySnapshot();
-          scheduleAutoSave();
+          document.getElementById('matePreviewActions').classList.remove('hidden');
+          document.getElementById('matePreviewActions').classList.add('flex');
+          document.getElementById('btnPreviewMate').classList.add('hidden');
+          document.getElementById('mateCreateStatus').textContent = 'Vista previa activa. Ajusta ángulo o desplazamiento; acepta para guardar o cancela para restaurar.';
+          showToast('Vista previa del Mate activa.', 'success');
         } catch (error) {
           document.getElementById('mateCreateStatus').textContent = error.message;
         }
+      }
+      function updateMatePreview() {
+        if (!pendingMatePreview) return;
+        try {
+          restoreInstancePose(pendingMatePreview.moving, pendingMatePreview.originalPose);
+          const { mate } = buildPendingMate();
+          pendingMatePreview.mate = mate;
+          solveMateSet(THREE, [mate], state.sceneInstances);
+        } catch (error) {
+          cancelMatePreview(false);
+          document.getElementById('mateCreateStatus').textContent = error.message;
+        }
+      }
+      document.getElementById('btnPreviewMate')?.addEventListener('click', previewMate);
+      document.getElementById('mateInitialAngle')?.addEventListener('input', updateMatePreview);
+      document.getElementById('mateInitialOffset')?.addEventListener('input', updateMatePreview);
+      document.getElementById('btnCancelMatePreview')?.addEventListener('click', () => cancelMatePreview(true));
+      document.getElementById('btnAcceptMatePreview')?.addEventListener('click', () => {
+        if (!pendingMatePreview) return;
+        const mate = pendingMatePreview.mate;
+        state.mates.push(mate);
+        pendingMatePreview = null;
+        document.getElementById('matePreviewActions').classList.add('hidden');
+        document.getElementById('matePreviewActions').classList.remove('flex');
+        document.getElementById('btnPreviewMate').classList.remove('hidden');
+        clearMateConnectorMarkers();
+        renderMateList();
+        document.getElementById('mateCreateStatus').textContent = 'Relación aceptada y guardada en el ensamblaje.';
+        pushHistorySnapshot();
+        scheduleAutoSave();
       });
+      document.getElementById('btnCreateMate')?.addEventListener('click', previewMate);
       function renderMateList() {
         const list = document.getElementById('mateList');
         if (!list) return;
