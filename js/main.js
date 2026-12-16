@@ -10,6 +10,7 @@ import { createQrShareController } from './qr-share.js?v=7';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { importLaserDrawing, geometryFromStoredData, createLaserMaterialOptions } from './laser-import.js';
 import { KNEX_COLORS, PRELOADED_PARTS, KID_KNEX_PARTS } from './catalog-data.js';
 import { createGreenConnectorGeometry, createGrey45ConnectorGeometry, createWhite8WayConnectorGeometry, createMediumGearGeometry, createSmallGearGeometry, createBlueRodGeometry, createM3PhillipsScrewGeometry } from './geometry-factories.js';
 import { db } from './storage/catalog-db.js';
@@ -378,7 +379,9 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       }
       let geom = null;
       let usedProceduralFallback = false;
-      if (part.modelPath) {
+      if (part.geometryData?.positions?.length) {
+        geom = geometryFromStoredData(THREE, part.geometryData);
+      } else if (part.modelPath) {
         const modelUrl = new URL(part.modelPath, document.baseURI);
         const response = await fetch(modelUrl);
         if (!response.ok) throw new Error(`No se pudo cargar el modelo ${part.modelPath} (${response.status}).`);
@@ -471,11 +474,23 @@ let catalogController, persistenceController, tools3DController, interfaceContro
     // =========================================================================
     function createPartMesh(geom, colorHex, materialColors = null, materialOptions = null) {
       const hasMultipleMaterials = Array.isArray(materialColors) && materialColors.length > 1;
-      const makeMaterial = color => new THREE.MeshStandardMaterial({
-        color: new THREE.Color(color),
-        roughness: Number.isFinite(materialOptions?.roughness) ? materialOptions.roughness : 0.34,
-        metalness: Number.isFinite(materialOptions?.metalness) ? materialOptions.metalness : 0.06
-      });
+      const makeMaterial = color => {
+        const options = {
+          color: new THREE.Color(color),
+          roughness: Number.isFinite(materialOptions?.roughness) ? materialOptions.roughness : 0.34,
+          metalness: Number.isFinite(materialOptions?.metalness) ? materialOptions.metalness : 0.06,
+          transparent: Boolean(materialOptions?.transparent),
+          opacity: Number.isFinite(materialOptions?.opacity) ? materialOptions.opacity : 1,
+          depthWrite: materialOptions?.depthWrite !== false
+        };
+        if (Number(materialOptions?.transmission) > 0 && THREE.MeshPhysicalMaterial) {
+          options.transmission = Number(materialOptions.transmission);
+          options.thickness = Number(materialOptions.thickness) || 0.8;
+          options.ior = Number(materialOptions.ior) || 1.49;
+          return new THREE.MeshPhysicalMaterial(options);
+        }
+        return new THREE.MeshStandardMaterial(options);
+      };
       const mat = hasMultipleMaterials
         ? materialColors.map((partColor, index) => makeMaterial(index === 0 ? (colorHex || partColor) : partColor))
         : makeMaterial(colorHex);
@@ -3411,6 +3426,76 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       document.getElementById('btnKitKid')?.addEventListener('click', () => {
         catalogController.setActiveKit('kid-knex');
         updateKitButtons('kid-knex');
+      });
+
+      document.getElementById('btnImportLaserDrawing')?.addEventListener('click', () => document.getElementById('laserDrawingModal')?.classList.remove('hidden'));
+      document.getElementById('btnCloseLaserDrawing')?.addEventListener('click', () => document.getElementById('laserDrawingModal')?.classList.add('hidden'));
+      document.getElementById('btnCancelLaserDrawing')?.addEventListener('click', () => document.getElementById('laserDrawingModal')?.classList.add('hidden'));
+      document.getElementById('laserDrawingFile')?.addEventListener('change', async event => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        const status = document.getElementById('laserDrawingStatus');
+        const button = document.getElementById('btnCreateLaserPart');
+        try {
+          const materialType = document.getElementById('laserMaterialType').value;
+          const thickness = Math.max(0.5, Math.min(30, Number(document.getElementById('laserThickness').value) || 3));
+          const parsed = importLaserDrawing(THREE, await file.text(), file.name, materialType, thickness);
+          state.pendingLaserPart = { ...parsed, fileName: file.name };
+          status.textContent = 'Archivo listo. Se detectaron contornos para extruir.';
+          button.disabled = false;
+        } catch (error) {
+          state.pendingLaserPart = null;
+          button.disabled = true;
+          status.textContent = error.message || 'No se pudo interpretar el archivo.';
+        }
+      });
+      document.getElementById('laserMaterialType')?.addEventListener('change', () => {
+        const isAcrylic = document.getElementById('laserMaterialType').value === 'Acrílico';
+        document.getElementById('laserOpacityRow')?.classList.toggle('hidden', !isAcrylic);
+      });
+      document.getElementById('btnCreateLaserPart')?.addEventListener('click', async () => {
+        const pending = state.pendingLaserPart;
+        if (!pending) return;
+        const materialType = document.getElementById('laserMaterialType').value;
+        const colorHex = document.getElementById('laserColor').value;
+        const opacity = materialType === 'Acrílico' ? Number(document.getElementById('laserOpacity').value) : 1;
+        const part = {
+          id: 'laser_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          name: document.getElementById('laserPartName').value.trim() || pending.fileName.replace(/\.[^.]+$/, ''),
+          category: materialType,
+          colorHex,
+          material: materialType,
+          materialOptions: createLaserMaterialOptions(materialType, colorHex, opacity),
+          geometryData: pending.geometryData,
+          sourceFormat: pending.sourceFormat,
+          sourceName: pending.sourceName,
+          thickness: pending.thickness,
+          projectOnly: true,
+          rawOrientation: false,
+          ports: [],
+          fallbackPorts: []
+        };
+        try {
+          await getPartGeometry(part);
+          state.partsCatalog.push(part);
+          await addPartInstanceToScene(part.id);
+          if (document.getElementById('saveLaserPartLocally')?.checked && db.db) {
+            await db.savePart({ ...part, projectOnly: false, savedLocally: true });
+            showToast('Pieza añadida al proyecto y guardada en Mis piezas locales.', 'success');
+          } else {
+            showToast('Pieza añadida únicamente a este proyecto.', 'success');
+          }
+          renderCatalogUI();
+          document.getElementById('laserDrawingModal').classList.add('hidden');
+          document.getElementById('laserDrawingFile').value = '';
+          document.getElementById('btnCreateLaserPart').disabled = true;
+          document.getElementById('laserDrawingStatus').textContent = 'Selecciona un archivo SVG o DXF.';
+          state.pendingLaserPart = null;
+          pushHistorySnapshot();
+          scheduleAutoSave();
+        } catch (error) {
+          showToast(error.message || 'No se pudo crear la pieza.', 'error');
+        }
       });
 
       document.getElementById('filterPartsCategory')?.addEventListener('change', (e) => {
