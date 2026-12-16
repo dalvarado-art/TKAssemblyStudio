@@ -31,33 +31,20 @@
     <main id="home-screen" class="home-screen">
       <section class="home-panel">
         <div class="home-actions">
-          <button id="new-assembly" class="home-action home-action--primary" type="button">
-            <span class="home-action__icon">＋</span><span><strong>Nuevo ensamblaje</strong><small>Inicia un espacio de trabajo en blanco y comienza a construir.</small></span>
-          </button>
-          <button id="import-from-home" class="home-action home-action--secondary" type="button">
-            <span class="home-action__icon home-action__icon--green">↥</span><span><strong>Importar componentes STL</strong><small>Agrega modelos 3D desde los archivos de tu equipo.</small></span>
-          </button>
+          <button id="new-assembly" class="home-action home-action--primary" type="button"><span class="home-action__icon">＋</span><span><strong>Modelo nuevo</strong><small>Inicia un ensamblaje en blanco y comienza a construir.</small></span></button>
+          <button id="load-assembly" class="home-action home-action--secondary" type="button"><span class="home-action__icon home-action__icon--green">↥</span><span><strong>Cargar modelo (.JSON)</strong><small>Importa un proyecto de ensamblaje guardado previamente.</small></span></button>
+          <input id="project-file-input" type="file" accept=".json,application/json" hidden />
         </div>
-        <div class="home-library-heading">
-          <div><h2>Tu biblioteca de componentes</h2><p>Los modelos que importes estarán disponibles en tu espacio de trabajo durante esta sesión.</p></div>
-        </div>
+        <div class="home-library-heading"><div><h2>Mis ensamblajes</h2><p>Aquí aparecen tus proyectos guardados en este dispositivo.</p></div></div>
         <div class="home-library-tools">
-          <div class="home-library-tools__top">
-            <label class="home-search"><span aria-hidden="true">⌕</span><input id="home-search" type="search" placeholder="Buscar componente..." aria-label="Buscar componentes" /></label>
-            <span id="home-component-count" class="home-count">0 componentes</span>
-          </div>
+          <div class="home-library-tools__top"><label class="home-search"><span aria-hidden="true">⌕</span><input id="home-search" type="search" placeholder="Buscar modelo..." aria-label="Buscar ensamblajes" /></label><span id="home-component-count" class="home-count">0 guardados</span></div>
           <div class="home-library-tools__bottom">
-            <select id="home-category" aria-label="Filtrar por categoría"><option value="all">Todos</option><option value="boards">Placas</option><option value="sensors">Sensores</option><option value="actuators">Actuadores</option><option value="connectors">Conectores</option><option value="electronics">Electrónica</option></select>
-            <select id="home-sort" aria-label="Ordenar componentes"><option value="recent">Más recientes</option><option value="name-asc">Nombre A-Z</option><option value="name-desc">Nombre Z-A</option></select>
-            <div class="home-view-toggle" role="group" aria-label="Tipo de vista">
-              <button id="home-grid-view" class="active" type="button" aria-label="Vista de cuadrícula" aria-pressed="true">▦</button>
-              <button id="home-list-view" type="button" aria-label="Vista de lista" aria-pressed="false">☰</button>
-            </div>
+            <select id="home-category" aria-label="Filtrar ensamblajes"><option value="all">Todos</option><option value="with-model">Con componentes</option><option value="empty">Vacíos</option></select>
+            <select id="home-sort" aria-label="Ordenar ensamblajes"><option value="recent">Más recientes</option><option value="name-asc">Nombre A-Z</option><option value="name-desc">Nombre Z-A</option></select>
+            <div class="home-view-toggle" role="group" aria-label="Tipo de vista"><button id="home-grid-view" class="active" type="button" aria-label="Vista de cuadrícula" aria-pressed="true">▦</button><button id="home-list-view" type="button" aria-label="Vista de lista" aria-pressed="false">☰</button></div>
           </div>
         </div>
-        <div id="home-component-grid" class="home-component-grid">
-          <div class="home-empty"><span class="home-empty__icon">◇</span><strong>Tu biblioteca está vacía</strong><p>Importa archivos STL para comenzar a construir tu catálogo de componentes.</p><button id="home-empty-import" class="tk-btn tk-btn--primary" type="button">＋ Importar primer componente</button></div>
-        </div>
+        <div id="home-component-grid" class="home-component-grid"><div class="home-empty"><span class="home-empty__icon">◇</span><strong>Aún no tienes ensamblajes</strong><p>Crea un modelo nuevo para comenzar tu biblioteca de proyectos.</p></div></div>
       </section>
     </main>
     <main id="workspace" class="workspace" hidden>
@@ -80,9 +67,9 @@
       </aside>
       <section class="editor-area" aria-label="Espacio de trabajo 3D">
         <div class="editor-toolbar">
-          <div class="document-title"><span class="document-icon">▧</span><div><strong>Área de ensamblaje</strong><small id="active-model-label">Sin componente seleccionado</small></div></div>
-          <div class="toolbar-actions"><button id="back-home" class="tk-btn tk-btn--secondary tk-btn--sm" type="button">⌂ <span>Inicio</span></button>
-            <button id="view-home" class="tk-btn tk-btn--secondary tk-btn--sm" type="button" title="Restablecer vista">⌂ <span>Vista inicial</span></button>
+          <div class="document-title"><span class="document-icon">▧</span><div><strong>Área de ensamblaje</strong><small id="active-model-label">Nuevo ensamblaje</small></div></div>
+          <div class="toolbar-actions"><button id="back-home" class="tk-btn tk-btn--secondary tk-btn--sm" type="button">← <span>Atrás</span></button>
+            <button id="save-project" class="tk-btn tk-btn--secondary tk-btn--sm" type="button" title="Guardar ensamblaje">Guardar</button><button id="view-home" class="tk-btn tk-btn--secondary tk-btn--sm" type="button" title="Restablecer vista">⌂ <span>Vista inicial</span></button>
             <button id="view-grid" class="tk-btn tk-btn--secondary tk-btn--sm" type="button" aria-pressed="true">▦ <span>Cuadrícula</span></button>
           </div>
         </div>
