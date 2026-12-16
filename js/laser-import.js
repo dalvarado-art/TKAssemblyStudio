@@ -199,60 +199,144 @@ function parseDxf(text) {
   const lines = text.replace(/\r/g, '').split('\n');
   const pairs = [];
   for (let i = 0; i + 1 < lines.length; i += 2) pairs.push([lines[i].trim(), lines[i + 1].trim()]);
+
   let units = 1;
-  for (let i = 0; i < pairs.length - 1; i++) {
-    if (pairs[i][0] === '$INSUNITS') {
-      const code = Number(pairs.slice(i + 1).find(pair => pair[0] === '70')?.[1] || 4);
-      units = ({1:25.4,2:304.8,3:1609344,4:1,5:10,6:1000,7:1000000,8:0.000001,9:0.001,10:0.1,11:0.01,12:0.001,13:0.0001,14:0.00001,15:0.000001,16:0.0000001,17:0.00000001}[code] || 1);
+  for (let i = 0; i < pairs.length; i++) {
+    if (pairs[i][0] === '9' && pairs[i][1] === '$INSUNITS') {
+      for (let j = i + 1; j < Math.min(i + 8, pairs.length); j++) {
+        if (pairs[j][0] === '70') {
+          const code = Number(pairs[j][1]);
+          units = ({1:25.4,2:304.8,3:1609344,4:1,5:10,6:1000,7:1000000,8:0.000001,9:0.001,10:0.1,11:0.01,12:0.001,13:0.0001,14:0.00001,15:0.000001,16:0.0000001,17:0.00000001}[code] || 1);
+          break;
+        }
+      }
       break;
     }
   }
+
   const loops = [];
   const segments = [];
-  let section = '', entity = null, entities = [];
-  const flush = () => { if (entity) entities.push(entity); entity = null; };
-  for (const [code, value] of pairs) {
-    if (code === '0') {
-      flush();
-      if (value === 'SECTION') section = 'SECTION';
-      else if (value === 'ENDSEC') section = '';
-      else if (section === 'SECTION' && ['LWPOLYLINE','POLYLINE','VERTEX','SEQEND','CIRCLE','ARC','LINE'].includes(value)) entity = { type: value, values: [] };
-      else if (entity && value === 'ENDSEC') flush();
-    } else if (entity) entity.values.push([Number(code), value]);
-  }
-  flush();
-  const get = (e, code, fallback = 0) => Number(e.values.find(v => v[0] === code)?.[1] ?? fallback);
-  for (const e of entities) {
-    const v = e.values;
-    if (e.type === 'LWPOLYLINE') {
-      const pts = []; let current = null;
-      v.forEach(([code, value]) => {
-        if (code === 10) { if (current) pts.push(current); current = {x:Number(value),y:0}; }
-        if (code === 20 && current) current.y = Number(value);
-      });
-      if (current) pts.push(current);
-      if (pts.length >= 3 && (get(e,70) & 1)) loops.push(pts.map(p=>({x:p.x*units,y:p.y*units})));
-    } else if (e.type === 'CIRCLE') {
-      const cx=get(e,10)*units, cy=get(e,20)*units, r=get(e,40)*units;
-      if (r>0) loops.push(Array.from({length:64},(_,i)=>({x:cx+Math.cos(i*Math.PI/32)*r,y:cy+Math.sin(i*Math.PI/32)*r})));
-    } else if (e.type === 'LINE') {
-      segments.push([{ x: get(e,10)*units, y: get(e,20)*units }, { x: get(e,11)*units, y: get(e,21)*units }]);
-    } else if (e.type === 'ARC') {
-      const cx=get(e,10)*units, cy=get(e,20)*units, r=get(e,40)*units;
-      const start=get(e,50)*Math.PI/180, end=get(e,51)*Math.PI/180;
-      let sweep=(end-start+Math.PI*2)%(Math.PI*2); if(sweep===0) sweep=Math.PI*2;
-      const pts=Array.from({length:33},(_,i)=>{const a=start+sweep*i/32;return{x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r};});
-      // Arcos abiertos se cierran solo cuando forman un contorno semicircular/cerrado.
-      if (sweep > Math.PI*1.95) loops.push(pts);
+  const get = (values, code, fallback = 0) => Number(values.find(v => v[0] === code)?.[1] ?? fallback);
+  const scalePoint = (x, y) => ({ x: x * units, y: y * units });
+  const bulgePoints = (a, b, bulge) => {
+    if (!bulge || Math.abs(bulge) < 1e-8) return [a, b];
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const chord = Math.hypot(dx, dy);
+    if (chord < 1e-8) return [a, b];
+    const sweep = 4 * Math.atan(bulge);
+    const radius = chord * (1 + bulge * bulge) / (4 * Math.abs(bulge));
+    const offset = chord * (1 - bulge * bulge) / (4 * bulge);
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    const cx = mx - dy / chord * offset, cy = my + dx / chord * offset;
+    const start = Math.atan2(a.y - cy, a.x - cx);
+    const steps = Math.max(2, Math.ceil(Math.abs(sweep) / (Math.PI / 18)));
+    const points = [];
+    for (let k = 0; k <= steps; k++) {
+      const angle = start + sweep * k / steps;
+      points.push({ x: cx + radius * Math.cos(angle), y: cy + radius * Math.sin(angle) });
+    }
+    return points;
+  };
+  const addPolyline = (vertices, closed) => {
+    if (!closed || vertices.length < 3) return;
+    const points = [];
+    for (let i = 0; i < vertices.length; i++) {
+      const current = vertices[i];
+      const next = vertices[(i + 1) % vertices.length];
+      const a = scalePoint(current.x, current.y);
+      const b = scalePoint(next.x, next.y);
+      const arc = bulgePoints(a, b, current.bulge || 0);
+      if (i === 0) points.push(arc[0]);
+      points.push(...arc.slice(1));
+    }
+    if (points.length > 3) {
+      const first = points[0], last = points[points.length - 1];
+      if (Math.hypot(first.x - last.x, first.y - last.y) < 0.05) points.pop();
+      loops.push(points);
+    }
+  };
+
+  let inEntities = false;
+  for (let i = 0; i < pairs.length;) {
+    const [code, value] = pairs[i];
+    if (code === '0' && value === 'SECTION') {
+      inEntities = pairs[i + 1]?.[1] === 'ENTITIES';
+      i += 2;
+      continue;
+    }
+    if (code === '0' && value === 'ENDSEC') {
+      inEntities = false;
+      i++;
+      continue;
+    }
+    if (!inEntities || code !== '0') { i++; continue; }
+
+    const type = value;
+    i++;
+    const values = [];
+    while (i < pairs.length && pairs[i][0] !== '0') values.push([Number(pairs[i][0]), pairs[i++][1]]);
+
+    if (type === 'POLYLINE') {
+      const vertices = [];
+      const closed = (get(values, 70) & 1) !== 0;
+      while (i < pairs.length && pairs[i][0] === '0' && pairs[i][1] === 'VERTEX') {
+        i++;
+        const vertexValues = [];
+        while (i < pairs.length && pairs[i][0] !== '0') vertexValues.push([Number(pairs[i][0]), pairs[i++][1]]);
+        vertices.push({
+          x: get(vertexValues, 10),
+          y: get(vertexValues, 20),
+          bulge: get(vertexValues, 42)
+        });
+      }
+      if (pairs[i]?.[0] === '0' && pairs[i]?.[1] === 'SEQEND') {
+        i++;
+        while (i < pairs.length && pairs[i][0] !== '0') i++;
+      }
+      addPolyline(vertices, closed);
+    } else if (type === 'LWPOLYLINE') {
+      const vertices = [];
+      let current = null;
+      for (const [group, raw] of values) {
+        if (group === 10) {
+          if (current) vertices.push(current);
+          current = { x: Number(raw), y: 0, bulge: 0 };
+        } else if (group === 20 && current) current.y = Number(raw);
+        else if (group === 42 && current) current.bulge = Number(raw);
+      }
+      if (current) vertices.push(current);
+      addPolyline(vertices, (get(values, 70) & 1) !== 0);
+    } else if (type === 'CIRCLE') {
+      const cx = get(values, 10) * units, cy = get(values, 20) * units, radius = get(values, 40) * units;
+      if (radius > 0) loops.push(Array.from({ length: 96 }, (_, k) => ({
+        x: cx + Math.cos(k * Math.PI / 48) * radius,
+        y: cy + Math.sin(k * Math.PI / 48) * radius
+      })));
+    } else if (type === 'LINE') {
+      segments.push([
+        scalePoint(get(values, 10), get(values, 20)),
+        scalePoint(get(values, 11), get(values, 21))
+      ]);
+    } else if (type === 'ARC') {
+      const cx = get(values, 10) * units, cy = get(values, 20) * units, radius = get(values, 40) * units;
+      const start = get(values, 50) * Math.PI / 180, end = get(values, 51) * Math.PI / 180;
+      let sweep = (end - start + Math.PI * 2) % (Math.PI * 2);
+      if (sweep > Math.PI * 1.95 && radius > 0) {
+        loops.push(Array.from({ length: 65 }, (_, k) => {
+          const angle = start + sweep * k / 64;
+          return { x: cx + Math.cos(angle) * radius, y: cy + Math.sin(angle) * radius };
+        }));
+      }
     }
   }
+
+  // Une segmentos LINE que formen contornos cerrados.
   while (segments.length) {
     const chain = segments.shift();
     let extended = true;
     while (extended) {
       extended = false;
-      const tail = chain[chain.length - 1];
-      const head = chain[0];
+      const tail = chain[chain.length - 1], head = chain[0];
       const matchIndex = segments.findIndex(segment =>
         Math.hypot(segment[0].x-tail.x, segment[0].y-tail.y) < 0.05 ||
         Math.hypot(segment[1].x-tail.x, segment[1].y-tail.y) < 0.05 ||
@@ -273,7 +357,8 @@ function parseDxf(text) {
       loops.push(chain);
     }
   }
-  if (!loops.length) throw new Error('No se encontraron contornos cerrados compatibles. En DXF usa polilíneas cerradas, líneas conectadas o círculos.');
+
+  if (!loops.length) throw new Error('No se encontraron contornos cerrados compatibles. En DXF usa polilíneas cerradas, círculos o líneas conectadas.');
   return loops;
 }
 
