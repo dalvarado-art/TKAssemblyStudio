@@ -1712,8 +1712,11 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         surface: 'Superficie'
       };
       const base = labels[kind] || 'Superficie';
+      const nominal = feature?.nominalClearance
+        ? ' · posible ' + feature.nominalClearance.thread + ' (si mm)'
+        : '';
       mateDetectionStatus.textContent = feature?.diameter
-        ? base + ' · Ø' + feature.diameter.toFixed(2) + ' u.'
+        ? base + ' · Ø' + feature.diameter.toFixed(2) + ' u.' + nominal
         : base;
       mateDetectionStatus.style.display = 'block';
     }
@@ -1923,9 +1926,26 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       const depthType = featureType === 'bore'
         ? (capAtMin || capAtMax ? 'blind' : 'through-or-open')
         : 'external';
+      const diameter = radius * 2;
+      const clearanceStandards = [
+        { thread: 'M2', diameter: 2.2 }, { thread: 'M2.5', diameter: 2.7 },
+        { thread: 'M3', diameter: 3.2 }, { thread: 'M4', diameter: 4.3 },
+        { thread: 'M5', diameter: 5.3 }, { thread: 'M6', diameter: 6.4 },
+        { thread: 'M8', diameter: 8.4 }, { thread: 'M10', diameter: 10.5 }
+      ];
+      const nominalMatch = featureType === 'bore'
+        ? clearanceStandards.map(item => ({
+            ...item, delta: Math.abs(diameter - item.diameter)
+          })).sort((a, b) => a.delta - b.delta)[0]
+        : null;
+      const nominalClearance = nominalMatch &&
+        nominalMatch.delta <= Math.max(0.16, nominalMatch.diameter * 0.045)
+        ? { thread: nominalMatch.thread, nominalDiameter: nominalMatch.diameter, delta: nominalMatch.delta }
+        : null;
       return {
-        axis, center, radius, diameter: radius * 2,
+        axis, center, radius, diameter,
         confidence: 'circle-fit', featureType, depthType,
+        nominalClearance,
         coverage, residual: meanResidual, axialRange: maxAxial - minAxial
       };
     }
@@ -1960,6 +1980,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
           depthType: cylinder.depthType,
           radius: cylinder.radius,
           diameter: cylinder.diameter,
+          nominalClearance: cylinder.nominalClearance || null,
           confidence: cylinder.confidence,
           coverage: cylinder.coverage,
           residual: cylinder.residual,
