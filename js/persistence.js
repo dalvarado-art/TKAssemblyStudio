@@ -56,7 +56,10 @@ function serializeSceneData() {
         state.geometryCache.clear();
         for (const customPart of (Array.isArray(data.customParts) ? data.customParts : [])) {
           if (customPart?.id && customPart.geometryData?.positions?.length) {
-            state.partsCatalog.push({ ...JSON.parse(JSON.stringify(customPart)), projectOnly: true });
+            const existingIndex = state.partsCatalog.findIndex(part => part.id === customPart.id);
+            const restoredPart = { ...JSON.parse(JSON.stringify(customPart)), projectOnly: true };
+            if (existingIndex >= 0) state.partsCatalog[existingIndex] = restoredPart;
+            else state.partsCatalog.push(restoredPart);
           }
         }
         state.hiddenInstanceUids.clear();
