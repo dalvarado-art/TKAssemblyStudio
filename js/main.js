@@ -2092,7 +2092,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         renderer.domElement.style.cursor = '';
         document.getElementById('matePickAStatus').textContent = state.partsCatalog.find(p => p.id === matePickState.instanceA.partId)?.name || 'Pieza 1';
         document.getElementById('matePickBStatus').textContent = state.partsCatalog.find(p => p.id === matePickState.instanceB.partId)?.name || 'Pieza 2';
-        document.getElementById('btnCreateMate').disabled = false;
+        document.getElementById('btnPreviewMate').disabled = false;
         drawMateConnectorMarker(matePickState.connectorA, 0x13D18D);
         drawMateConnectorMarker(matePickState.connectorB, 0x567DF6);
         showToast('Conectores definidos. Configura la relación y créala.', 'success');
@@ -4050,16 +4050,6 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         if (!matePickState.connectorA) { showToast('Primero selecciona el primer conector.', 'warning'); return; }
         beginMateConnectorPick('B');
       });
-      // Mantener Mates en la fila superior visible: la barra CAD secundaria puede quedar oculta en ciertos anchos/layouts.
-      const matesButton = document.getElementById('btnOpenMates');
-      const noteButton = document.getElementById('btnAddNote');
-      if (matesButton && noteButton && matesButton.parentElement !== noteButton.parentElement) {
-        matesButton.classList.remove('px-2.5', 'py-1', 'text-xs');
-        matesButton.classList.add('h-8', 'px-2.5', 'rounded-lg', 'text-xs', 'font-semibold', 'shrink-0');
-        matesButton.title = 'Abrir relaciones mecánicas (Mates)';
-        noteButton.insertAdjacentElement('afterend', matesButton);
-      }
-
       let pendingMatePreview = null;
       const matesDropdown = document.getElementById('matesTypeDropdown');
       const matesMenuButton = document.getElementById('btnOpenMates');
