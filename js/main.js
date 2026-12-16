@@ -1710,9 +1710,8 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       const worldQuaternion = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), worldNormal);
       mateConnectorPreview.position.copy(hit.point);
       mateConnectorPreview.quaternion.copy(worldQuaternion);
-      matePreviewRing.quaternion.copy(worldQuaternion);
-      matePreviewRing.position.copy(hit.point);
-      matePreviewRing.position.addScaledVector(worldNormal, 0.15);
+      matePreviewRing.quaternion.identity();
+      matePreviewRing.position.set(0, 0, 0.15);
       mateConnectorPreview.visible = true;
     }
     renderer.domElement.addEventListener('pointermove', event => {
