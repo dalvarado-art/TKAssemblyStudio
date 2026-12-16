@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es" data-tk-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#181C24" />
+  <meta name="description" content="TK Assembly Studio — entorno de ensamblaje y visualización 3D de componentes Tecnikids." />
+  <title>TK Assembly Studio | Tecnikids</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/vendor/tk-design-system/1.3.0/tokens/tk-tokens.css" />
+  <link rel="stylesheet" href="/vendor/tk-design-system/1.3.0/assets/tk-core.css" />
+  <link rel="stylesheet" href="/vendor/tk-design-system/1.3.0/assets/tk-app-shell.css" />
+  <link rel="stylesheet" href="/vendor/tk-design-system/1.3.0/assets/tk-app-header.css" />
+  <link rel="stylesheet" href="/vendor/tk-design-system/1.3.0/assets/tk-app-footer.css" />
+  <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+<body class="tk-ui">
+  <div class="app-root">
+    <div data-tk-app-header='{"title":"TK Assembly Studio","subtitle":"3D ASSEMBLY WORKSPACE","status":"Diseña, organiza y ensambla componentes","navigation":[{"label":"Editor","href":"#workspace","active":true}],"showThemeToggle":true,"logout":false}'></div>
+    <main id="workspace" class="workspace">
+      <aside class="library-panel" aria-label="Biblioteca de componentes">
+        <div class="panel-heading">
+          <div><p class="eyebrow">BIBLIOTECA</p><h2>Componentes</h2></div>
+          <span id="component-count" class="tk-badge tk-badge--neutral">0</span>
+        </div>
+        <label class="search-wrap"><span aria-hidden="true">⌕</span><input id="component-search" class="tk-control" type="search" placeholder="Buscar componente..." /></label>
+        <div id="category-filters" class="category-filters" aria-label="Filtrar por categoría"></div>
+        <div class="library-toolbar">
+          <span class="section-label">MIS COMPONENTES</span>
+          <button id="add-component" class="tk-btn tk-btn--primary tk-btn--sm" type="button">＋ Importar STL</button>
+          <input id="stl-input" type="file" accept=".stl,model/stl" multiple hidden />
+        </div>
+        <div id="component-list" class="component-list">
+          <div class="empty-library"><div class="empty-icon">◇</div><strong>Tu biblioteca está vacía</strong><p>Importa archivos STL para comenzar a construir tu catálogo de componentes.</p></div>
+        </div>
+        <div class="library-bottom"><span class="status-dot"></span><span>Catálogo local · se ampliará con tus modelos</span></div>
+      </aside>
+      <section class="editor-area" aria-label="Espacio de trabajo 3D">
+        <div class="editor-toolbar">
+          <div class="document-title"><span class="document-icon">▧</span><div><strong>Área de ensamblaje</strong><small id="active-model-label">Sin componente seleccionado</small></div></div>
+          <div class="toolbar-actions">
+            <button id="view-home" class="tk-btn tk-btn--secondary tk-btn--sm" type="button" title="Restablecer vista">⌂ <span>Vista inicial</span></button>
+            <button id="view-grid" class="tk-btn tk-btn--secondary tk-btn--sm" type="button" aria-pressed="true">▦ <span>Cuadrícula</span></button>
+          </div>
+        </div>
+        <div id="viewer" class="viewer">
+          <div class="viewer-grid"></div>
+          <div class="viewer-axis"><span>X</span><span>Y</span><span>Z</span></div>
+          <div id="viewer-empty" class="viewer-empty">
+            <div class="viewer-empty-mark">TK<span>3D</span></div>
+            <h2>Tu espacio de ensamblaje</h2>
+            <p>Selecciona un componente de la biblioteca o importa un archivo STL para visualizarlo en 3D.</p>
+            <button id="empty-import" class="tk-btn tk-btn--primary" type="button">＋ Importar primer componente</button>
+            <small>Compatible con archivos .STL</small>
+          </div>
+          <div class="viewer-hint"><span>🖱</span> Arrastrar: rotar <span>·</span> Rueda: zoom <span>·</span> Clic derecho: desplazar</div>
+          <div id="viewer-loading" class="viewer-loading" hidden><span class="loader"></span> Cargando modelo 3D…</div>
+        </div>
+        <div class="viewport-status"><span id="scene-status">Escena lista</span><span id="model-units">Unidades: mm</span><span id="camera-status">Perspectiva</span></div>
+      </section>
+      <aside class="properties-panel" aria-label="Propiedades del componente">
+        <div class="panel-heading"><div><p class="eyebrow">INSPECTOR</p><h2>Propiedades</h2></div><span class="inspector-icon">☷</span></div>
+        <div id="properties-content" class="properties-content">
+          <div class="properties-empty"><div class="properties-empty-icon">⌗</div><strong>Ningún componente seleccionado</strong><p>Selecciona un modelo de la biblioteca para consultar su información.</p></div>
+        </div>
+        <div class="inspector-footer"><span>TK ASSEMBLY STUDIO</span><span>v0.1.0</span></div>
+      </aside>
+    </main>
+    <div data-tk-app-footer='{"organization":"Tecnikids","product":"TK Assembly Studio","descriptor":"3D Assembly Workspace","status":"Versión 0.1.0","social":[{"label":"Tecnikids CR ↗","href":"https://www.instagram.com/tecnikids.cr/"}]}'></div>
+  </div>
+  <script src="/vendor/tk-design-system/1.3.0/assets/tk-app-header.js"></script>
+  <script src="/vendor/tk-design-system/1.3.0/assets/tk-app-footer.js"></script>
+  <script src="/vendor/tk-design-system/1.3.0/assets/tk-core.js"></script>
+  <script src="/vendor/tk-design-system/1.3.0/assets/tk-app-shell.js"></script>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
