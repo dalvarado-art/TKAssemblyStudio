@@ -3435,6 +3435,8 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         const file = event.target.files?.[0];
         if (!file) return;
         const status = document.getElementById('laserDrawingStatus');
+        const nameInput = document.getElementById('laserPartName');
+        if (nameInput && !nameInput.value.trim()) nameInput.value = file.name.replace(/\\.[^.]+$/, '').replace(/[_-]+/g, ' ');
         const button = document.getElementById('btnCreateLaserPart');
         try {
           const materialType = document.getElementById('laserMaterialType').value;
@@ -3479,9 +3481,13 @@ let catalogController, persistenceController, tools3DController, interfaceContro
           await getPartGeometry(part);
           state.partsCatalog.push(part);
           await addPartInstanceToScene(part.id);
-          if (document.getElementById('saveLaserPartLocally')?.checked && db.db) {
-            await db.savePart({ ...part, projectOnly: false, savedLocally: true });
-            showToast('Pieza añadida al proyecto y guardada en Mis piezas locales.', 'success');
+          if (document.getElementById('saveLaserPartLocally')?.checked) {
+            if (db.db) {
+              await db.savePart({ ...part, projectOnly: false, savedLocally: true });
+              showToast('Pieza añadida al proyecto y guardada en Mis piezas locales.', 'success');
+            } else {
+              showToast('Se añadió al proyecto, pero el almacenamiento local no está disponible.', 'warning');
+            }
           } else {
             showToast('Pieza añadida únicamente a este proyecto.', 'success');
           }
