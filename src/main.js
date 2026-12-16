@@ -28,4 +28,4 @@ document.addEventListener('DOMContentLoaded', syncHeaderLogo, { once: true });
 syncHeaderLogo();
 
 const app = new App();
-app.mount(document.querySelector('#workspace'));
+app.mount(document.querySelector('.app-root'));
