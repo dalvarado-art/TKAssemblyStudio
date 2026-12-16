@@ -4050,26 +4050,8 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         if (!matePickState.connectorA) { showToast('Primero selecciona el primer conector.', 'warning'); return; }
         beginMateConnectorPick('B');
       });
-      // Colocar Mates en la barra principal, inmediatamente después de Conectar.
-      const placeMatesInMainMenu = () => {
-        const matesMenuWrapper = document.getElementById('matesToolbarMenu');
-        const connectMenuButton = [...document.querySelectorAll('button')].find(button => button.textContent.trim() === 'Conectar');
-        if (!matesMenuWrapper || !connectMenuButton?.parentElement) return false;
-        const connectWrapper = connectMenuButton.parentElement;
-        if (matesMenuWrapper.previousElementSibling !== connectWrapper) connectWrapper.insertAdjacentElement('afterend', matesMenuWrapper);
-        matesMenuWrapper.classList.add('shrink-0');
-        const matesMenuTrigger = matesMenuWrapper.querySelector('#btnOpenMates');
-        matesMenuTrigger?.classList.remove('tool-btn');
-        matesMenuTrigger?.classList.add('h-9', 'px-3', 'rounded-lg', 'border', 'border-cad-border', 'text-cad-text', 'bg-cad-surface');
-        return true;
-      };
-      if (!placeMatesInMainMenu()) {
-        const menuObserver = new MutationObserver(() => {
-          if (placeMatesInMainMenu()) menuObserver.disconnect();
-        });
-        menuObserver.observe(document.body, { childList: true, subtree: true });
-        setTimeout(() => menuObserver.disconnect(), 5000);
-      }
+      // Mates permanece en su posición estática dentro de la barra CAD.
+      // No reubicarlo por búsqueda de texto: puede coincidir con menús ocultos o duplicados.
       let pendingMatePreview = null;
       let matePreviewAnimationFrame = 0;
       let matePreviewAnimationStart = 0;
