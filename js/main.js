@@ -4062,6 +4062,8 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         matesMenuTrigger?.classList.add('h-9', 'px-3', 'rounded-lg', 'border', 'border-cad-border', 'text-cad-text', 'bg-cad-surface');
       }
       let pendingMatePreview = null;
+      let matePreviewAnimationFrame = 0;
+      let matePreviewAnimationStart = 0;
       const matesDropdown = document.getElementById('matesTypeDropdown');
       const matesMenuButton = document.getElementById('btnOpenMates');
       matesMenuButton?.addEventListener('click', event => {
@@ -4138,7 +4140,30 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         instance.mesh.scale.copy(pose.scale);
         instance.mesh.updateMatrixWorld(true);
       }
+      function stopMatePreviewAnimation() {
+        if (matePreviewAnimationFrame) cancelAnimationFrame(matePreviewAnimationFrame);
+        matePreviewAnimationFrame = 0;
+        document.getElementById('btnPlayMatePreview')?.classList.remove('hidden');
+      }
+      function animateMatePreview(timestamp) {
+        if (!pendingMatePreview) { stopMatePreviewAnimation(); return; }
+        if (!matePreviewAnimationStart) matePreviewAnimationStart = timestamp;
+        const elapsed = (timestamp - matePreviewAnimationStart) / 2800;
+        const phase = Math.sin(elapsed * Math.PI * 2);
+        const type = pendingMatePreview.mate.type;
+        const angleInput = document.getElementById('mateInitialAngle');
+        const offsetInput = document.getElementById('mateInitialOffset');
+        const baseAngle = Number(angleInput?.value) || 0;
+        const baseOffset = Number(offsetInput?.value) || 0;
+        if (type === 'revolute' || type === 'cylindrical') pendingMatePreview.mate.params.angle = baseAngle + phase * 45;
+        if (type === 'slider' || type === 'cylindrical') pendingMatePreview.mate.params.offset = baseOffset + phase * 20;
+        restoreInstancePose(pendingMatePreview.moving, pendingMatePreview.originalPose);
+        solveMateSet(THREE, [pendingMatePreview.mate], state.sceneInstances);
+        matePreviewAnimationFrame = requestAnimationFrame(animateMatePreview);
+      }
       function cancelMatePreview(updateStatus = true) {
+        stopMatePreviewAnimation();
+        matePreviewAnimationStart = 0;
         if (!pendingMatePreview) return;
         restoreInstancePose(pendingMatePreview.moving, pendingMatePreview.originalPose);
         pendingMatePreview = null;
@@ -4186,8 +4211,20 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         }
       }
       document.getElementById('btnPreviewMate')?.addEventListener('click', previewMate);
-      document.getElementById('mateInitialAngle')?.addEventListener('input', updateMatePreview);
-      document.getElementById('mateInitialOffset')?.addEventListener('input', updateMatePreview);
+      document.getElementById('btnPlayMatePreview')?.addEventListener('click', () => {
+        if (!pendingMatePreview) return;
+        stopMatePreviewAnimation();
+        matePreviewAnimationStart = 0;
+        const type = pendingMatePreview.mate.type;
+        if (type === 'fastened') {
+          document.getElementById('mateCreateStatus').textContent = 'La relación fija no tiene grados de libertad; la vista previa muestra únicamente el acoplamiento.';
+          return;
+        }
+        document.getElementById('btnPlayMatePreview')?.classList.add('hidden');
+        matePreviewAnimationFrame = requestAnimationFrame(animateMatePreview);
+      });
+      document.getElementById('mateInitialAngle')?.addEventListener('input', () => { stopMatePreviewAnimation(); updateMatePreview(); });
+      document.getElementById('mateInitialOffset')?.addEventListener('input', () => { stopMatePreviewAnimation(); updateMatePreview(); });
       document.getElementById('btnCancelMatePreview')?.addEventListener('click', () => cancelMatePreview(true));
       document.getElementById('btnAcceptMatePreview')?.addEventListener('click', () => {
         if (!pendingMatePreview) return;
