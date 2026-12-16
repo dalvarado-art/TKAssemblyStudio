@@ -3477,6 +3477,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
               material: materialType,
               materialOptions: createLaserMaterialOptions(materialType, colorHex, opacity),
               geometryData: piece.geometryData,
+              importPlacementCenter: piece.placementCenter,
               sourceFormat: pending.sourceFormat,
               sourceName: pending.sourceName,
               sourcePieceIndex: index,
@@ -3490,9 +3491,11 @@ let catalogController, persistenceController, tools3DController, interfaceContro
 
             await getPartGeometry(part);
             state.partsCatalog.push(part);
-            // Las coordenadas del archivo se conservan en cada geometría.
-            // Posición cero evita que el auto-layout separe las piezas anidadas.
-            await addPartInstanceToScene(part.id, { position: [0, 0, 0] });
+            // getPartGeometry centra cada malla individualmente. Reaplicamos
+            // el centro original de su contorno para reconstruir el nesting.
+            await addPartInstanceToScene(part.id, {
+              position: Array.isArray(part.importPlacementCenter) ? part.importPlacementCenter : [0, 0, 0]
+            });
             createdParts.push(part);
           }
 
