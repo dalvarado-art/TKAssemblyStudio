@@ -358,9 +358,9 @@ let catalogController, persistenceController, tools3DController, interfaceContro
     }
 
     // =========================================================================
-    // 7. CARGA Y DETECCIÓN DE GEOMETRÍAS Y PUERTOS K'NEX
+    // 7. CARGA Y DETECCIÓN DE GEOMETRÍAS Y PUERTOS hardware
     // =========================================================================
-    // TK Assembly Studio ya no carga archivos STL: los modelos del catálogo serán componentes de hardware propios.
+    // TK Assembly Studio ya no carga archivos modelo 3D: los modelos del catálogo serán componentes de hardware propios.
 
     async function getPartGeometry(part) {
       if (state.geometryCache.has(part.id)) {
@@ -1118,7 +1118,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
     }
 
     // =========================================================================
-    // 9. MOTOR DE ENCAJE MAGNÉTICO K'NEX (VIVE EN ./knex-snap.js)
+    // 9. MOTOR DE ENCAJE MAGNÉTICO hardware (VIVE EN ./knex-snap.js)
     // =========================================================================
     function escapeModelCheckText(value) {
       return String(value).replace(/[&<>"']/g, char => ({
@@ -2934,7 +2934,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         return;
       }
 
-      // Keep the port overlay in the edited STL's local coordinate system.
+      // Keep the port overlay in the edited modelo 3D's local coordinate system.
       // It therefore follows the mesh through translations and rotations.
       targetInst.mesh.add(group);
       const part = state.partsCatalog.find(item => item.id === targetInst.partId);
@@ -3711,7 +3711,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         fitCameraToModel();
       });
 
-      // Generador de Manual de Armado Paso a Paso (Estilo Instructivo K'nex + PDF)
+      // Generador de Manual de Armado Paso a Paso (Estilo Instructivo TK Assembly + PDF)
       initManualBuilderEvents();
 
       // ViewCube 3D interactivo (Clic en caras, arrastre para orbitar y flechas adyacentes)
@@ -4036,7 +4036,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       });
       document.getElementById('btnExitPortEditor')?.addEventListener('click', exitPortEditor);
 
-      // Modal Subir STL
+      // Modal Subir modelo 3D
       const paletteGrid = document.getElementById('knexColorPaletteGrid');
       if (paletteGrid) {
         paletteGrid.innerHTML = KNEX_COLORS.map(c =>
@@ -4071,7 +4071,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         if (!state.pendingUpload.buffer) return;
         const newPart = {
           id: 'custom_' + Date.now(),
-          name: document.getElementById('partNameInput').value.trim() || 'Pieza STL',
+          name: document.getElementById('partNameInput').value.trim() || 'Pieza modelo 3D',
           category: document.getElementById('partCategoryInput').value,
           colorHex: state.pendingUpload.selectedColor,
           scale: parseFloat(document.getElementById('partScaleInput').value) || 1,
