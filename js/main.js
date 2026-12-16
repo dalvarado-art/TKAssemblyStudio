@@ -1703,7 +1703,9 @@ let catalogController, persistenceController, tools3DController, interfaceContro
     function setMateDetectionStatus(kind) {
       const labels = {
         'cylindrical-axis': 'Eje cilíndrico aproximado',
-        'cylindrical-hole': 'Centro y eje cilíndrico estimados',
+        'cylindrical-bore-blind': 'Agujero ciego estimado · centro y eje',
+        'cylindrical-bore-open': 'Agujero abierto estimado · centro y eje',
+        'cylindrical-boss': 'Cilindro exterior estimado · centro y eje',
         vertex: 'Vértice',
         edge: 'Punto medio de arista',
         face: 'Centro de cara',
@@ -1945,7 +1947,22 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       const localAxisPoint = cylinder.center.clone().add(axial);
       const worldPoint = localAxisPoint.applyMatrix4(hit.object.matrixWorld);
       const worldAxis = axis.transformDirection(hit.object.matrixWorld).normalize();
-      return { point: worldPoint, axis: worldAxis, kind: 'cylindrical-hole', radius: cylinder.radius };
+      const kind = cylinder.featureType === 'boss'
+        ? 'cylindrical-boss'
+        : (cylinder.depthType === 'blind' ? 'cylindrical-bore-blind' : 'cylindrical-bore-open');
+      return {
+        point: worldPoint, axis: worldAxis, kind, radius: cylinder.radius,
+        feature: {
+          type: cylinder.featureType,
+          depthType: cylinder.depthType,
+          radius: cylinder.radius,
+          diameter: cylinder.diameter,
+          confidence: cylinder.confidence,
+          coverage: cylinder.coverage,
+          residual: cylinder.residual,
+          axialRange: cylinder.axialRange
+        }
+      };
     }
 
     function updateMateConnectorPreview(clientX, clientY) {
@@ -1965,7 +1982,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       }
       const feature = resolveMateConnectorFeature(hit, clientX, clientY);
       matePreviewSnapKind = feature.kind;
-      matePreviewCylinder = feature.kind === 'cylindrical-hole' ? feature : null;
+      matePreviewCylinder = feature.feature ? feature : null;
       setMateDetectionStatus(matePreviewSnapKind);
       const worldNormal = feature.axis || hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize();
       const worldQuaternion = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), worldNormal);
@@ -2009,7 +2026,8 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         position: localPoint.toArray(),
         quaternion: localQuaternion.toArray(),
         worldPosition: worldPoint.toArray(),
-        worldQuaternion: instance.mesh.getWorldQuaternion(new THREE.Quaternion()).multiply(localQuaternion).toArray()
+        worldQuaternion: instance.mesh.getWorldQuaternion(new THREE.Quaternion()).multiply(localQuaternion).toArray(),
+        feature: feature.feature || null
       };
       if (matePickState.slot === 'A') {
         matePickState.connectorA = connector;
@@ -2026,6 +2044,24 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         }
         matePickState.connectorB = connector;
         matePickState.instanceB = instance;
+        const featureA = matePickState.connectorA?.feature;
+        const featureB = connector.feature;
+        if (featureA && featureB) {
+          const sameFeatureClass = featureA.type === featureB.type;
+          const diameterDelta = Math.abs(featureA.diameter - featureB.diameter);
+          const scaleTolerance = Math.max(0.25, Math.min(featureA.diameter, featureB.diameter) * 0.08);
+          const compatibleDiameter = diameterDelta <= scaleTolerance;
+          const suggestedType = !sameFeatureClass ? 'cylindrical' : 'fastened';
+          const mateTypeSelect = document.getElementById('mateType');
+          if (mateTypeSelect && compatibleDiameter) mateTypeSelect.value = suggestedType;
+          const diameterText = featureA.diameter.toFixed(2) + ' / ' + featureB.diameter.toFixed(2) + ' unidades';
+          showToast(
+            compatibleDiameter
+              ? 'Geometrías cilíndricas compatibles (' + diameterText + '). Se sugiere ' + (suggestedType === 'cylindrical' ? 'Cylindrical' : 'Fastened') + '.'
+              : 'Se detectaron cilindros, pero sus diámetros difieren (' + diameterText + '). Revisa el ajuste.',
+            compatibleDiameter ? 'success' : 'warning'
+          );
+        }
         const selectB = document.getElementById('mateInstanceB');
         if (selectB) selectB.value = instance.uid;
         matePickState.active = false;
@@ -4029,6 +4065,10 @@ let catalogController, persistenceController, tools3DController, interfaceContro
           const mate = createMateRecord(type, a, b, { angle: Number(document.getElementById('mateInitialAngle')?.value) || 0, offset: Number(document.getElementById('mateInitialOffset')?.value) || 0 });
           mate.connectorA = { position: connectorA.position, quaternion: connectorA.quaternion };
           mate.connectorB = { position: connectorB.position, quaternion: connectorB.quaternion };
+          mate.connectorFeatures = {
+            A: connectorA.feature || null,
+            B: connectorB.feature || null
+          };
           state.mates.push(mate);
           matePickState.connectorA = matePickState.connectorB = null;
           matePickState.instanceA = matePickState.instanceB = null;
