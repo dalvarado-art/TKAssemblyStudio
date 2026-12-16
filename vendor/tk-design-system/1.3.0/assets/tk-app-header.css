@@ -1,0 +1,25 @@
+/* TK App Header v1.3 — canonical shared header. */
+.tk-app-header-frame{display:flex;min-height:118px;align-items:center;gap:24px;margin:18px 20px 0;padding:16px 28px;border:1px solid var(--tk-border);border-radius:16px;background:var(--tk-header);color:var(--tk-text)}
+.tk-app-header-frame__brand{display:flex;min-width:0;flex:1 1 390px;align-items:center;gap:18px}
+.tk-app-header-frame__logo{display:block;width:288px;max-width:25vw;height:auto;max-height:58px;object-fit:contain;object-position:left center}
+.tk-app-header-frame__divider{width:1px;height:52px;flex:0 0 1px;background:var(--tk-border)}
+.tk-app-header-frame__product{min-width:0}
+.tk-app-header-frame__title{margin:0;color:var(--tk-text);font:700 22px/1.2 var(--tk-font-sans)}
+.tk-app-header-frame__subtitle{margin:6px 0 0;color:var(--tk-blue);font:700 11px/1.35 var(--tk-font-sans);letter-spacing:.055em;text-transform:uppercase}
+.tk-app-header-frame__status{margin:4px 0 0;color:var(--tk-text-muted);font:400 12px/1.35 var(--tk-font-sans)}
+.tk-app-header-frame__nav{display:flex;flex:0 0 auto;align-items:center;justify-content:center;gap:6px}
+.tk-app-header-frame__nav a{display:inline-flex;min-height:48px;align-items:center;padding:0 16px;border-radius:13px;color:var(--tk-text-muted);font:500 14px/1 var(--tk-font-sans);text-decoration:none;white-space:nowrap}
+.tk-app-header-frame__nav a:hover{background:var(--tk-surface-hover);color:var(--tk-blue)}
+.tk-app-header-frame__nav a[aria-current=page]{background:rgba(86,125,246,.16);color:var(--tk-blue);font-weight:600}
+.tk-app-header-frame__spacer{flex:1 1 20px}
+.tk-app-header-frame__actions{display:flex;flex:0 0 auto;align-items:center;justify-content:flex-end;gap:12px}
+.tk-app-header-frame__action{display:inline-flex;min-height:44px;align-items:center;justify-content:center;gap:8px;padding:0 14px;border:1px solid var(--tk-border);border-radius:12px;background:var(--tk-surface);color:var(--tk-text);font:600 13px/1 var(--tk-font-sans);text-decoration:none;cursor:pointer}
+.tk-app-header-frame__action:hover{border-color:var(--tk-blue);background:var(--tk-surface-hover)}
+.tk-app-header-frame__theme{width:64px;height:64px;min-height:64px;padding:0;border-radius:18px;background:transparent;font-size:22px}
+.tk-app-header-frame__user{color:var(--tk-text);font:500 13px/1.2 var(--tk-font-sans);white-space:nowrap}
+.tk-app-header-frame__logout{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--tk-coral);color:#fff;font:600 13px/1 var(--tk-font-sans)}
+.tk-app-header-frame__logout:hover{filter:brightness(.96)}
+.tk-app-header-frame :where(a,button):focus-visible{outline:2px solid var(--tk-blue);outline-offset:3px;box-shadow:var(--tk-focus-ring)}
+@media(max-width:1180px){.tk-app-header-frame{gap:16px;padding:14px 20px}.tk-app-header-frame__brand{flex-basis:320px;gap:14px}.tk-app-header-frame__logo{width:220px}.tk-app-header-frame__title{font-size:20px}.tk-app-header-frame__nav a{padding:0 11px}.tk-app-header-frame__actions{gap:8px}}
+@media(max-width:900px){.tk-app-header-frame{min-height:96px;flex-wrap:wrap;margin:12px 14px 0;padding:14px 18px}.tk-app-header-frame__brand{flex:1 1 55%;}.tk-app-header-frame__logo{width:180px;max-width:24vw;max-height:46px}.tk-app-header-frame__nav{order:3;flex:1 1 auto;justify-content:flex-start}.tk-app-header-frame__spacer{display:none}.tk-app-header-frame__actions{margin-left:auto}}
+@media(max-width:640px){.tk-app-header-frame{gap:10px;margin:8px 8px 0;padding:12px;min-height:0}.tk-app-header-frame__brand{flex:1 1 100%;gap:10px}.tk-app-header-frame__logo{width:116px;max-width:32vw;max-height:36px}.tk-app-header-frame__divider{height:38px}.tk-app-header-frame__title{font-size:16px}.tk-app-header-frame__subtitle{font-size:9px;letter-spacing:.035em}.tk-app-header-frame__status{font-size:10px}.tk-app-header-frame__nav{order:2;flex:1 1 100%;overflow-x:auto}.tk-app-header-frame__nav a{min-height:40px;padding:0 12px;font-size:12px}.tk-app-header-frame__actions{order:3;flex:1 1 100%;justify-content:flex-end;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--tk-border)}.tk-app-header-frame__theme{width:42px;height:42px;min-height:42px;border-radius:12px}.tk-app-header-frame__user{font-size:11px}.tk-app-header-frame__action,.tk-app-header-frame__logout{min-height:38px;padding:0 11px;font-size:11px}}
