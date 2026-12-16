@@ -3457,40 +3457,56 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       });
       document.getElementById('btnCreateLaserPart')?.addEventListener('click', async () => {
         const pending = state.pendingLaserPart;
-        if (!pending) return;
+        if (!pending?.pieces?.length) return;
         const materialType = document.getElementById('laserMaterialType').value;
         const colorHex = document.getElementById('laserColor').value;
         const opacity = materialType === 'Acrílico' ? Number(document.getElementById('laserOpacity').value) : 1;
-        const part = {
-          id: 'laser_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-          name: document.getElementById('laserPartName').value.trim() || pending.fileName.replace(/\.[^.]+$/, ''),
-          category: materialType,
-          colorHex,
-          material: materialType,
-          materialOptions: createLaserMaterialOptions(materialType, colorHex, opacity),
-          geometryData: pending.geometryData,
-          sourceFormat: pending.sourceFormat,
-          sourceName: pending.sourceName,
-          thickness: pending.thickness,
-          projectOnly: true,
-          rawOrientation: false,
-          ports: [],
-          fallbackPorts: []
-        };
+        const baseName = document.getElementById('laserPartName').value.trim() || pending.fileName.replace(/\.[^.]+$/, '');
+        const saveLocally = Boolean(document.getElementById('saveLaserPartLocally')?.checked);
+        const createdParts = [];
+
         try {
-          await getPartGeometry(part);
-          state.partsCatalog.push(part);
-          await addPartInstanceToScene(part.id);
-          if (document.getElementById('saveLaserPartLocally')?.checked) {
-            if (db.db) {
-              await db.savePart({ ...part, projectOnly: false, savedLocally: true });
-              showToast('Pieza añadida al proyecto y guardada en Mis piezas locales.', 'success');
-            } else {
-              showToast('Se añadió al proyecto, pero el almacenamiento local no está disponible.', 'warning');
-            }
-          } else {
-            showToast('Pieza añadida únicamente a este proyecto.', 'success');
+          for (let index = 0; index < pending.pieces.length; index++) {
+            const piece = pending.pieces[index];
+            const suffix = String(index + 1).padStart(2, '0');
+            const part = {
+              id: 'laser_' + Date.now() + '_' + index + '_' + Math.random().toString(36).slice(2, 7),
+              name: pending.pieces.length === 1 ? baseName : `${baseName} · ${suffix}`,
+              category: materialType,
+              colorHex,
+              material: materialType,
+              materialOptions: createLaserMaterialOptions(materialType, colorHex, opacity),
+              geometryData: piece.geometryData,
+              sourceFormat: pending.sourceFormat,
+              sourceName: pending.sourceName,
+              sourcePieceIndex: index,
+              sourcePieceCount: pending.pieceCount,
+              thickness: pending.thickness,
+              projectOnly: true,
+              rawOrientation: false,
+              ports: [],
+              fallbackPorts: []
+            };
+
+            await getPartGeometry(part);
+            state.partsCatalog.push(part);
+            // Las coordenadas del archivo se conservan en cada geometría.
+            // Posición cero evita que el auto-layout separe las piezas anidadas.
+            await addPartInstanceToScene(part.id, { position: [0, 0, 0] });
+            createdParts.push(part);
           }
+
+          if (saveLocally && db.db) {
+            for (const part of createdParts) {
+              await db.savePart({ ...part, projectOnly: false, savedLocally: true });
+            }
+            showToast(`${createdParts.length} piezas añadidas y guardadas en Mis piezas locales.`, 'success');
+          } else if (saveLocally) {
+            showToast(`${createdParts.length} piezas añadidas al proyecto; el almacenamiento local no está disponible.`, 'warning');
+          } else {
+            showToast(`${createdParts.length} piezas independientes añadidas al proyecto.`, 'success');
+          }
+
           renderCatalogUI();
           document.getElementById('laserDrawingModal').classList.add('hidden');
           document.getElementById('laserDrawingFile').value = '';
@@ -3500,7 +3516,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
           pushHistorySnapshot();
           scheduleAutoSave();
         } catch (error) {
-          showToast(error.message || 'No se pudo crear la pieza.', 'error');
+          showToast(error.message || 'No se pudieron crear todas las piezas.', 'error');
         }
       });
 
