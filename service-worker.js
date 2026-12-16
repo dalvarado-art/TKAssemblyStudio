@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tk-assembly-studio-shell-v9';
+const CACHE_NAME = 'tk-assembly-studio-shell-v10';
 const APP_SHELL = [
   './',
   './index.html',
@@ -20,7 +20,8 @@ const APP_SHELL = [
   './styles/fonts/pxiByp8kv8JHgFVrLEj6Z1xlFQ.woff2',
   './styles/fonts/pxiByp8kv8JHgFVrLGT9Z1xlFQ.woff2',
   './styles/fonts/pxiEyp8kv8JHgFVrJJfecg.woff2',
-  './js/main.js?v=75',
+  './js/main.js?v=79',
+  './js/laser-import.js',
   './js/app-init.js',
   './js/cloud-sync.js',
   './js/firebase-config.js',
