@@ -48,52 +48,46 @@
       </section>
     </main>
     <main id="workspace" class="workspace" hidden>
-      <aside class="library-panel" aria-label="Biblioteca de componentes">
-        <div class="panel-heading">
-          <div><p class="eyebrow">BIBLIOTECA</p><h2>Componentes</h2></div>
-          <span id="component-count" class="tk-badge tk-badge--neutral">0</span>
-        </div>
-        <label class="search-wrap"><span aria-hidden="true">⌕</span><input id="component-search" class="tk-control" type="search" placeholder="Buscar componente..." /></label>
-        <div id="category-filters" class="category-filters" aria-label="Filtrar por categoría"></div>
-        <div class="library-toolbar">
-          <span class="section-label">MIS COMPONENTES</span>
-          <button id="add-component" class="tk-btn tk-btn--primary tk-btn--sm" type="button">＋ Importar STL</button>
-          <input id="stl-input" type="file" accept=".stl,model/stl" multiple hidden />
-        </div>
-        <div id="component-list" class="component-list">
-          <div class="empty-library"><div class="empty-icon">◇</div><strong>Tu biblioteca está vacía</strong><p>Importa archivos STL para comenzar a construir tu catálogo de componentes.</p></div>
-        </div>
-        <div class="library-bottom"><span class="status-dot"></span><span>Catálogo local · se ampliará con tus modelos</span></div>
+      <header class="assembly-topbar">
+        <button id="back-home" class="topbar-icon" type="button" title="Volver a mis ensamblajes">⌂</button>
+        <div class="assembly-brand"><strong>TK Assembly Studio</strong><small>ROBOTICS PROTOTYPING WORKSPACE</small></div>
+        <input id="project-name" class="project-name-input" value="Nuevo ensamblaje" aria-label="Nombre del ensamblaje" />
+        <span id="save-indicator" class="save-indicator"><i></i> Guardado</span>
+        <button id="save-project" class="topbar-action" type="button">Guardar</button>
+        <div class="topbar-spacer"></div>
+        <span class="units-indicator">UNIDADES: mm</span>
+      </header>
+      <nav class="assembly-menubar" aria-label="Herramientas del ensamblaje">
+        <button id="add-component" class="menu-action" type="button">＋ Añadir componente</button>
+        <button id="view-home" class="menu-action" type="button">Encuadrar</button>
+        <button id="view-grid" class="menu-action is-active" type="button" aria-pressed="true">▦ Cuadrícula</button>
+        <span class="menubar-spacer"></span>
+        <span class="snap-status"><i></i> Ajuste a cuadrícula: activo</span>
+        <button id="toggle-inspector" class="menu-action" type="button">Propiedades</button>
+      </nav>
+      <aside class="library-panel" aria-label="Catálogo de hardware">
+        <div class="panel-heading"><div><p class="eyebrow">BIBLIOTECA DE HARDWARE</p><h2>Catálogo</h2></div><span id="component-count" class="tk-badge tk-badge--neutral">0</span></div>
+        <label class="search-wrap"><span aria-hidden="true">⌕</span><input id="component-search" class="tk-control" type="search" placeholder="Buscar pieza (ej. motor TT, servo)..." /></label>
+        <div id="category-filters" class="category-filters" aria-label="Filtrar por familia"></div>
+        <div class="library-toolbar"><span class="section-label">MIS MODELOS</span><button id="upload-stl" class="tk-btn tk-btn--primary tk-btn--sm" type="button">＋ Subir STL</button><input id="stl-input" type="file" accept=".stl,model/stl" multiple hidden /></div>
+        <div id="component-list" class="component-list"><div class="empty-library"><div class="empty-icon">◇</div><strong>Catálogo en crecimiento</strong><p>Agrega modelos STL de motores, sensores, placas, fijaciones y piezas mecánicas.</p></div></div>
+        <div class="library-bottom"><span class="status-dot"></span><span>Componentes físicos · sin simulación eléctrica</span></div>
       </aside>
-      <section class="editor-area" aria-label="Espacio de trabajo 3D">
-        <div class="editor-toolbar">
-          <div class="document-title"><span class="document-icon">▧</span><div><strong>Área de ensamblaje</strong><small id="active-model-label">Nuevo ensamblaje</small></div></div>
-          <div class="toolbar-actions"><button id="back-home" class="tk-btn tk-btn--secondary tk-btn--sm" type="button">← <span>Atrás</span></button>
-            <button id="save-project" class="tk-btn tk-btn--secondary tk-btn--sm" type="button" title="Guardar ensamblaje">Guardar</button><button id="view-home" class="tk-btn tk-btn--secondary tk-btn--sm" type="button" title="Restablecer vista">⌂ <span>Vista inicial</span></button>
-            <button id="view-grid" class="tk-btn tk-btn--secondary tk-btn--sm" type="button" aria-pressed="true">▦ <span>Cuadrícula</span></button>
-          </div>
-        </div>
+      <section class="editor-area" aria-label="Área de prototipado 3D">
+        <div class="editor-toolbar"><div class="document-title"><span class="document-icon">▧</span><div><strong>Área de prototipado</strong><small id="active-model-label">Escena de ensamblaje</small></div></div><div class="toolbar-actions"><span class="scene-piece-count">Piezas: <b id="scene-piece-count">0</b></span></div></div>
         <div id="viewer" class="viewer">
           <div class="viewer-grid"></div>
           <div class="viewer-axis"><span>X</span><span>Y</span><span>Z</span></div>
-          <div id="viewer-empty" class="viewer-empty">
-            <div class="viewer-empty-mark">TK<span>3D</span></div>
-            <h2>Tu espacio de ensamblaje</h2>
-            <p>Selecciona un componente de la biblioteca o importa un archivo STL para visualizarlo en 3D.</p>
-            <button id="empty-import" class="tk-btn tk-btn--primary" type="button">＋ Importar primer componente</button>
-            <small>Compatible con archivos .STL</small>
-          </div>
-          <div class="viewer-hint"><span>🖱</span> Arrastrar: rotar <span>·</span> Rueda: zoom <span>·</span> Clic derecho: desplazar</div>
+          <div id="viewer-empty" class="viewer-empty"><div class="viewer-empty-mark">TK<span>3D</span></div><h2>Construye tu prototipo</h2><p>Agrega motores, servomotores, sensores, placas y elementos mecánicos para diseñar tu dispositivo.</p><button id="empty-import" class="tk-btn tk-btn--primary" type="button">＋ Importar modelo STL</button><small>Diseño y ensamblaje físico de hardware</small></div>
+          <div class="viewer-hint"><span>🖱</span> Arrastrar: orbitar <span>·</span> Rueda: zoom <span>·</span> Clic derecho: desplazar</div>
           <div id="viewer-loading" class="viewer-loading" hidden><span class="loader"></span> Cargando modelo 3D…</div>
         </div>
-        <div class="viewport-status"><span id="scene-status">Escena lista</span><span id="model-units">Unidades: mm</span><span id="camera-status">Perspectiva</span></div>
+        <div class="viewport-status"><span id="scene-status">Escena lista</span><span>Unidades: mm</span><span id="camera-status">Vista 3D</span></div>
       </section>
-      <aside class="properties-panel" aria-label="Propiedades del componente">
-        <div class="panel-heading"><div><p class="eyebrow">INSPECTOR</p><h2>Propiedades</h2></div><span class="inspector-icon">☷</span></div>
-        <div id="properties-content" class="properties-content">
-          <div class="properties-empty"><div class="properties-empty-icon">⌗</div><strong>Ningún componente seleccionado</strong><p>Selecciona un modelo de la biblioteca para consultar su información.</p></div>
-        </div>
-        <div class="inspector-footer"><span>TK ASSEMBLY STUDIO</span><span>v0.1.0</span></div>
+      <aside class="properties-panel" id="properties-panel" aria-label="Propiedades del componente" hidden>
+        <div class="panel-heading"><div><p class="eyebrow">INSPECTOR</p><h2>Propiedades físicas</h2></div><span class="inspector-icon">☷</span></div>
+        <div id="properties-content" class="properties-content"><div class="properties-empty"><div class="properties-empty-icon">⌗</div><strong>Selecciona una pieza</strong><p>Consulta sus dimensiones y propiedades de montaje.</p></div></div>
+        <div class="inspector-footer"><span>MONTAJE MECÁNICO</span><span>mm / °</span></div>
       </aside>
     </main>
     <div data-tk-app-footer='{"organization":"TK Assembly Studio","descriptor":"Biblioteca y ensamblaje de componentes 3D","social":[{"label":"@tecnikids.cr","href":"https://www.instagram.com/tecnikids.cr/"},{"label":"@profebaloo","href":"https://www.instagram.com/profebaloo/"},{"label":"@elprofe.diego","href":"https://www.instagram.com/elprofe.diego/"}]}'></div>
