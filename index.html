@@ -746,7 +746,7 @@
           <button id="btnCloseQuickPopover" class="text-cad-muted hover:text-cad-text text-xs px-1 cursor-pointer">✕</button>
         </div>
 
-        <!-- Selector rápido de Longitud / Tipo compatible (Varillas o Conectores) -->
+        <!-- Selector rápido de Longitud / Tipo compatible (Varillas o Otros) -->
         <div id="qpVariantSection" class="space-y-1">
           <label id="qpVariantLabel" class="block text-[10px] font-semibold uppercase tracking-wider text-cad-muted">Cambiar longitud / variante:</label>
           <select id="qpVariantSelect" class="w-full px-2.5 py-1.5 rounded-lg bg-cad-bg border border-cad-border text-xs text-cad-text focus:outline-none focus:border-[#567DF6] cursor-pointer"></select>
@@ -972,76 +972,6 @@
         <div id="statusMessage" class="font-mono text-[#13D18D] truncate max-w-xs ml-2">Listo</div>
       </div>
     </main>
-  </div>
-
-  <!-- MODAL PARA SUBIR NUEVO STL Y ASIGNAR COLOR Hardware -->
-  <div id="uploadModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-cad-panel border border-cad-border rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
-      <div class="px-5 py-3.5 border-b border-cad-border flex items-center justify-between">
-        <h3 class="font-bold text-cad-text text-base flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-[#567DF6]"></span>
-          Agregar Pieza STL al Catálogo
-        </h3>
-        <button id="btnCloseUploadModal" class="text-cad-muted hover:text-cad-text text-lg leading-none">✕</button>
-      </div>
-
-      <div class="p-5 space-y-4">
-        <div id="stlDropZone" class="border-2 border-dashed border-cad-border hover:border-[#567DF6] rounded-xl p-6 text-center cursor-pointer transition bg-cad-bg/60">
-          <input id="stlFileInput" type="file" accept=".stl" class="hidden" />
-          <svg class="w-9 h-9 mx-auto text-[#567DF6] mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
-          </svg>
-          <p id="stlFileNameLabel" class="text-sm font-medium text-cad-text">Arrastra tu archivo <span class="text-[#567DF6] font-mono">.STL</span> aquí o haz clic</p>
-          <p class="text-xs text-cad-muted mt-1">Se guardará permanentemente en IndexedDB con su geometría exacta</p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-cad-muted mb-1">Nombre de la pieza</label>
-            <input id="partNameInput" type="text" placeholder="Ej. Conector Rojo 3 Vías" class="w-full px-3 py-2 rounded-lg bg-cad-bg border border-cad-border text-sm text-cad-text focus:outline-none focus:border-[#567DF6]" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-cad-muted mb-1">Categoría</label>
-            <select id="partCategoryInput" class="w-full px-3 py-2 rounded-lg bg-cad-bg border border-cad-border text-sm text-cad-text focus:outline-none focus:border-[#567DF6]">
-              <option value="Conectores">Conectores</option>
-              <option value="Ejes">Ejes</option>
-              <option value="Ruedas / Engranajes">Ruedas / Engranajes</option>
-              <option value="Otros">Otros</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="text-xs font-medium text-cad-muted">Color Plástico Hardware</label>
-            <span id="selectedColorName" class="text-xs font-mono text-cad-text">Rojo (#ED1C24)</span>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <div id="knexColorPaletteGrid" class="flex flex-wrap gap-1.5"></div>
-            <label class="w-7 h-7 rounded-full border border-cad-border flex items-center justify-center cursor-pointer overflow-hidden" title="Color personalizado">
-              <input id="customColorPicker" type="color" value="#ED1C24" class="opacity-0 w-10 h-10 cursor-pointer" />
-              <span class="text-xs text-cad-text pointer-events-none">+</span>
-            </label>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-medium text-cad-muted mb-1">Escala del archivo STL (mm)</label>
-          <select id="partScaleInput" class="w-full px-3 py-2 rounded-lg bg-cad-bg border border-cad-border text-xs font-mono text-cad-text focus:outline-none focus:border-[#567DF6]">
-            <option value="1" selected>1.0x — Escala Real en Milímetros (Estándar OpenSCAD)</option>
-            <option value="10">10.0x — Archivo exportado en Centímetros</option>
-            <option value="25.4">25.4x — Archivo exportado en Pulgadas</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="px-5 py-3.5 bg-cad-bg/60 border-t border-cad-border flex items-center justify-end gap-2">
-        <button id="btnCancelUpload" class="px-4 py-2 rounded-lg text-xs font-medium text-cad-muted hover:text-cad-text transition">Cancelar</button>
-        <button id="btnSaveStlPart" disabled class="px-4 py-2 rounded-lg bg-[#567DF6] hover:bg-[#466ee8] disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-xs transition shadow-md">
-          Guardar en Catálogo
-        </button>
-      </div>
-    </div>
   </div>
 
   <!-- NOTIFICACIÓN TOAST FLOTANTE -->
