@@ -63,3 +63,15 @@
 [data-tk-app-footer]{width:min(1680px,calc(100% - 48px));margin:0 auto}
 @media(max-width:900px){.home-screen{width:calc(100% - 28px);margin:20px auto}.home-panel{padding:26px 20px}.home-actions{grid-template-columns:1fr}.home-component-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace{padding:12px 14px}.tk-app-header-frame__logo{width:170px}}
 @media(max-width:640px){[data-tk-app-header]{padding:0 8px}.tk-app-header-frame{min-height:78px;padding:10px 12px}.tk-app-header-frame__logo{width:108px;max-width:30vw;max-height:34px}.tk-app-header-frame__brand{gap:9px}.tk-app-header-frame__divider{height:34px}.tk-app-header-frame__title{font-size:15px}.tk-app-header-frame__subtitle{font-size:8px}.tk-app-header-frame__status{font-size:9px}.home-screen{width:calc(100% - 16px);margin:12px auto 20px}.home-panel{padding:24px 14px 18px;border-radius:17px}.home-action{min-height:94px;padding:15px}.home-action__icon{width:44px;height:44px;flex-basis:44px;font-size:25px}.home-action strong{font-size:13px}.home-action small{font-size:10px}.home-library-heading{align-items:flex-start;flex-direction:column;margin:24px 0 14px}.home-library-heading h2{font-size:15px}.home-library-heading p{font-size:10px}.home-component-grid{grid-template-columns:1fr}.workspace{display:flex;flex-direction:column;padding:10px 8px 16px;gap:10px}.editor-area{min-height:520px;order:-1}.library-panel{min-height:360px;max-height:480px}.properties-panel{min-height:220px}.toolbar-actions span{display:inline}.home-empty{min-height:230px}}
+
+
+/* App-specific footer: compact, quiet and aligned with the dashboard edges. */
+[data-tk-app-footer]{width:min(1680px,calc(100% - 48px));margin:0 auto}
+.tk-app-footer{min-height:72px;padding:14px 4px;border-top:1px solid var(--tk-border);background:transparent;gap:18px}
+.tk-app-footer__identity{flex:1 1 auto;gap:7px}
+.tk-app-footer__organization{font-weight:500;color:var(--tk-text-muted)}
+.tk-app-footer__descriptor{color:var(--tk-text-muted)}
+.tk-app-footer__social{flex:0 0 auto;gap:12px}
+.tk-app-footer__social a{font-size:12px;font-weight:600;color:var(--tk-text-muted)}
+.tk-app-footer__social a+a:before{content:"·";display:inline-block;margin-right:12px;color:var(--tk-text-subtle)}
+@media(max-width:640px){[data-tk-app-footer]{width:calc(100% - 24px)}.tk-app-footer{padding:14px 4px;gap:12px}.tk-app-footer__identity,.tk-app-footer__social{justify-content:center}.tk-app-footer__social{gap:8px}.tk-app-footer__social a+a:before{margin-right:8px}}
