@@ -1698,6 +1698,8 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       if (matePickState.slot === 'A') {
         matePickState.connectorA = connector;
         matePickState.instanceA = instance;
+        const selectA = document.getElementById('mateInstanceA');
+        if (selectA) selectA.value = instance.uid;
         matePickState.slot = 'B';
         showToast('Conector 1 definido. Ahora selecciona la segunda pieza.', 'success');
         renderer.domElement.style.cursor = 'crosshair';
@@ -1708,6 +1710,8 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         }
         matePickState.connectorB = connector;
         matePickState.instanceB = instance;
+        const selectB = document.getElementById('mateInstanceB');
+        if (selectB) selectB.value = instance.uid;
         matePickState.active = false;
         renderer.domElement.style.cursor = '';
         document.getElementById('matePickAStatus').textContent = state.partsCatalog.find(p => p.id === matePickState.instanceA.partId)?.name || 'Pieza 1';
