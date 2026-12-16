@@ -1798,102 +1798,132 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       return cached;
     }
     function inferCylinderFeature(hit) {
-      const geometry = hit.object.geometry;
-      const features = getCylinderFeatureData(geometry);
+      const features = getCylinderFeatureData(hit.object.geometry);
       if (!features) return null;
-      const inverseWorld = hit.object.matrixWorld.clone().invert();
-      const localHit = hit.point.clone().applyMatrix4(inverseWorld);
-      const tolerance = Math.max(0.75, features.radius * 0.055);
-      const toleranceSq = tolerance * tolerance;
+      const localHit = hit.point.clone().applyMatrix4(hit.object.matrixWorld.clone().invert());
+      const { vertices, normals, centers, triangleCount } = features;
       const base = hit.face.normal.clone().normalize();
-      const bx = base.x, by = base.y, bz = base.z;
-      let ax = 0, ay = 0, az = 0, rx = 0, ry = 0, rz = 0, samples = 0;
-      const { vertices, normals, triangleCount } = features;
+      const tolerance = Math.max(0.6, features.radius * 0.035);
+      const toleranceSq = tolerance * tolerance;
+      let axisX = 0, axisY = 0, axisZ = 0, refX = 0, refY = 0, refZ = 0, axisSamples = 0;
       for (let i = 0; i < triangleCount; i++) {
-        const v = i * 9;
-        const dx1 = vertices[v] - localHit.x, dy1 = vertices[v + 1] - localHit.y, dz1 = vertices[v + 2] - localHit.z;
-        const dx2 = vertices[v + 3] - localHit.x, dy2 = vertices[v + 4] - localHit.y, dz2 = vertices[v + 5] - localHit.z;
-        const dx3 = vertices[v + 6] - localHit.x, dy3 = vertices[v + 7] - localHit.y, dz3 = vertices[v + 8] - localHit.z;
+        const t = i * 9;
+        const dx1 = vertices[t] - localHit.x, dy1 = vertices[t + 1] - localHit.y, dz1 = vertices[t + 2] - localHit.z;
+        const dx2 = vertices[t + 3] - localHit.x, dy2 = vertices[t + 4] - localHit.y, dz2 = vertices[t + 5] - localHit.z;
+        const dx3 = vertices[t + 6] - localHit.x, dy3 = vertices[t + 7] - localHit.y, dz3 = vertices[t + 8] - localHit.z;
         if (Math.min(dx1*dx1 + dy1*dy1 + dz1*dz1, dx2*dx2 + dy2*dy2 + dz2*dz2, dx3*dx3 + dy3*dy3 + dz3*dz3) > toleranceSq) continue;
-        const n = i * 3, nx = normals[n], ny = normals[n + 1], nz = normals[n + 2];
-        const dot = bx * nx + by * ny + bz * nz;
-        if (Math.abs(dot) > 0.985) continue;
-        let cx = by * nz - bz * ny, cy = bz * nx - bx * nz, cz = bx * ny - by * nx;
+        const n = i * 3;
+        const nx = normals[n], ny = normals[n + 1], nz = normals[n + 2];
+        if (Math.abs(base.x * nx + base.y * ny + base.z * nz) > 0.985) continue;
+        let cx = base.y * nz - base.z * ny;
+        let cy = base.z * nx - base.x * nz;
+        let cz = base.x * ny - base.y * nx;
         const lengthSq = cx*cx + cy*cy + cz*cz;
         if (lengthSq < 1e-5) continue;
-        const invLength = 1 / Math.sqrt(lengthSq);
-        cx *= invLength; cy *= invLength; cz *= invLength;
-        if (samples && cx*rx + cy*ry + cz*rz < 0) { cx = -cx; cy = -cy; cz = -cz; }
-        if (!samples) { rx = cx; ry = cy; rz = cz; }
-        ax += cx; ay += cy; az += cz;
-        samples++;
+        const inv = 1 / Math.sqrt(lengthSq);
+        cx *= inv; cy *= inv; cz *= inv;
+        if (axisSamples && cx*refX + cy*refY + cz*refZ < 0) { cx = -cx; cy = -cy; cz = -cz; }
+        if (!axisSamples) { refX = cx; refY = cy; refZ = cz; }
+        axisX += cx; axisY += cy; axisZ += cz;
+        axisSamples++;
       }
-      const axisLengthSq = ax*ax + ay*ay + az*az;
-      if (samples < 5 || axisLengthSq < 0.2) return null;
-      const localAxis = new THREE.Vector3(ax, ay, az).normalize();
-
-      // Estimate a circle in the plane perpendicular to the inferred axis.
-      // Radial normal directions intersect the plane at the axis centre.
-      const ref = Math.abs(localAxis.y) < 0.9
+      const axisLengthSq = axisX*axisX + axisY*axisY + axisZ*axisZ;
+      if (axisSamples < 5 || axisLengthSq < 0.2) return null;
+      const axis = new THREE.Vector3(axisX, axisY, axisZ).normalize();
+      const reference = Math.abs(axis.y) < 0.9
         ? new THREE.Vector3(0, 1, 0)
         : new THREE.Vector3(1, 0, 0);
-      const u = new THREE.Vector3().crossVectors(localAxis, ref).normalize();
-      const v = new THREE.Vector3().crossVectors(localAxis, u).normalize();
-      let suu = 0, suv = 0, svv = 0, su = 0, sv = 0, nSamples = 0;
-      const radialSamples = [];
+      const u = new THREE.Vector3().crossVectors(axis, reference).normalize();
+      const v = new THREE.Vector3().crossVectors(axis, u).normalize();
+      const hitAxial = localHit.dot(axis);
+      const searchRadius = Math.max(3, features.radius * 0.55);
+      const axialBand = Math.max(1.5, features.radius * 0.22);
+      let suu = 0, suv = 0, svv = 0, su = 0, sv = 0, count = 0;
+      const samples = [];
       const point = new THREE.Vector3();
       const normal = new THREE.Vector3();
-      const maxDistance = Math.max(2, features.radius * 0.16);
       for (let i = 0; i < triangleCount; i++) {
-        const t = i * 9, ni = i * 3;
-        point.set(
-          (vertices[t] + vertices[t + 3] + vertices[t + 6]) / 3,
-          (vertices[t + 1] + vertices[t + 4] + vertices[t + 7]) / 3,
-          (vertices[t + 2] + vertices[t + 5] + vertices[t + 8]) / 3
-        );
-        if (point.distanceTo(localHit) > maxDistance) continue;
-        normal.set(normals[ni], normals[ni + 1], normals[ni + 2]);
-        if (Math.abs(normal.dot(localAxis)) > 0.24) continue;
+        const n = i * 3;
+        point.set(centers[n], centers[n + 1], centers[n + 2]);
+        const delta = point.clone().sub(localHit);
+        const axial = delta.dot(axis);
+        if (Math.abs(axial) > axialBand) continue;
+        const radialDelta = delta.addScaledVector(axis, -axial);
+        if (radialDelta.lengthSq() > searchRadius * searchRadius) continue;
+        normal.set(normals[n], normals[n + 1], normals[n + 2]);
+        if (Math.abs(normal.dot(axis)) > 0.24) continue;
         const nu = normal.dot(u), nv = normal.dot(v);
-        const lenSq = nu * nu + nv * nv;
-        if (lenSq < 0.3) continue;
-        const inv = 1 / Math.sqrt(lenSq);
+        const normalLengthSq = nu * nu + nv * nv;
+        if (normalLengthSq < 0.3) continue;
+        const inv = 1 / Math.sqrt(normalLengthSq);
         const a = nu * inv, b = nv * inv;
         const pu = point.dot(u), pv = point.dot(v);
-        // Circle centre c obeys: 2*p.c = |p|^2 - r^2, solved as a
-        // least-squares line intersection using outward radial normals.
-        radialSamples.push({ pu, pv, a, b, radius: point.distanceTo(localHit) });
+        samples.push({ pu, pv, a, b, axial, nx: a, ny: b });
         suu += a * a; suv += a * b; svv += b * b;
         su += a * (a * pu + b * pv);
         sv += b * (a * pu + b * pv);
-        nSamples++;
+        count++;
       }
       const determinant = suu * svv - suv * suv;
-      if (nSamples < 8 || Math.abs(determinant) < 1e-5) {
-        return { axis: localAxis, center: null, radius: null, confidence: 'axis-only' };
+      if (count < 10 || Math.abs(determinant) < 1e-5) {
+        return { axis, center: null, radius: null, confidence: 'axis-only' };
       }
       const centerU = (su * svv - sv * suv) / determinant;
       const centerV = (sv * suu - su * suv) / determinant;
-      const localCenter = u.clone().multiplyScalar(centerU).addScaledVector(v, centerV);
-      const radii = radialSamples.map(sample => Math.hypot(sample.pu - centerU, sample.pv - centerV));
+      const center = u.clone().multiplyScalar(centerU).addScaledVector(v, centerV);
+      const radii = samples.map(sample => Math.hypot(sample.pu - centerU, sample.pv - centerV));
       const sorted = radii.slice().sort((a, b) => a - b);
       const radius = sorted[Math.floor(sorted.length / 2)];
       const residuals = radii.map(value => Math.abs(value - radius));
       const meanResidual = residuals.reduce((sum, value) => sum + value, 0) / residuals.length;
-      const angularBins = new Set(radialSamples.map(sample => {
+      const bins = new Set(samples.map(sample => {
         let angle = Math.atan2(sample.pv - centerV, sample.pu - centerU);
         if (angle < 0) angle += Math.PI * 2;
-        return Math.floor(angle / (Math.PI * 2) * 12);
+        return Math.floor(angle / (Math.PI * 2) * 16);
       }));
-      const coverage = angularBins.size / 12;
-      const plausibleRadius = radius > 0.5 && radius < features.radius * 1.05;
-      const accurate = meanResidual < Math.max(0.45, radius * 0.055);
-      if (!plausibleRadius || !accurate || coverage < 0.42) {
-        return { axis: localAxis, center: null, radius: null, confidence: 'axis-only' };
+      const coverage = bins.size / 16;
+      const plausibleRadius = radius > 0.35 && radius < features.radius * 1.1;
+      const accurate = meanResidual < Math.max(0.35, radius * 0.045);
+      if (!plausibleRadius || !accurate || coverage < 0.5) {
+        return { axis, center: null, radius: null, confidence: 'axis-only' };
       }
-      return { axis: localAxis, center: localCenter, radius, confidence: 'circle-fit' };
-    }
 
+      // Mesh winding distinguishes an internal bore (normals point toward
+      // the axis) from an external cylindrical boss (normals point outward).
+      const orientation = samples.reduce((sum, sample) => {
+        const radialU = sample.pu - centerU, radialV = sample.pv - centerV;
+        const length = Math.hypot(radialU, radialV) || 1;
+        return sum + (sample.nx * radialU + sample.ny * radialV) / length;
+      }, 0) / samples.length;
+      const featureType = orientation < -0.15 ? 'bore' : 'boss';
+
+      // A planar face crossing the axis near either end suggests a blind bore.
+      const axialValues = samples.map(sample => sample.axial).sort((a, b) => a - b);
+      const minAxial = axialValues[0], maxAxial = axialValues[axialValues.length - 1];
+      const capTolerance = Math.max(0.8, radius * 0.08);
+      let capAtMin = false, capAtMax = false;
+      const capPoint = new THREE.Vector3();
+      for (let i = 0; i < triangleCount; i++) {
+        const n = i * 3;
+        capPoint.set(centers[n], centers[n + 1], centers[n + 2]);
+        const offset = capPoint.clone().sub(center);
+        const axial = offset.dot(axis);
+        const radial = offset.addScaledVector(axis, -axial).length();
+        if (radial > radius * 0.82) continue;
+        const normalDot = Math.abs(normals[n] * axis.x + normals[n + 1] * axis.y + normals[n + 2] * axis.z);
+        if (normalDot < 0.9) continue;
+        if (Math.abs(axial - minAxial) < capTolerance) capAtMin = true;
+        if (Math.abs(axial - maxAxial) < capTolerance) capAtMax = true;
+      }
+      const depthType = featureType === 'bore'
+        ? (capAtMin || capAtMax ? 'blind' : 'through-or-open')
+        : 'external';
+      return {
+        axis, center, radius, diameter: radius * 2,
+        confidence: 'circle-fit', featureType, depthType,
+        coverage, residual: meanResidual, axialRange: maxAxial - minAxial
+      };
+    }
     function inferCylinderAxis(hit) {
       return inferCylinderFeature(hit)?.axis?.clone()
         .transformDirection(hit.object.matrixWorld).normalize() || null;
