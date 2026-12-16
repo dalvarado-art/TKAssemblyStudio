@@ -1764,29 +1764,39 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       const positions = geometry?.attributes?.position;
       if (!positions || positions.count < 18) return null;
       if (!geometry.boundingSphere) geometry.computeBoundingSphere();
-      const triangleCount = Math.min(Math.floor(positions.count / 3), 3000);
+      const index = geometry.index;
+      const availableTriangles = Math.floor((index ? index.count : positions.count) / 3);
+      const triangleCount = Math.min(availableTriangles, 5000);
       const vertices = new Float32Array(triangleCount * 9);
       const normals = new Float32Array(triangleCount * 3);
+      const centers = new Float32Array(triangleCount * 3);
+      const areas = new Float32Array(triangleCount);
+      const vertex = (corner) => {
+        const vertexIndex = index ? index.getX(corner) : corner;
+        return new THREE.Vector3().fromBufferAttribute(positions, vertexIndex);
+      };
       for (let i = 0; i < triangleCount; i++) {
+        const a = vertex(i * 3), b = vertex(i * 3 + 1), c = vertex(i * 3 + 2);
         const offset = i * 9;
-        const ax = positions.getX(i * 3), ay = positions.getY(i * 3), az = positions.getZ(i * 3);
-        const bx = positions.getX(i * 3 + 1), by = positions.getY(i * 3 + 1), bz = positions.getZ(i * 3 + 1);
-        const cx = positions.getX(i * 3 + 2), cy = positions.getY(i * 3 + 2), cz = positions.getZ(i * 3 + 2);
-        vertices.set([ax, ay, az, bx, by, bz, cx, cy, cz], offset);
-        const abx = bx - ax, aby = by - ay, abz = bz - az;
-        const acx = cx - ax, acy = cy - ay, acz = cz - az;
-        let nx = aby * acz - abz * acy;
-        let ny = abz * acx - abx * acz;
-        let nz = abx * acy - aby * acx;
-        const length = Math.hypot(nx, ny, nz) || 1;
+        vertices.set([a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z], offset);
+        const ab = b.clone().sub(a), ac = c.clone().sub(a);
+        const cross = new THREE.Vector3().crossVectors(ab, ac);
+        const area2 = cross.length();
+        const normal = cross.normalize();
         const no = i * 3;
-        normals[no] = nx / length; normals[no + 1] = ny / length; normals[no + 2] = nz / length;
+        normals[no] = normal.x; normals[no + 1] = normal.y; normals[no + 2] = normal.z;
+        centers[no] = (a.x + b.x + c.x) / 3;
+        centers[no + 1] = (a.y + b.y + c.y) / 3;
+        centers[no + 2] = (a.z + b.z + c.z) / 3;
+        areas[i] = area2 * 0.5;
       }
-      cached = { vertices, normals, triangleCount, radius: geometry.boundingSphere?.radius || 30 };
+      cached = {
+        vertices, normals, centers, areas, triangleCount,
+        radius: geometry.boundingSphere?.radius || 30
+      };
       cylinderFeatureCache.set(geometry, cached);
       return cached;
     }
-
     function inferCylinderFeature(hit) {
       const geometry = hit.object.geometry;
       const features = getCylinderFeatureData(geometry);
