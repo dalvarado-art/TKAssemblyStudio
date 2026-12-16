@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { MATE_TYPES, createMateRecord, solveMateSet } from './mates.js';
 import { createAppInitializer } from './app-init.js';
 import { createModelManagementController } from './model-management.js';
 import { createCatalogController } from './catalog.js';
@@ -3578,6 +3579,66 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       document.getElementById('btnQpResetFlexibleRod')?.addEventListener('click', resetFlexibleRodShape);
       document.getElementById('btnGroupConnected')?.addEventListener('click', groupSelectedOrConnectedPieces);
       document.getElementById('btnAlignFaces')?.addEventListener('click', startFaceAlignment);
+      document.getElementById('btnOpenMates')?.addEventListener('click', () => {
+        const modal = document.getElementById('matesModal');
+        const selectA = document.getElementById('mateInstanceA');
+        const selectB = document.getElementById('mateInstanceB');
+        if (!modal || !selectA || !selectB) return;
+        const options = state.sceneInstances.map((inst, index) => {
+          const part = state.partsCatalog.find(item => item.id === inst.partId);
+          return { uid: inst.uid, label: part?.name || `Pieza ${index + 1}` };
+        });
+        const markup = options.map((item, index) => `<option value="${item.uid}">${item.label.replace(/[<>&"]/g, '')} · ${index + 1}</option>`).join('');
+        selectA.innerHTML = markup;
+        selectB.innerHTML = markup;
+        if (options.length > 1) selectB.selectedIndex = 1;
+        document.getElementById('mateCreateStatus').textContent = options.length > 1
+          ? 'Selecciona la pieza de referencia y la pieza que se moverá para crear la relación.'
+          : 'Añade al menos dos piezas al ensamblaje.';
+        document.getElementById('btnCreateMate').disabled = options.length < 2;
+        modal.classList.remove('hidden');
+        renderMateList();
+      });
+      document.getElementById('btnCloseMates')?.addEventListener('click', () => document.getElementById('matesModal')?.classList.add('hidden'));
+      document.getElementById('btnCreateMate')?.addEventListener('click', () => {
+        const a = state.sceneInstances.find(inst => inst.uid === document.getElementById('mateInstanceA')?.value);
+        const b = state.sceneInstances.find(inst => inst.uid === document.getElementById('mateInstanceB')?.value);
+        const type = document.getElementById('mateType')?.value || 'fastened';
+        if (!a || !b || a === b) {
+          document.getElementById('mateCreateStatus').textContent = 'Selecciona dos piezas diferentes.';
+          return;
+        }
+        try {
+          const mate = createMateRecord(type, a, b);
+          state.mates.push(mate);
+          solveMateSet(THREE, [mate], state.sceneInstances);
+          renderMateList();
+          document.getElementById('mateCreateStatus').textContent = `${MATE_TYPES[type].label} creada. El conector inicial se coloca en el origen local de cada pieza.`;
+          pushHistorySnapshot();
+          scheduleAutoSave();
+        } catch (error) {
+          document.getElementById('mateCreateStatus').textContent = error.message;
+        }
+      });
+      function renderMateList() {
+        const list = document.getElementById('mateList');
+        if (!list) return;
+        list.innerHTML = state.mates.map(mate => {
+          const a = state.sceneInstances.find(inst => inst.uid === mate.instanceAUid);
+          const b = state.sceneInstances.find(inst => inst.uid === mate.instanceBUid);
+          const name = uid => {
+            const inst = state.sceneInstances.find(item => item.uid === uid);
+            return state.partsCatalog.find(part => part.id === inst?.partId)?.name || 'Pieza';
+          };
+          return `<div class="flex items-center justify-between gap-2 rounded-lg border border-cad-border bg-cad-bg p-2"><div class="min-w-0"><strong class="block truncate">${MATE_TYPES[mate.type]?.label || mate.type}</strong><span class="text-[10px] text-cad-muted">${name(mate.instanceAUid)} ↔ ${name(mate.instanceBUid)}</span></div><button type="button" data-delete-mate="${mate.id}" class="rounded px-2 py-1 text-[#ED6762] hover:bg-[#ED6762]/10">Eliminar</button></div>`;
+        }).join('') || '<p class="text-xs text-cad-muted">Todavía no hay relaciones.</p>';
+        list.querySelectorAll('[data-delete-mate]').forEach(button => button.addEventListener('click', () => {
+          state.mates = state.mates.filter(mate => mate.id !== button.dataset.deleteMate);
+          renderMateList();
+          pushHistorySnapshot();
+          scheduleAutoSave();
+        }));
+      }
       document.getElementById('btnJoinMode')?.addEventListener('click', toggleJoinMode);
       document.getElementById('btnCancelJoinMode')?.addEventListener('click', () => stopJoinMode());
       document.getElementById('btnUngroupSelected')?.addEventListener('click', ungroupSelectedPieces);
@@ -4390,6 +4451,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       syncViewCubeOrientation();
       updateSceneNotesPositions();
       updateAnchoredFlexibleRods();
+      if (state.mates?.length) solveMateSet(THREE, state.mates, state.sceneInstances);
       if (quickJointRotationGizmo) updateQuickJointRotationGizmoPose();
       if (selectionRotationGizmo) updateSelectionRotationGizmoPose();
       renderer.render(scene, activeCamera);
