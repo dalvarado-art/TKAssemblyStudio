@@ -40,7 +40,20 @@
         </div>
         <div class="home-library-heading">
           <div><h2>Tu biblioteca de componentes</h2><p>Los modelos que importes estarán disponibles en tu espacio de trabajo durante esta sesión.</p></div>
-          <span id="home-component-count" class="home-count">0 componentes</span>
+        </div>
+        <div class="home-library-tools">
+          <div class="home-library-tools__top">
+            <label class="home-search"><span aria-hidden="true">⌕</span><input id="home-search" type="search" placeholder="Buscar componente..." aria-label="Buscar componentes" /></label>
+            <span id="home-component-count" class="home-count">0 componentes</span>
+          </div>
+          <div class="home-library-tools__bottom">
+            <select id="home-category" aria-label="Filtrar por categoría"><option value="all">Todos</option><option value="boards">Placas</option><option value="sensors">Sensores</option><option value="actuators">Actuadores</option><option value="connectors">Conectores</option><option value="electronics">Electrónica</option></select>
+            <select id="home-sort" aria-label="Ordenar componentes"><option value="recent">Más recientes</option><option value="name-asc">Nombre A-Z</option><option value="name-desc">Nombre Z-A</option></select>
+            <div class="home-view-toggle" role="group" aria-label="Tipo de vista">
+              <button id="home-grid-view" class="active" type="button" aria-label="Vista de cuadrícula" aria-pressed="true">▦</button>
+              <button id="home-list-view" type="button" aria-label="Vista de lista" aria-pressed="false">☰</button>
+            </div>
+          </div>
         </div>
         <div id="home-component-grid" class="home-component-grid">
           <div class="home-empty"><span class="home-empty__icon">◇</span><strong>Tu biblioteca está vacía</strong><p>Importa archivos STL para comenzar a construir tu catálogo de componentes.</p><button id="home-empty-import" class="tk-btn tk-btn--primary" type="button">＋ Importar primer componente</button></div>
