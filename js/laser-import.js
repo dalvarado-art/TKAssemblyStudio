@@ -208,6 +208,7 @@ function parseDxf(text) {
     }
   }
   const loops = [];
+  const segments = [];
   let section = '', entity = null, entities = [];
   const flush = () => { if (entity) entities.push(entity); entity = null; };
   for (const [code, value] of pairs) {
@@ -234,6 +235,8 @@ function parseDxf(text) {
     } else if (e.type === 'CIRCLE') {
       const cx=get(e,10)*units, cy=get(e,20)*units, r=get(e,40)*units;
       if (r>0) loops.push(Array.from({length:64},(_,i)=>({x:cx+Math.cos(i*Math.PI/32)*r,y:cy+Math.sin(i*Math.PI/32)*r})));
+    } else if (e.type === 'LINE') {
+      segments.push([{ x: get(e,10)*units, y: get(e,20)*units }, { x: get(e,11)*units, y: get(e,21)*units }]);
     } else if (e.type === 'ARC') {
       const cx=get(e,10)*units, cy=get(e,20)*units, r=get(e,40)*units;
       const start=get(e,50)*Math.PI/180, end=get(e,51)*Math.PI/180;
@@ -243,7 +246,34 @@ function parseDxf(text) {
       if (sweep > Math.PI*1.95) loops.push(pts);
     }
   }
-  if (!loops.length) throw new Error('No se encontraron contornos cerrados compatibles. En DXF usa polilíneas cerradas o círculos.');
+  while (segments.length) {
+    const chain = segments.shift();
+    let extended = true;
+    while (extended) {
+      extended = false;
+      const tail = chain[chain.length - 1];
+      const head = chain[0];
+      const matchIndex = segments.findIndex(segment =>
+        Math.hypot(segment[0].x-tail.x, segment[0].y-tail.y) < 0.05 ||
+        Math.hypot(segment[1].x-tail.x, segment[1].y-tail.y) < 0.05 ||
+        Math.hypot(segment[0].x-head.x, segment[0].y-head.y) < 0.05 ||
+        Math.hypot(segment[1].x-head.x, segment[1].y-head.y) < 0.05);
+      if (matchIndex >= 0) {
+        const [a,b] = segments.splice(matchIndex,1)[0];
+        if (Math.hypot(a.x-tail.x,a.y-tail.y)<0.05) chain.push(b);
+        else if (Math.hypot(b.x-tail.x,b.y-tail.y)<0.05) chain.push(a);
+        else if (Math.hypot(b.x-head.x,b.y-head.y)<0.05) chain.unshift(a);
+        else chain.unshift(b);
+        extended = true;
+      }
+      if (chain.length > 5000) break;
+    }
+    if (chain.length >= 4 && Math.hypot(chain[0].x-chain[chain.length-1].x,chain[0].y-chain[chain.length-1].y)<0.05) {
+      chain.pop();
+      loops.push(chain);
+    }
+  }
+  if (!loops.length) throw new Error('No se encontraron contornos cerrados compatibles. En DXF usa polilíneas cerradas, líneas conectadas o círculos.');
   return loops;
 }
 
