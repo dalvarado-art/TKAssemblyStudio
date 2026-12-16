@@ -1,37 +1,23 @@
 # TK Assembly Studio
 
-Entorno web de Tecnikids para visualizar, organizar y ensamblar componentes 3D a partir de modelos STL.
+Entorno web de Tecnikids para diseñar, organizar y ensamblar componentes de hardware robótico en un espacio 3D.
+
+## Clasificación del catálogo
+- Actuadores
+- Sensores
+- Placas
+- Impresiones 3D
+- MDF
+- Otros
+
+Los componentes se incorporarán progresivamente al catálogo. Los modelos STL heredados de K’NEX se retiran: esta aplicación se orienta a componentes de hardware y modelos propios.
 
 ## Stack
-- Vite + JavaScript ES Modules
-- Three.js
-- STLLoader y OrbitControls
-- TK Design System 1.3.0 (snapshot local versionado)
+- JavaScript ES Modules y Three.js
+- OrbitControls y TransformControls
+- Identidad visual Tecnikids
+- IndexedDB para catálogo y proyectos locales
+- Firebase: pendiente de vincular al proyecto definitivo de TK Assembly Studio.
 
 ## Desarrollo
-```bash
-npm install
-npm run dev
-```
-
-## Producción
-```bash
-npm run build
-npm run preview
-```
-
-Los modelos oficiales se incorporan progresivamente en `public/models/<categoria>/` y se registran en `src/data/components.json`. También se pueden importar archivos STL locales durante la sesión.
-
-Categorías iniciales: placas, sensores, actuadores, conectores y electrónica.
-
-## Controles del visor
-- Arrastrar: rotar cámara.
-- Rueda: zoom.
-- Botón derecho + arrastrar: desplazar.
-- Vista inicial: restablece la cámara.
-
-## Identidad visual
-La aplicación utiliza el snapshot versionado de TK Design System 1.3.0. El tema oscuro institucional emplea fondo `#181C24`, superficies `#232834` / `#2D3542`, bordes `#394152`, texto blanco y Poppins. Colores de marca: azul `#567DF6`, amarillo `#FFE870`, coral `#ED6762`, verde `#13D18D` y grafito `#2F3644`.
-
-## Estado
-Versión inicial 0.1.0: shell de aplicación, biblioteca de componentes, visor STL y panel de propiedades. El ensamblaje de múltiples piezas y la persistencia de proyectos quedan para las siguientes fases.
+Ejecutar con un servidor local (por ejemplo, Live Server) o publicar mediante GitHub Pages.
