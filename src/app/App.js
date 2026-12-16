@@ -80,6 +80,7 @@ export class App {
     if(!match){this.showHome(false);return;}
     const project=this.projects.find(p=>p.id===decodeURIComponent(match[1]));
     if(!project){this.showHome(false);return;}
+    if(this.currentProject?.id!==project.id){this.viewer.clear();this.selectedId=null;this.components=[];this.library.setComponents(this.components);this.library.render();}
     this.currentProject=project;this.showWorkspace(false);
     document.querySelector('#active-model-label').textContent=project.name;
     document.querySelector('#project-name').value=project.name;
@@ -96,6 +97,7 @@ export class App {
   }
   createProject(){
     const now=Date.now();const project={id:crypto.randomUUID(),name:'Nuevo ensamblaje',createdAt:now,updatedAt:now,assets:[]};
+    this.viewer.clear();this.selectedId=null;this.components=[];this.library.setComponents(this.components);this.library.render();
     this.projects.unshift(project);writeProjects(this.projects);this.currentProject=project;
     document.querySelector('#project-name').value=project.name;
     this.renderHomeLibrary();this.navigate(project.id);
