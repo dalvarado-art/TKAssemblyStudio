@@ -69,6 +69,7 @@ export class Viewer3D {
     return mesh;
   }
   getPlacements(){return [...this.objects.entries()].map(([id,mesh])=>({id,position:mesh.position.toArray(),quaternion:mesh.quaternion.toArray(),scale:mesh.scale.toArray()}));}
+  removeComponent(id){const mesh=this.objects.get(id);if(!mesh)return false;if(this.currentObject===mesh)this.selectObject(null);this.assembly.remove(mesh);mesh.geometry.dispose();if(Array.isArray(mesh.material))mesh.material.forEach(material=>material.dispose());else mesh.material.dispose();this.objects.delete(id);this.onTransformChange?.(null);this.frameAssembly();return true;}
   setTransformMode(mode){this.sceneManager.setTransformMode(mode);}
   frameAssembly(){
     if(!this.objects.size){this.sceneManager.resetCamera();return;}
