@@ -14,5 +14,18 @@ import '../vendor/tk-design-system/1.3.0/assets/tk-app-shell.js';
 import './styles/main.css';
 import { App } from './app/App.js';
 
+// Mantener el logotipo del encabezado sincronizado con el tema activo.
+function syncHeaderLogo() {
+  const logo = document.querySelector('[data-tk-logo]');
+  if (!logo) return;
+  const theme = document.documentElement.getAttribute('data-tk-theme') === 'dark' ? 'dark' : 'light';
+  const source = logo.getAttribute(theme === 'dark' ? 'data-logo-dark' : 'data-logo-light');
+  if (source && logo.getAttribute('src') !== source) logo.setAttribute('src', source);
+}
+
+document.addEventListener('tk:themechange', syncHeaderLogo);
+document.addEventListener('DOMContentLoaded', syncHeaderLogo, { once: true });
+syncHeaderLogo();
+
 const app = new App();
 app.mount(document.querySelector('#workspace'));
