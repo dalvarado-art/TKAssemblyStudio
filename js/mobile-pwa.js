@@ -137,6 +137,11 @@ export function initMobileAndPwaSupport({ showToast } = {}) {
         items: [{ id: 'btnAlignFaces' }, { id: 'btnJoinMode' }, { id: 'btnGroupConnected' }, { id: 'btnUngroupSelected' }]
       },
       {
+        id: 'workspaceMatesMenu',
+        label: 'Mates',
+        items: [{ id: 'matesToolbarMenu' }]
+      },
+      {
         id: 'workspaceReportsMenu',
         label: 'Informes',
         items: [{ id: 'btnOpenBom' }, { id: 'btnOpenManualBuilder' }]
