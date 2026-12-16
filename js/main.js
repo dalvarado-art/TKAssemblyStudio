@@ -4050,6 +4050,17 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         if (!matePickState.connectorA) { showToast('Primero selecciona el primer conector.', 'warning'); return; }
         beginMateConnectorPick('B');
       });
+      // Si la barra de menús principal está disponible, colocar Mates junto a Conectar.
+      const matesMenuWrapper = document.getElementById('matesToolbarMenu');
+      const connectMenuButton = [...document.querySelectorAll('button')].find(button => button.textContent.trim() === 'Conectar');
+      if (matesMenuWrapper && connectMenuButton?.parentElement) {
+        matesMenuWrapper.classList.add('shrink-0');
+        const connectWrapper = connectMenuButton.parentElement;
+        connectWrapper.insertAdjacentElement('afterend', matesMenuWrapper);
+        const matesMenuTrigger = matesMenuWrapper.querySelector('#btnOpenMates');
+        matesMenuTrigger?.classList.remove('tool-btn');
+        matesMenuTrigger?.classList.add('h-9', 'px-3', 'rounded-lg', 'border', 'border-cad-border', 'text-cad-text', 'bg-cad-surface');
+      }
       let pendingMatePreview = null;
       const matesDropdown = document.getElementById('matesTypeDropdown');
       const matesMenuButton = document.getElementById('btnOpenMates');
