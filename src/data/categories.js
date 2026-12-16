@@ -1,0 +1,1 @@
+export const categories=[{id:'all',label:'Todos'},{id:'boards',label:'Placas'},{id:'sensors',label:'Sensores'},{id:'actuators',label:'Actuadores'},{id:'connectors',label:'Conectores'},{id:'electronics',label:'Electrónica'}];
