@@ -29,7 +29,7 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   ...(length === 5 ? { modelPath: './modelos/tornilleria/tornillos/screw-m35.stl' } : {}),
   description: 'Tornillo métrico M3 de acero inoxidable, cabeza Phillips, acabado plateado. Longitud nominal: ' + length + ' mm.',
   diameter: 3, nominalLength: length, headType: 'Phillips', material: 'Acero inoxidable', colorHex: '#C7CDD4',
-  materialColors: ['#C7CDD4', '#59616B'], materialOptions: { metalness: 0.88, roughness: 0.24 },
+  materialColors: ['#C7CDD4', '#59616B'], materialOptions: length === 5 ? { metalness: 0.22, roughness: 0.42 } : { metalness: 0.35, roughness: 0.32 },
   fallbackProcedural: 'm3_phillips_screw', fallbackPorts: [], rawOrientation: true, scale: 1
 }));
 export const KID_KNEX_PARTS = [];
