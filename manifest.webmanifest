@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "TK K'nex 3D Studio",
-  "short_name": "K'nex Studio",
-  "description": "Simulador CAD 3D para diseñar y ensamblar modelos K'nex.",
+  "name": "TK Assembly Studio",
+  "short_name": "TK Assembly",
+  "description": "Entorno 3D de Tecnikids para diseñar y ensamblar hardware robótico.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
