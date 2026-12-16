@@ -260,3 +260,19 @@ export async function loadStlFile(url) {
       merged.setAttribute('position', new THREE.BufferAttribute(positions, 3));
       return merged;
     }
+
+// Procedural M3 Phillips screw. Axis is Y; dimensions are millimetres.
+export function createM3PhillipsScrewGeometry(length = 5) {
+  const pieces = []; const headRadius = 2.8, headHeight = 2.0, shaftRadius = 1.5;
+  const shaft = new THREE.CylinderGeometry(shaftRadius, shaftRadius, length, 32); shaft.translate(0, -length / 2, 0); pieces.push({ geometry: shaft, materialIndex: 0 });
+  const head = new THREE.CylinderGeometry(headRadius * 0.94, headRadius, headHeight, 40); head.translate(0, headHeight / 2, 0); pieces.push({ geometry: head, materialIndex: 0 });
+  const usable = Math.max(0, length - 0.5), turns = Math.max(2, Math.floor(usable / 0.5));
+  for (let i = 0; i < turns; i++) { const y = -0.25 - i * (usable / Math.max(1, turns - 1)); const ridge = new THREE.TorusGeometry(1.5, 0.10, 6, 24); ridge.rotateX(Math.PI / 2); ridge.translate(0, y, 0); pieces.push({ geometry: ridge, materialIndex: 0 }); }
+  const depth = 0.045; const a = new THREE.BoxGeometry(2.05, depth, 0.42); a.translate(0, headHeight - depth / 2 + 0.005, 0); pieces.push({ geometry: a, materialIndex: 1 });
+  const b = new THREE.BoxGeometry(0.42, depth, 2.05); b.translate(0, headHeight - depth / 2 + 0.005, 0); pieces.push({ geometry: b, materialIndex: 1 });
+  let total = 0; const geoms = pieces.map(p => { const g = p.geometry.toNonIndexed(); total += g.attributes.position.count; return { geometry: g, materialIndex: p.materialIndex }; });
+  const positions = new Float32Array(total * 3), groups = []; let offset = 0;
+  for (const item of geoms) { const count = item.geometry.attributes.position.count; positions.set(item.geometry.attributes.position.array, offset * 3); groups.push({ start: offset, count, materialIndex: item.materialIndex }); offset += count; item.geometry.dispose(); }
+  pieces.forEach(p => p.geometry.dispose()); const merged = new THREE.BufferGeometry(); merged.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  groups.forEach(g => merged.addGroup(g.start, g.count, g.materialIndex)); merged.computeVertexNormals(); return merged;
+}
