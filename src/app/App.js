@@ -71,6 +71,17 @@ export class App {
     root.querySelector('#view-iso').addEventListener('click',()=>setView('iso'));
     root.querySelector('#view-top').addEventListener('click',()=>setView('top'));
     root.querySelector('#view-front').addEventListener('click',()=>setView('front'));
+    root.querySelectorAll('[data-camera-view]').forEach(button=>button.addEventListener('click',()=>this.viewer.setView(button.dataset.cameraView)));
+    root.querySelector('#viewer-cube-iso').addEventListener('click',()=>this.viewer.setView('iso'));
+    root.querySelector('#viewer-home').addEventListener('click',()=>this.viewer.setView('iso'));
+    root.querySelector('#viewer-fit').addEventListener('click',()=>this.viewer.resetCamera());
+    root.querySelector('#viewer-zoom-in').addEventListener('click',()=>this.viewer.zoom(1.25));
+    root.querySelector('#viewer-zoom-out').addEventListener('click',()=>this.viewer.zoom(0.8));
+    root.querySelector('#viewer-ar').addEventListener('click',()=>{
+      const supported=Boolean(navigator.xr);
+      const message=supported?'La vista AR requiere completar la integración WebXR para este ensamblaje.':'La realidad aumentada no está disponible en este navegador o dispositivo.';
+      window.TKDesignSystem?.toast?.(message,{type:'info'});
+    });
     root.querySelector('#transform-translate').addEventListener('click',()=>{this.viewer.setTransformMode('translate');root.querySelector('#transform-translate').classList.add('is-active');root.querySelector('#transform-rotate').classList.remove('is-active');});
     root.querySelector('#transform-rotate').addEventListener('click',()=>{this.viewer.setTransformMode('rotate');root.querySelector('#transform-rotate').classList.add('is-active');root.querySelector('#transform-translate').classList.remove('is-active');});
     const grid=root.querySelector('#view-grid');
