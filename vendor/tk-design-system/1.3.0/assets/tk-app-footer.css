@@ -1,0 +1,13 @@
+/* Canonical shared footer geometry and semantics. */
+.tk-app-footer{display:flex;align-items:center;gap:16px;min-height:72px;margin:0;padding:14px 28px;border-top:1px solid var(--tk-border);background:var(--tk-header);color:var(--tk-text-muted);font:400 12px/1.4 var(--tk-font-sans)}
+.tk-app-footer__identity{display:flex;align-items:center;gap:7px;min-width:0;flex:1;flex-wrap:wrap}
+.tk-app-footer__organization{color:var(--tk-text);font-weight:700}.tk-app-footer__product{color:var(--tk-text-muted);font-weight:600}
+.tk-app-footer__separator{color:var(--tk-text-subtle)}.tk-app-footer__descriptor,.tk-app-footer__status{color:var(--tk-text-muted)}
+.tk-app-footer__actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.tk-app-footer__action{display:inline-flex;min-height:38px;align-items:center;justify-content:center;padding:0 11px;border:1px solid var(--tk-border);border-radius:var(--tk-radius-control);background:var(--tk-surface);color:var(--tk-text);font:600 11px/1 var(--tk-font-sans);text-decoration:none;cursor:pointer}
+.tk-app-footer__action:hover{background:var(--tk-surface-hover);border-color:var(--tk-blue);color:var(--tk-blue)}
+.tk-app-footer__social{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex:1;white-space:nowrap}
+.tk-app-footer__social a{color:var(--tk-text-muted);font-weight:600;text-decoration:none}.tk-app-footer__social a:hover{color:var(--tk-blue)}
+.tk-app-footer :where(a,button):focus-visible{outline:2px solid var(--tk-blue);outline-offset:3px;box-shadow:var(--tk-focus-ring)}
+@media(max-width:900px){.tk-app-footer{padding:13px 18px;gap:12px}}
+@media(max-width:640px){.tk-app-footer{flex-wrap:wrap;justify-content:center;padding:14px;gap:10px}.tk-app-footer__identity,.tk-app-footer__actions,.tk-app-footer__social{flex:1 1 100%;justify-content:center;text-align:center}.tk-app-footer__social{flex-wrap:wrap;white-space:normal}}
