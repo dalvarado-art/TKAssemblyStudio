@@ -1690,6 +1690,27 @@ let catalogController, persistenceController, tools3DController, interfaceContro
     matePreviewRing.renderOrder = 1000;
     mateConnectorPreview.add(matePreviewAxes, matePreviewPoint, matePreviewRing);
     scene.add(mateConnectorPreview);
+    const mateDetectionStatus = document.createElement('div');
+    mateDetectionStatus.id = 'mateDetectionStatus';
+    Object.assign(mateDetectionStatus.style, {
+      position: 'fixed', top: '16px', left: '50%', transform: 'translateX(-50%)',
+      zIndex: '1200', padding: '7px 12px', borderRadius: '8px',
+      background: 'rgba(24,28,36,.92)', color: '#fff', font: '600 12px/1.3 system-ui',
+      border: '1px solid rgba(255,255,255,.18)', pointerEvents: 'none',
+      display: 'none', whiteSpace: 'nowrap'
+    });
+    document.body.appendChild(mateDetectionStatus);
+    function setMateDetectionStatus(kind) {
+      const labels = {
+        'cylindrical-axis': 'Eje cilíndrico aproximado',
+        vertex: 'Vértice',
+        edge: 'Punto medio de arista',
+        face: 'Centro de cara',
+        surface: 'Superficie'
+      };
+      mateDetectionStatus.textContent = labels[kind] || 'Superficie';
+      mateDetectionStatus.style.display = 'block';
+    }
 
     const MATE_SNAP_RADIUS_PX = 16;
     function resolveMateSnap(hit, clientX, clientY) {
@@ -1735,35 +1756,70 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       return best || { point: hit.point.clone(), kind: 'surface' };
     }
 
-    function inferCylinderAxis(hit) {
-      const geometry = hit.object.geometry;
+    const cylinderFeatureCache = new WeakMap();
+    function getCylinderFeatureData(geometry) {
+      let cached = cylinderFeatureCache.get(geometry);
+      if (cached) return cached;
       const positions = geometry?.attributes?.position;
       if (!positions || positions.count < 18) return null;
+      if (!geometry.boundingSphere) geometry.computeBoundingSphere();
+      const triangleCount = Math.min(Math.floor(positions.count / 3), 3000);
+      const vertices = new Float32Array(triangleCount * 9);
+      const normals = new Float32Array(triangleCount * 3);
+      for (let i = 0; i < triangleCount; i++) {
+        const offset = i * 9;
+        const ax = positions.getX(i * 3), ay = positions.getY(i * 3), az = positions.getZ(i * 3);
+        const bx = positions.getX(i * 3 + 1), by = positions.getY(i * 3 + 1), bz = positions.getZ(i * 3 + 1);
+        const cx = positions.getX(i * 3 + 2), cy = positions.getY(i * 3 + 2), cz = positions.getZ(i * 3 + 2);
+        vertices.set([ax, ay, az, bx, by, bz, cx, cy, cz], offset);
+        const abx = bx - ax, aby = by - ay, abz = bz - az;
+        const acx = cx - ax, acy = cy - ay, acz = cz - az;
+        let nx = aby * acz - abz * acy;
+        let ny = abz * acx - abx * acz;
+        let nz = abx * acy - aby * acx;
+        const length = Math.hypot(nx, ny, nz) || 1;
+        const no = i * 3;
+        normals[no] = nx / length; normals[no + 1] = ny / length; normals[no + 2] = nz / length;
+      }
+      cached = { vertices, normals, triangleCount, radius: geometry.boundingSphere?.radius || 30 };
+      cylinderFeatureCache.set(geometry, cached);
+      return cached;
+    }
+
+    function inferCylinderAxis(hit) {
+      const geometry = hit.object.geometry;
+      const features = getCylinderFeatureData(geometry);
+      if (!features) return null;
       const localHit = hit.point.clone().applyMatrix4(hit.object.matrixWorld.clone().invert());
-      const tolerance = Math.max(1, (geometry.boundingSphere?.radius || 30) * 0.08);
+      const tolerance = Math.max(1, features.radius * 0.08);
       const toleranceSq = tolerance * tolerance;
-      const baseNormal = hit.face.normal.clone().normalize();
-      const axis = new THREE.Vector3();
-      let samples = 0;
-      let referenceAxis = null;
-      const triangles = Math.min(Math.floor(positions.count / 3), 3000);
-      for (let i = 0; i < triangles; i++) {
-        const k = i * 3;
-        const a = new THREE.Vector3().fromBufferAttribute(positions, k);
-        const b = new THREE.Vector3().fromBufferAttribute(positions, k + 1);
-        const d = new THREE.Vector3().fromBufferAttribute(positions, k + 2);
-        if (Math.min(a.distanceToSquared(localHit), b.distanceToSquared(localHit), d.distanceToSquared(localHit)) > toleranceSq) continue;
-        const normal = b.clone().sub(a).cross(d.clone().sub(a)).normalize();
-        const cross = baseNormal.clone().cross(normal);
-        if (cross.lengthSq() < 1e-5 || Math.abs(baseNormal.dot(normal)) > 0.985) continue;
-        cross.normalize();
-        if (!referenceAxis) referenceAxis = cross.clone();
-        else if (cross.dot(referenceAxis) < 0) cross.negate();
-        axis.add(cross);
+      const base = hit.face.normal.clone().normalize();
+      const bx = base.x, by = base.y, bz = base.z;
+      let ax = 0, ay = 0, az = 0, rx = 0, ry = 0, rz = 0, samples = 0;
+      const { vertices, normals, triangleCount } = features;
+      for (let i = 0; i < triangleCount; i++) {
+        const v = i * 9;
+        const dx1 = vertices[v] - localHit.x, dy1 = vertices[v + 1] - localHit.y, dz1 = vertices[v + 2] - localHit.z;
+        const dx2 = vertices[v + 3] - localHit.x, dy2 = vertices[v + 4] - localHit.y, dz2 = vertices[v + 5] - localHit.z;
+        const dx3 = vertices[v + 6] - localHit.x, dy3 = vertices[v + 7] - localHit.y, dz3 = vertices[v + 8] - localHit.z;
+        if (Math.min(dx1*dx1 + dy1*dy1 + dz1*dz1, dx2*dx2 + dy2*dy2 + dz2*dz2, dx3*dx3 + dy3*dy3 + dz3*dz3) > toleranceSq) continue;
+        const n = i * 3, nx = normals[n], ny = normals[n + 1], nz = normals[n + 2];
+        const dot = bx * nx + by * ny + bz * nz;
+        if (Math.abs(dot) > 0.985) continue;
+        let cx = by * nz - bz * ny, cy = bz * nx - bx * nz, cz = bx * ny - by * nx;
+        const lengthSq = cx*cx + cy*cy + cz*cz;
+        if (lengthSq < 1e-5) continue;
+        const invLength = 1 / Math.sqrt(lengthSq);
+        cx *= invLength; cy *= invLength; cz *= invLength;
+        if (samples && cx*rx + cy*ry + cz*rz < 0) { cx = -cx; cy = -cy; cz = -cz; }
+        if (!samples) { rx = cx; ry = cy; rz = cz; }
+        ax += cx; ay += cy; az += cz;
         samples++;
       }
-      if (samples < 3 || axis.lengthSq() < 0.15) return null;
-      return axis.normalize().transformDirection(hit.object.matrixWorld).normalize();
+      const axisLengthSq = ax*ax + ay*ay + az*az;
+      if (samples < 3 || axisLengthSq < 0.15) return null;
+      const localAxis = new THREE.Vector3(ax, ay, az).normalize();
+      return localAxis.transformDirection(hit.object.matrixWorld).normalize();
     }
 
     let matePreviewSnapKind = 'surface';
@@ -1782,7 +1838,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       }
       const snap = resolveMateSnap(hit, clientX, clientY);
       const inferredAxis = inferCylinderAxis(hit);
-      matePreviewSnapKind = inferredAxis ? 'cylindrical-axis' : snap.kind;
+      matePreviewSnapKind = inferredAxis ? 'cylindrical-axis' : snap.kind;\n      setMateDetectionStatus(matePreviewSnapKind);
       const worldNormal = inferredAxis || hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize();
       const worldQuaternion = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), worldNormal);
       mateConnectorPreview.position.copy(snap.point);
