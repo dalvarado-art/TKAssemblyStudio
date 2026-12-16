@@ -45,6 +45,9 @@ export class App {
     const input=root.querySelector('#stl-input');
     const open=()=>{input.click();};
     root.querySelector('#add-component').addEventListener('click',open);
+    root.querySelector('#upload-stl').addEventListener('click',open);
+    root.querySelector('#toggle-inspector').addEventListener('click',()=>{const panel=root.querySelector('#properties-panel');panel.hidden=!panel.hidden;root.classList.toggle('inspector-open',!panel.hidden);requestAnimationFrame(()=>this.viewer.sceneManager.resize());});
+    root.querySelector('#project-name').addEventListener('change',e=>{if(this.currentProject){this.currentProject.name=e.target.value.trim()||'Nuevo ensamblaje';this.saveCurrentProject(false);}});
     root.querySelector('#empty-import').addEventListener('click',open);
     root.querySelector('#new-assembly').addEventListener('click',()=>this.createProject());
     root.querySelector('#load-assembly').addEventListener('click',()=>root.querySelector('#project-file-input').click());
@@ -79,22 +82,26 @@ export class App {
     if(!project){this.showHome(false);return;}
     this.currentProject=project;this.showWorkspace(false);
     document.querySelector('#active-model-label').textContent=project.name;
+    document.querySelector('#project-name').value=project.name;
     if(project.assetKey&&!this.selectedId){
-      try{const blob=await readAsset(project.assetKey);if(blob){const file=new File([blob],project.modelName||'component.stl',{type:'model/stl'});const item={id:project.assetKey,name:project.modelName||'Componente',category:'electronics',description:'Modelo recuperado del ensamblaje.',format:'stl',file,size:file.size,source:'local'};this.components=[item];this.library.setComponents(this.components);this.library.render();await this.selectComponent(item);}}
+      try{const blob=await readAsset(project.assetKey);if(blob){const file=new File([blob],project.modelName||'component.stl',{type:'model/stl'});const item={id:project.assetKey,name:project.modelName||'Componente',category:'custom',description:'Modelo recuperado del ensamblaje.',format:'stl',file,size:file.size,source:'local'};this.components=[item];this.library.setComponents(this.components);this.library.render();await this.selectComponent(item);}}
       catch(error){console.error('No se pudo recuperar el modelo guardado',error);}
     }
   }
   createProject(){
     const now=Date.now();const project={id:crypto.randomUUID(),name:'Nuevo ensamblaje',createdAt:now,updatedAt:now,assetKey:null,modelName:null};
     this.projects.unshift(project);writeProjects(this.projects);this.currentProject=project;
+    document.querySelector('#project-name').value=project.name;
     this.renderHomeLibrary();this.navigate(project.id);
   }
   showWorkspace(scroll=true){
+    document.body.classList.add('editor-mode');
     document.querySelector('#home-screen').hidden=true;document.querySelector('#workspace').hidden=false;
     if(scroll)window.scrollTo({top:0,behavior:'instant'});
     requestAnimationFrame(()=>this.viewer?.sceneManager?.resize?.());
   }
   showHome(updateRoute=true){
+    document.body.classList.remove('editor-mode');
     document.querySelector('#workspace').hidden=true;document.querySelector('#home-screen').hidden=false;
     this.currentProject=null;this.openedFromHome=false;this.renderHomeLibrary();
     if(updateRoute&&location.hash!=='#/home')history.replaceState(null,'',location.pathname+location.search+'#/home');
@@ -150,14 +157,14 @@ export class App {
     if(!file.name.toLowerCase().endsWith('.stl')){window.TKDesignSystem?.toast?.('Selecciona un archivo STL válido.',{type:'warning'});return;}
     if(!this.currentProject){this.createProject();}
     const assetKey=this.currentProject.id;await storeAsset(assetKey,file);
-    const item={id:assetKey,name:file.name.replace(/\.stl$/i,''),category:'electronics',description:'Modelo STL guardado en este ensamblaje.',format:'stl',file,size:file.size,source:'local'};
+    const item={id:assetKey,name:file.name.replace(/\.stl$/i,''),category:'custom',description:'Modelo STL guardado en este ensamblaje.',format:'stl',file,size:file.size,source:'local'};
     this.currentProject.assetKey=assetKey;this.currentProject.modelName=item.name;this.currentProject.updatedAt=Date.now();
     this.projects=this.projects.map(p=>p.id===this.currentProject.id?this.currentProject:p);writeProjects(this.projects);
     this.components=[item];this.library.setComponents(this.components);this.library.render();this.renderHomeLibrary();await this.selectComponent(item);
   }
   async selectComponent(item){
     this.selectedId=item.id;this.library.setSelected(item.id);this.properties.render(item);
-    document.querySelector('#viewer-empty').hidden=true;document.querySelector('#active-model-label').textContent=this.currentProject?.name||item.name;
+    document.querySelector('#viewer-empty').hidden=true;document.querySelector('#active-model-label').textContent=item.name;
     document.querySelector('#viewer-loading').hidden=false;
     try{await this.viewer.load(item);document.querySelector('#scene-status').textContent='Modelo cargado';}
     catch(error){console.error(error);window.TKDesignSystem?.toast?.('No se pudo cargar el modelo STL.',{type:'error'});document.querySelector('#scene-status').textContent='Error al cargar';}
