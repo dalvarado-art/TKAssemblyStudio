@@ -1666,6 +1666,60 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       arrow.renderOrder = 999;
       mateConnectorMarkers.add(arrow);
     }
+    const mateConnectorPreview = new THREE.Group();
+    mateConnectorPreview.name = 'Mate Connector Hover Preview';
+    mateConnectorPreview.visible = false;
+    const matePreviewAxes = new THREE.AxesHelper(13);
+    matePreviewAxes.renderOrder = 1000;
+    matePreviewAxes.traverse(object => {
+      if (object.material) {
+        object.material.depthTest = false;
+        object.material.transparent = true;
+        object.material.opacity = 0.95;
+      }
+    });
+    const matePreviewPoint = new THREE.Mesh(
+      new THREE.SphereGeometry(1.7, 16, 12),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false })
+    );
+    matePreviewPoint.renderOrder = 1001;
+    const matePreviewRing = new THREE.Mesh(
+      new THREE.RingGeometry(2.8, 3.8, 32),
+      new THREE.MeshBasicMaterial({ color: 0x13D18D, side: THREE.DoubleSide, depthTest: false, transparent: true, opacity: 0.95 })
+    );
+    matePreviewRing.renderOrder = 1000;
+    mateConnectorPreview.add(matePreviewAxes, matePreviewPoint, matePreviewRing);
+    scene.add(mateConnectorPreview);
+
+    function updateMateConnectorPreview(clientX, clientY) {
+      if (!matePickState.active) {
+        mateConnectorPreview.visible = false;
+        return;
+      }
+      getPointerNDC(clientX, clientY);
+      raycaster.setFromCamera(pointerNDC, activeCamera);
+      const meshes = state.sceneInstances.filter(inst => inst.mesh?.visible).map(inst => inst.mesh);
+      const hit = raycaster.intersectObjects(meshes, true).find(item => item.face && item.object.userData.instance);
+      if (!hit) {
+        mateConnectorPreview.visible = false;
+        return;
+      }
+      const instance = hit.object.userData.instance;
+      instance.mesh.updateMatrixWorld(true);
+      const worldNormal = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize();
+      const worldQuaternion = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), worldNormal);
+      mateConnectorPreview.position.copy(hit.point);
+      mateConnectorPreview.quaternion.copy(worldQuaternion);
+      matePreviewRing.quaternion.copy(worldQuaternion);
+      matePreviewRing.position.copy(hit.point);
+      matePreviewRing.position.addScaledVector(worldNormal, 0.15);
+      mateConnectorPreview.visible = true;
+    }
+    renderer.domElement.addEventListener('pointermove', event => {
+      if (matePickState.active) updateMateConnectorPreview(event.clientX, event.clientY);
+      else mateConnectorPreview.visible = false;
+    });
+
     function beginMateConnectorPick(slot) {
       matePickState.active = true;
       matePickState.slot = slot;
