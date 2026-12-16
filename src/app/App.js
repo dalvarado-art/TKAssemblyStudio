@@ -30,20 +30,20 @@ export class App {
   constructor() {
     this.components=[...catalog]; this.selectedId=null;
     this.homeQuery='';this.homeCategory='all';this.homeSort='recent';this.homeView='grid';
-    this.projects=readProjects();this.currentProject=null;this.openedFromHome=false;
+    this.projects=readProjects();this.currentProject=null;this.openedFromHome=false;this.history=[];this.historyIndex=-1;this.restoring=false;
   }
   mount(root) {
     if (!root) return;
     this.root=root;
     this.viewer=new Viewer3D(root.querySelector('#viewer'));
+    this.viewer.onTransformChange=()=>this.commitSceneChange();
     this.library=new ComponentLibrary({
       list:root.querySelector('#component-list'),filters:root.querySelector('#category-filters'),
       search:root.querySelector('#component-search'),count:root.querySelector('#component-count'),
       components:this.components,categories,onSelect:item=>this.selectComponent(item)
     });
     this.properties=new PropertiesPanel(root.querySelector('#properties-content'));
-    this.viewer.onTransformChange=()=>{if(this.currentProject){this.currentProject.placements=this.viewer.getPlacements();this.saveCurrentProject(false);}};
-    this.viewer.onSelectionChange=mesh=>{if(mesh){this.selectedId=mesh.userData.componentId||null;this.library.setSelected(this.selectedId);}};
+    this.viewer.onSelectionChange=mesh=>{this.selectedId=mesh?.userData.componentId||null;this.library.setSelected(this.selectedId);this.updateSelectionStatus();};
     const input=root.querySelector('#stl-input');
     const open=()=>{input.click();};
     root.querySelector('#add-component').addEventListener('click',open);
@@ -56,6 +56,10 @@ export class App {
     root.querySelector('#project-file-input').addEventListener('change',e=>this.importProjectFile(e.target.files?.[0]));
     root.querySelector('#back-home').addEventListener('click',()=>this.goBackHome());
     root.querySelector('#save-project').addEventListener('click',()=>this.saveCurrentProject(true));
+    root.querySelector('#undo-action').addEventListener('click',()=>this.undo());
+    root.querySelector('#redo-action').addEventListener('click',()=>this.redo());
+    root.querySelector('#delete-component').addEventListener('click',()=>this.deleteSelected());
+    window.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select,[contenteditable="true"]'))return;const mod=e.ctrlKey||e.metaKey;if(mod&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?this.redo():this.undo();}else if(mod&&e.key.toLowerCase()==='y'){e.preventDefault();this.redo();}else if(e.key==='Delete'||e.key==='Backspace'){this.deleteSelected();}});
     root.querySelector('#home-search').addEventListener('input',e=>{this.homeQuery=e.target.value.trim().toLocaleLowerCase();this.renderHomeLibrary();});
     root.querySelector('#home-category').addEventListener('change',e=>{this.homeCategory=e.target.value;this.renderHomeLibrary();});
     root.querySelector('#home-sort').addEventListener('change',e=>{this.homeSort=e.target.value;this.renderHomeLibrary();});
@@ -106,9 +110,9 @@ export class App {
   createProject(){
     const now=Date.now();const project={id:crypto.randomUUID(),name:'Nuevo ensamblaje',createdAt:now,updatedAt:now,assets:[]};
     this.viewer.clear();this.selectedId=null;this.components=[];this.library.setComponents(this.components);this.library.render();
-    this.projects.unshift(project);writeProjects(this.projects);this.currentProject=project;
+    this.projects.unshift(project);writeProjects(this.projects);this.currentProject=project;this.history=[];this.historyIndex=-1;
     document.querySelector('#project-name').value=project.name;
-    this.renderHomeLibrary();this.navigate(project.id);
+    this.renderHomeLibrary();this.navigate(project.id);this.pushHistory();
   }
   showWorkspace(scroll=true){
     document.body.classList.add('editor-mode');
@@ -127,6 +131,15 @@ export class App {
     if(this.openedFromHome){history.back();return;}
     this.navigate('home');
   }
+  commitSceneChange(){if(this.restoring)return;this.pushHistory();if(this.currentProject){this.currentProject.placements=this.viewer.getPlacements();this.saveCurrentProject(false);}}
+  snapshotScene(){return this.viewer.getPlacements().map(item=>({...item,position:[...item.position],quaternion:[...item.quaternion],scale:[...item.scale]}));}
+  pushHistory(){if(!this.currentProject||this.restoring)return;const snapshot=this.snapshotScene();const previous=this.history[this.historyIndex];if(previous&&JSON.stringify(previous)===JSON.stringify(snapshot))return;this.history=this.history.slice(0,this.historyIndex+1);this.history.push(snapshot);if(this.history.length>80)this.history.shift();this.historyIndex=this.history.length-1;this.updateHistoryButtons();}
+  updateHistoryButtons(){const undo=this.root?.querySelector('#undo-action'),redo=this.root?.querySelector('#redo-action');if(undo)undo.disabled=this.historyIndex<=0;if(redo)redo.disabled=this.historyIndex<0||this.historyIndex>=this.history.length-1;}
+  updateSelectionStatus(){const button=this.root?.querySelector('#delete-component');if(button)button.disabled=!this.viewer.currentObject;}
+  async restoreSnapshot(snapshot){if(!this.currentProject)return;this.restoring=true;try{const byId=new Map(snapshot.map(item=>[item.id,item]));for(const [id,mesh] of this.viewer.objects){const saved=byId.get(id);if(saved){mesh.position.fromArray(saved.position);mesh.quaternion.fromArray(saved.quaternion);mesh.scale.fromArray(saved.scale);}}this.currentProject.placements=this.viewer.getPlacements();writeProjects(this.projects);}finally{this.restoring=false;}this.updateHistoryButtons();}
+  undo(){if(this.historyIndex<=0)return;this.historyIndex--;this.restoreSnapshot(this.history[this.historyIndex]);}
+  redo(){if(this.historyIndex>=this.history.length-1)return;this.historyIndex++;this.restoreSnapshot(this.history[this.historyIndex]);}
+  deleteSelected(){const mesh=this.viewer.currentObject;if(!mesh||!this.currentProject)return;const id=mesh.userData.componentId;this.viewer.removeComponent(id);this.components=this.components.filter(item=>item.id!==id);this.library.setComponents(this.components);this.library.render();this.currentProject.assets=(this.currentProject.assets||[]).filter(asset=>asset.key!==id);this.selectedId=null;this.commitSceneChange();this.root.querySelector('#scene-piece-count').textContent=this.viewer.count;this.root.querySelector('#active-model-label').textContent='Escena de ensamblaje';}
   async saveCurrentProject(askName=false){
     if(!this.currentProject)return;
     if(askName){const name=prompt('Nombre del ensamblaje:',this.currentProject.name);if(name===null)return;if(name.trim())this.currentProject.name=name.trim();}
