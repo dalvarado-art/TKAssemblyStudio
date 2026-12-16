@@ -1640,6 +1640,85 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       movingLocalPoint: null,
       movingLocalNormal: null
     };
+    const matePickState = { active: false, slot: null, connectorA: null, connectorB: null, instanceA: null, instanceB: null };
+    const mateConnectorMarkers = new THREE.Group();
+    mateConnectorMarkers.name = 'Mate Connector Markers';
+    scene.add(mateConnectorMarkers);
+    function clearMateConnectorMarkers() {
+      while (mateConnectorMarkers.children.length) {
+        const object = mateConnectorMarkers.children.pop();
+        object.parent = null;
+        object.geometry?.dispose?.();
+        if (Array.isArray(object.material)) object.material.forEach(material => material.dispose());
+        else object.material?.dispose?.();
+      }
+    }
+    function drawMateConnectorMarker(connector, color) {
+      const sphere = new THREE.Mesh(
+        new THREE.SphereGeometry(2.2, 16, 12),
+        new THREE.MeshBasicMaterial({ color, depthTest: false })
+      );
+      sphere.position.fromArray(connector.worldPosition);
+      sphere.renderOrder = 999;
+      mateConnectorMarkers.add(sphere);
+      const direction = new THREE.Vector3(0, 0, 1).applyQuaternion(new THREE.Quaternion(...connector.worldQuaternion));
+      const arrow = new THREE.ArrowHelper(direction, sphere.position, 12, color, 3, 2);
+      arrow.renderOrder = 999;
+      mateConnectorMarkers.add(arrow);
+    }
+    function beginMateConnectorPick(slot) {
+      matePickState.active = true;
+      matePickState.slot = slot;
+      document.getElementById('matesModal')?.classList.add('hidden');
+      showToast(slot === 'A' ? 'Selecciona una cara, agujero o punto de la primera pieza.' : 'Selecciona una cara, agujero o punto de la segunda pieza.', 'info');
+      renderer.domElement.style.cursor = 'crosshair';
+    }
+    function handleMateConnectorPick(clientX, clientY) {
+      getPointerNDC(clientX, clientY);
+      raycaster.setFromCamera(pointerNDC, activeCamera);
+      const meshes = state.sceneInstances.filter(inst => inst.mesh?.visible).map(inst => inst.mesh);
+      const hit = raycaster.intersectObjects(meshes, true).find(item => item.face && item.object.userData.instance);
+      if (!hit) {
+        showToast('No se detectó una superficie válida. Intenta de nuevo.', 'warning');
+        return;
+      }
+      const instance = hit.object.userData.instance;
+      instance.mesh.updateMatrixWorld(true);
+      const worldPoint = hit.point.clone();
+      const localPoint = instance.mesh.worldToLocal(worldPoint.clone());
+      const worldNormal = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize();
+      const localNormal = worldNormal.clone().transformDirection(instance.mesh.matrixWorld.clone().invert()).normalize();
+      const localQuaternion = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), localNormal);
+      const connector = {
+        position: localPoint.toArray(),
+        quaternion: localQuaternion.toArray(),
+        worldPosition: worldPoint.toArray(),
+        worldQuaternion: instance.mesh.getWorldQuaternion(new THREE.Quaternion()).multiply(localQuaternion).toArray()
+      };
+      if (matePickState.slot === 'A') {
+        matePickState.connectorA = connector;
+        matePickState.instanceA = instance;
+        matePickState.slot = 'B';
+        showToast('Conector 1 definido. Ahora selecciona la segunda pieza.', 'success');
+        renderer.domElement.style.cursor = 'crosshair';
+      } else {
+        if (instance === matePickState.instanceA) {
+          showToast('El segundo conector debe pertenecer a otra pieza.', 'warning');
+          return;
+        }
+        matePickState.connectorB = connector;
+        matePickState.instanceB = instance;
+        matePickState.active = false;
+        renderer.domElement.style.cursor = '';
+        document.getElementById('matePickAStatus').textContent = state.partsCatalog.find(p => p.id === matePickState.instanceA.partId)?.name || 'Pieza 1';
+        document.getElementById('matePickBStatus').textContent = state.partsCatalog.find(p => p.id === matePickState.instanceB.partId)?.name || 'Pieza 2';
+        document.getElementById('btnCreateMate').disabled = false;
+        drawMateConnectorMarker(matePickState.connectorA, 0x13D18D);
+        drawMateConnectorMarker(matePickState.connectorB, 0x567DF6);
+        showToast('Conectores definidos. Configura la relación y créala.', 'success');
+        document.getElementById('matesModal')?.classList.remove('hidden');
+      }
+    }
     const joinMode = {
       active: false,
       awaitingPort: false,
@@ -2504,6 +2583,13 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       if (e.button !== 0) return;
 
       hideCanvasOverlays();
+
+      if (matePickState.active) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        handleMateConnectorPick(e.clientX, e.clientY);
+        return;
+      }
 
       if (faceAlignState.active) {
         e.preventDefault();
@@ -3579,6 +3665,11 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       document.getElementById('btnQpResetFlexibleRod')?.addEventListener('click', resetFlexibleRodShape);
       document.getElementById('btnGroupConnected')?.addEventListener('click', groupSelectedOrConnectedPieces);
       document.getElementById('btnAlignFaces')?.addEventListener('click', startFaceAlignment);
+      document.getElementById('btnPickMateA')?.addEventListener('click', () => beginMateConnectorPick('A'));
+      document.getElementById('btnPickMateB')?.addEventListener('click', () => {
+        if (!matePickState.connectorA) { showToast('Primero selecciona el primer conector.', 'warning'); return; }
+        beginMateConnectorPick('B');
+      });
       document.getElementById('btnOpenMates')?.addEventListener('click', () => {
         const modal = document.getElementById('matesModal');
         const selectA = document.getElementById('mateInstanceA');
@@ -3609,8 +3700,19 @@ let catalogController, persistenceController, tools3DController, interfaceContro
           return;
         }
         try {
+          const connectorA = matePickState.connectorA;
+          const connectorB = matePickState.connectorB;
+          if (!connectorA || !connectorB || a !== matePickState.instanceA || b !== matePickState.instanceB) {
+            document.getElementById('mateCreateStatus').textContent = 'Selecciona los dos conectores directamente sobre las piezas.';
+            return;
+          }
           const mate = createMateRecord(type, a, b, { angle: Number(document.getElementById('mateInitialAngle')?.value) || 0, offset: Number(document.getElementById('mateInitialOffset')?.value) || 0 });
+          mate.connectorA = { position: connectorA.position, quaternion: connectorA.quaternion };
+          mate.connectorB = { position: connectorB.position, quaternion: connectorB.quaternion };
           state.mates.push(mate);
+          matePickState.connectorA = matePickState.connectorB = null;
+          matePickState.instanceA = matePickState.instanceB = null;
+          clearMateConnectorMarkers();
           solveMateSet(THREE, [mate], state.sceneInstances);
           renderMateList();
           document.getElementById('mateCreateStatus').textContent = `${MATE_TYPES[type].label} creada. El conector inicial se coloca en el origen local de cada pieza.`;
