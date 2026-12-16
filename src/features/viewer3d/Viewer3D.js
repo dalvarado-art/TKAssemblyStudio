@@ -16,7 +16,7 @@ export class Viewer3D {
     this.raycaster=new THREE.Raycaster();
     this.pointer=new THREE.Vector2();
     this.onTransformChange=null;
-    this.sceneManager.transform.addEventListener('objectChange',()=>this.onTransformChange?.(this.currentObject));
+    this.sceneManager.transform.addEventListener('mouseUp',()=>this.onTransformChange?.(this.currentObject));
     this.onPointerDown=event=>this.handlePointerDown(event);
     this.sceneManager.renderer.domElement.addEventListener('pointerdown',this.onPointerDown);
     this.resizeObserver=new ResizeObserver(()=>this.sceneManager.resize());
