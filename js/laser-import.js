@@ -472,8 +472,13 @@ export function importLaserDrawing(THREERef, text, fileName, materialType, thick
       depth, bevelEnabled: false, curveSegments: 16, steps: 1
     });
     geometry.computeVertexNormals();
+    geometry.computeBoundingBox();
+    const placementCenter = geometry.boundingBox.getCenter(new THREERef.Vector3()).toArray();
     return {
       pieceIndex,
+      // getPartGeometry centra cada geometría para el editor; este centro permite
+      // devolver cada pieza a su coordenada original dentro del nesting.
+      placementCenter,
       geometryData: {
         positions: Array.from(geometry.attributes.position.array),
         index: geometry.index ? Array.from(geometry.index.array) : null
