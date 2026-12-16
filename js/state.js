@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 
-const ACTIVE_MODEL_STORAGE_KEY = 'tk_knex_active_model_id';
+const ACTIVE_MODEL_STORAGE_KEY = 'tk_assembly_active_model_id';
 
 export const state = {
-      theme: localStorage.getItem('knex_studio_theme') || 'dark',
+      theme: localStorage.getItem('tk_assembly_studio_theme') || 'dark',
       authUser: null,
       cloudAuthResolved: false,
       cloudSyncStatus: 'signed_out',
@@ -11,7 +11,7 @@ export const state = {
       savedModels: [],
       localSavedModels: [],
       activeModelId: null,
-      activeModelName: 'Modelo Nuevo',
+      activeModelName: 'Nuevo ensamblaje',
       modelSearchQuery: '',
       modelFilter: 'all',
       modelSort: 'recent',
