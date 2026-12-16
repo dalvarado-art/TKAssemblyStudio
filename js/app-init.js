@@ -17,7 +17,7 @@ export function createAppInitializer(getContext) {
       console.warn('IndexedDB no disponible, usando catálogo en memoria:', error);
       context.state.partsCatalog = [...context.PRELOADED_PARTS, ...context.KID_KNEX_PARTS];
       try {
-        const fallbackModels = JSON.parse(localStorage.getItem('tk_knex_shared_models') || '[]');
+        const fallbackModels = JSON.parse(localStorage.getItem('tk_assembly_shared_models') || '[]');
         context.state.savedModels = Array.isArray(fallbackModels) ? fallbackModels : [];
         context.state.localSavedModels = [...context.state.savedModels];
       } catch {
