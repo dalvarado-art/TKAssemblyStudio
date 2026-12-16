@@ -3443,7 +3443,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
           const thickness = Math.max(0.5, Math.min(30, Number(document.getElementById('laserThickness').value) || 3));
           const parsed = importLaserDrawing(THREE, await file.text(), file.name, materialType, thickness);
           state.pendingLaserPart = { ...parsed, fileName: file.name };
-          status.textContent = 'Archivo listo. Se detectaron contornos para extruir.';
+          status.textContent = `Archivo listo: ${parsed.pieceCount} piezas independientes detectadas.`;
           button.disabled = false;
         } catch (error) {
           state.pendingLaserPart = null;
