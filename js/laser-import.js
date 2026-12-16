@@ -237,8 +237,53 @@ function parseDxf(text) {
     }
     return points;
   };
-  const addPolyline = (vertices, closed) => {
-    if (!closed || vertices.length < 3) return;
+  const addPolyline = (inputVertices, closed) => {
+    if (!closed || inputVertices.length < 3) return;
+
+    // DXF R12 suele repetir vértices consecutivos y cerrar repitiendo el primero.
+    // Esos microsegmentos provocan autointersecciones falsas en la triangulación.
+    let vertices = [];
+    for ( (const vertex) of inputVertices) {
+      const previous = vertices[vertices.length - 1];
+      if (!previous || Math.hypot(vertex.x - previous.x, vertex.y - previous.y) > 0.01) {
+        vertices.push({ ...vertex });
+      }
+    }
+    if (vertices.length > 2 && Math.hypot(
+      vertices[0].x - vertices[vertices.length - 1].x,
+      vertices[0].y - vertices[vertices.length - 1].y
+    ) <= 0.01) vertices.pop();
+    if (vertices.length < 3) return;
+
+    const hasArcs = vertices.some(vertex => Math.abs(vertex.bulge || 0) > 1e-8);
+    if (!hasArcs) {
+      // Simplificación conservadora: elimina solo vértices casi colineales.
+      // Se aplica antes de teselar y nunca a polilíneas con arcos/bulges.
+      let changed = true;
+      while (changed && vertices.length > 3) {
+        changed = false;
+        for (let i = 0; i < vertices.length; i++) {
+          const a = vertices[(i - 1 + vertices.length) % vertices.length];
+          const b = vertices[i];
+          const c = vertices[(i + 1) % vertices.length];
+          const dx = c.x - a.x, dy = c.y - a.y;
+          const length = Math.hypot(dx, dy);
+          if (length < 1e-8) {
+            vertices.splice(i, 1);
+            changed = true;
+            break;
+          }
+          const distance = Math.abs(dx * (a.y - b.y) - (a.x - b.x) * dy) / length;
+          const projection = ((b.x - a.x) * dx + (b.y - a.y) * dy) / (length * length);
+          if (distance <= 0.05 && projection >= -0.001 && projection <= 1.001) {
+            vertices.splice(i, 1);
+            changed = true;
+            break;
+          }
+        }
+      }
+    }
+
     const points = [];
     for (let i = 0; i < vertices.length; i++) {
       const current = vertices[i];
