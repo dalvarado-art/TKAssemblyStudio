@@ -4143,7 +4143,8 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       function stopMatePreviewAnimation() {
         if (matePreviewAnimationFrame) cancelAnimationFrame(matePreviewAnimationFrame);
         matePreviewAnimationFrame = 0;
-        document.getElementById('btnPlayMatePreview')?.classList.remove('hidden');
+        const playButton = document.getElementById('btnPlayMatePreview');
+        if (playButton) playButton.textContent = '▶ Reproducir';
       }
       function animateMatePreview(timestamp) {
         if (!pendingMatePreview) { stopMatePreviewAnimation(); return; }
@@ -4213,14 +4214,19 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       document.getElementById('btnPreviewMate')?.addEventListener('click', previewMate);
       document.getElementById('btnPlayMatePreview')?.addEventListener('click', () => {
         if (!pendingMatePreview) return;
-        stopMatePreviewAnimation();
+        if (matePreviewAnimationFrame) {
+          stopMatePreviewAnimation();
+          matePreviewAnimationStart = 0;
+          return;
+        }
         matePreviewAnimationStart = 0;
         const type = pendingMatePreview.mate.type;
         if (type === 'fastened') {
           document.getElementById('mateCreateStatus').textContent = 'La relación fija no tiene grados de libertad; la vista previa muestra únicamente el acoplamiento.';
           return;
         }
-        document.getElementById('btnPlayMatePreview')?.classList.add('hidden');
+        const playButton = document.getElementById('btnPlayMatePreview');
+        if (playButton) playButton.textContent = 'Ⅱ Pausar';
         matePreviewAnimationFrame = requestAnimationFrame(animateMatePreview);
       });
       document.getElementById('mateInitialAngle')?.addEventListener('input', () => { stopMatePreviewAnimation(); updateMatePreview(); });
