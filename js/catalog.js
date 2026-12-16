@@ -130,7 +130,7 @@ export function createCatalogController(getContext) {
       catalogPreviewScene.background = new THREE.Color(state.theme === 'dark' ? 0x1e2430 : 0xcbd5e1);
       const mesh = part?.isHinge
         ? createHingeMesh(geometry, colorHex || '#567DF6', part, 0)
-        : createPartMesh(geometry, colorHex || '#567DF6', materialColors);
+        : createPartMesh(geometry, colorHex || '#567DF6', materialColors, part?.materialOptions);
       catalogPreviewScene.add(mesh);
       geometry.computeBoundingSphere();
       const center = geometry.boundingSphere.center;
