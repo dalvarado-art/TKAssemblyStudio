@@ -80,6 +80,7 @@ export class Viewer3D {
     for(const mesh of this.objects.values()){mesh.geometry.dispose();mesh.material.dispose();}
     this.objects.clear();this.assembly.clear();this.currentObject=null;this.sceneManager.resetCamera();
   }
+  zoom(factor){const camera=this.sceneManager.camera;camera.zoom=THREE.MathUtils.clamp(camera.zoom*factor,.08,8);camera.updateProjectionMatrix();this.sceneManager.controls.update();}
   resetCamera(){this.frameAssembly();}
   setView(view){this.sceneManager.setView(view);}
   toggleGrid(){this.gridVisible=!this.gridVisible;this.sceneManager.grid.visible=this.gridVisible;return this.gridVisible;}
