@@ -1703,6 +1703,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
     function setMateDetectionStatus(kind) {
       const labels = {
         'cylindrical-axis': 'Eje cilíndrico aproximado',
+        'cylindrical-hole': 'Centro y eje cilíndrico estimados',
         vertex: 'Vértice',
         edge: 'Punto medio de arista',
         face: 'Centro de cara',
@@ -1889,9 +1890,28 @@ let catalogController, persistenceController, tools3DController, interfaceContro
     }
 
     let matePreviewSnapKind = 'surface';
+    let matePreviewCylinder = null;
+    function resolveMateConnectorFeature(hit, clientX, clientY) {
+      const snap = resolveMateSnap(hit, clientX, clientY);
+      const cylinder = inferCylinderFeature(hit);
+      if (!cylinder?.axis || !cylinder.center || !Number.isFinite(cylinder.radius)) {
+        return { point: snap.point, axis: cylinder?.axis || inferCylinderAxis(hit), kind: cylinder?.axis ? 'cylindrical-axis' : snap.kind, radius: null };
+      }
+      // Keep the axial coordinate at the ray hit, while replacing the radial
+      // offset with the fitted cylinder axis centre.
+      const localHit = hit.point.clone().applyMatrix4(hit.object.matrixWorld.clone().invert());
+      const axis = cylinder.axis.clone().normalize();
+      const axial = axis.clone().multiplyScalar(localHit.dot(axis));
+      const localAxisPoint = cylinder.center.clone().add(axial);
+      const worldPoint = localAxisPoint.applyMatrix4(hit.object.matrixWorld);
+      const worldAxis = axis.transformDirection(hit.object.matrixWorld).normalize();
+      return { point: worldPoint, axis: worldAxis, kind: 'cylindrical-hole', radius: cylinder.radius };
+    }
+
     function updateMateConnectorPreview(clientX, clientY) {
       if (!matePickState.active) {
         mateConnectorPreview.visible = false;
+        matePreviewCylinder = null;
         return;
       }
       getPointerNDC(clientX, clientY);
@@ -1900,18 +1920,20 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       const hit = raycaster.intersectObjects(meshes, true).find(item => item.face && item.object.userData.instance);
       if (!hit) {
         mateConnectorPreview.visible = false;
+        matePreviewCylinder = null;
         return;
       }
-      const snap = resolveMateSnap(hit, clientX, clientY);
-      const inferredAxis = inferCylinderAxis(hit);
-      matePreviewSnapKind = inferredAxis ? 'cylindrical-axis' : snap.kind;\n      setMateDetectionStatus(matePreviewSnapKind);
-      const worldNormal = inferredAxis || hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize();
+      const feature = resolveMateConnectorFeature(hit, clientX, clientY);
+      matePreviewSnapKind = feature.kind;
+      matePreviewCylinder = feature.kind === 'cylindrical-hole' ? feature : null;
+      setMateDetectionStatus(matePreviewSnapKind);
+      const worldNormal = feature.axis || hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize();
       const worldQuaternion = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), worldNormal);
-      mateConnectorPreview.position.copy(snap.point);
+      mateConnectorPreview.position.copy(feature.point);
       mateConnectorPreview.quaternion.copy(worldQuaternion);
       matePreviewRing.quaternion.identity();
       matePreviewRing.position.set(0, 0, 0.15);
-      matePreviewRing.scale.setScalar(snap.kind === 'surface' ? 1 : 1.35);
+      matePreviewRing.scale.setScalar(feature.kind === 'surface' ? 1 : 1.35);
       mateConnectorPreview.visible = true;
     }
     renderer.domElement.addEventListener('pointermove', event => {
@@ -1937,11 +1959,10 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       }
       const instance = hit.object.userData.instance;
       instance.mesh.updateMatrixWorld(true);
-      const snap = resolveMateSnap(hit, clientX, clientY);
-      const worldPoint = snap.point.clone();
+      const feature = resolveMateConnectorFeature(hit, clientX, clientY);
+      const worldPoint = feature.point.clone();
       const localPoint = instance.mesh.worldToLocal(worldPoint.clone());
-      const inferredAxis = inferCylinderAxis(hit);
-      const worldNormal = (inferredAxis || hit.face.normal.clone().transformDirection(hit.object.matrixWorld)).normalize();
+      const worldNormal = (feature.axis || hit.face.normal.clone().transformDirection(hit.object.matrixWorld)).normalize();
       const localNormal = worldNormal.clone().transformDirection(instance.mesh.matrixWorld.clone().invert()).normalize();
       const localQuaternion = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), localNormal);
       const connector = {
