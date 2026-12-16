@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#232833" />
+  <title>Tutorial — TK K'nex 3D Studio</title>
+  <link rel="stylesheet" href="./styles/tailwind.css" />
+  <link rel="stylesheet" href="./styles/app.css" />
+  <link rel="stylesheet" href="./styles/tutorial.css" />
+</head>
+<body class="font-sans antialiased">
+  <header class="tutorial-header">
+    <div>
+      <p class="tutorial-eyebrow">TK K'nex 3D Studio</p>
+      <h1>Guía rápida de uso</h1>
+      <p>Aprende las funciones principales, los controles y los atajos del estudio 3D.</p>
+    </div>
+    <div class="tutorial-actions">
+      <button id="tutorialToggleLanguage" data-language-toggle class="tutorial-language" aria-label="Cambiar a inglés" title="Cambiar a inglés">EN</button>
+      <button id="closeTutorial" class="tutorial-close">Cerrar tutorial</button>
+    </div>
+  </header>
+
+  <main class="tutorial-main">
+    <nav class="tutorial-nav" aria-label="Secciones del tutorial">
+      <a href="#inicio">Inicio</a>
+      <a href="#area-trabajo">Área de trabajo</a>
+      <a href="#herramientas">Herramientas</a>
+      <a href="#atajos">Atajos</a>
+      <a href="#guardado">Guardado</a>
+      <a href="#ar">AR y cámara</a>
+    </nav>
+
+    <section id="inicio" class="tutorial-section">
+      <h2>1. Inicio</h2>
+      <div class="tutorial-grid">
+        <article>
+          <h3>Modelo nuevo</h3>
+          <p>Crea un plano vacío. El proyecto se guarda automáticamente en este navegador.</p>
+        </article>
+        <article>
+          <h3>Cargar modelo</h3>
+          <p>Importa un archivo .JSON previamente exportado desde el botón Abrir.</p>
+        </article>
+        <article>
+          <h3>Modelos anteriores</h3>
+          <p>Abre, elimina o busca los modelos guardados en el navegador.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="area-trabajo" class="tutorial-section">
+      <h2>2. Área de trabajo</h2>
+      <div class="tutorial-grid">
+        <article>
+          <h3>Catálogo</h3>
+          <p>Busca piezas, filtra por categoría y arrastra una pieza al plano 3D.</p>
+        </article>
+        <article>
+          <h3>Selección</h3>
+          <p>Haz clic en una pieza. Usa Shift+Clic o arrastre para seleccionar varias.</p>
+        </article>
+        <article>
+          <h3>Capas</h3>
+          <p>Organiza piezas, cambia la visibilidad y bloquea capas para protegerlas.</p>
+        </article>
+        <article>
+          <h3>Vista 3D</h3>
+          <p>Usa las vistas frontal, superior, derecha y 3D ISO para orientarte.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="herramientas" class="tutorial-section">
+      <h2>3. Herramientas principales</h2>
+      <div class="tutorial-grid tutorial-grid-wide">
+        <article><h3>Arrastre libre</h3><p>Mueve piezas directamente sobre el plano.</p></article>
+        <article><h3>Orbitar</h3><p>Rota la cámara alrededor del modelo.</p></article>
+        <article><h3>Mover</h3><p>Usa el gizmo XYZ para cambiar la posición.</p></article>
+        <article><h3>Rotar</h3><p>Gira una pieza con el gizmo de rotación.</p></article>
+        <article><h3>A ras del plano</h3><p>Apoya la selección sobre el plano activo.</p></article>
+        <article><h3>Alinear caras</h3><p>Selecciona dos piezas y alinea sus caras.</p></article>
+        <article><h3>Unir</h3><p>Conecta piezas mediante puertos compatibles.</p></article>
+        <article><h3>Agrupar</h3><p>Combina piezas seleccionadas en un sub-ensamble.</p></article>
+      </div>
+    </section>
+
+    <section id="atajos" class="tutorial-section">
+      <h2>4. Atajos de teclado</h2>
+      <div class="shortcut-table">
+        <div><kbd>Ctrl + Z</kbd><span>Deshacer</span></div>
+        <div><kbd>Ctrl + Y</kbd><span>Rehacer</span></div>
+        <div><kbd>Ctrl + C / X / V</kbd><span>Copiar, cortar y pegar</span></div>
+        <div><kbd>Ctrl + D</kbd><span>Duplicar selección</span></div>
+        <div><kbd>Ctrl + A</kbd><span>Seleccionar todas las piezas visibles</span></div>
+        <div><kbd>Ctrl + G</kbd><span>Agrupar selección</span></div>
+        <div><kbd>Ctrl + Shift + G</kbd><span>Desagrupar</span></div>
+        <div><kbd>W / E / V / O</kbd><span>Mover, rotar, arrastre libre y orbitar</span></div>
+        <div><kbd>R</kbd><span>Activar rotación</span></div>
+        <div><kbd>G</kbd><span>A ras del plano</span></div>
+        <div><kbd>F</kbd><span>Encuadrar el modelo</span></div>
+        <div><kbd>H / Alt + H</kbd><span>Ocultar / mostrar piezas ocultas</span></div>
+        <div><kbd>U</kbd><span>Activar modo unión</span></div>
+        <div><kbd>1 / 2 / 3 / 0</kbd><span>Vistas frontal, superior, derecha e ISO</span></div>
+        <div><kbd>+ / -</kbd><span>Acercar / alejar</span></div>
+        <div><kbd>Espacio</kbd><span>Orbitar temporalmente mientras se mantiene</span></div>
+        <div><kbd>Supr / Retroceso</kbd><span>Eliminar selección</span></div>
+        <div><kbd>Esc</kbd><span>Salir del modo activo o cancelar selección</span></div>
+        <div><kbd>← / →</kbd><span>Pasos anteriores / siguientes del manual</span></div>
+      </div>
+    </section>
+
+    <section id="guardado" class="tutorial-section">
+      <h2>5. Guardado y respaldo</h2>
+      <div class="tutorial-grid">
+        <article>
+          <h3>Autoguardado</h3>
+          <p>Los cambios se guardan automáticamente en IndexedDB del navegador.</p>
+        </article>
+        <article>
+          <h3>Guardar .JSON</h3>
+          <p>Descarga una copia del modelo para compartirla o conservarla.</p>
+        </article>
+        <article>
+          <h3>Abrir .JSON</h3>
+          <p>Carga una copia exportada desde otro equipo o navegador.</p>
+        </article>
+      </div>
+      <p class="tutorial-note">Consejo: usa Guardar .JSON antes de limpiar datos del navegador o cambiar de equipo.</p>
+    </section>
+
+    <section id="ar" class="tutorial-section">
+      <h2>6. AR y cámara</h2>
+      <div class="tutorial-grid">
+        <article>
+          <h3>Ver en AR</h3>
+          <p>Abre la cámara y coloca el armado sobre una superficie cuando el dispositivo lo permita.</p>
+        </article>
+        <article>
+          <h3>Cámara en vivo</h3>
+          <p>Si AR nativo no está disponible, usa la cámara superpuesta con gestos y movimiento del teléfono.</p>
+        </article>
+        <article>
+          <h3>Manual PDF</h3>
+          <p>Crea pasos de armado, agrega piezas y exporta el manual a PDF.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initI18n } from './js/i18n.js?v=30';
+    initI18n();
+    document.getElementById('closeTutorial')?.addEventListener('click', () => {
+      window.location.replace(new URL('./', window.location.href).href);
+    });
+  </script>
+</body>
+</html>

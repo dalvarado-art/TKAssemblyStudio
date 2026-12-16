@@ -1,0 +1,171 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // This security rules file assumes the following data structures
+    // for TK K'nex 3D Studio (Standard/default Firestore database):
+    //
+    // Collection: users
+    // Document ID: {userId} (Firebase Auth UID)
+    // Note: Optional user profile document. Subcollections do NOT require
+    //       this parent document to exist.
+    // Fields:
+    //   - uid: string (required, immutable, must equal {userId}, 1..128 chars)
+    //   - displayName: string | null (optional, max 120 chars)
+    //   - email: string | null (optional, max 200 chars, private PII)
+    //   - photoURL: string | null (optional, max 1000 chars)
+    //   - updatedAt: number (required, > 0, epoch ms)
+    //
+    // Collection: users/{userId}/models
+    // Document ID: {modelId}
+    // Fields:
+    //   - id: string (required, immutable, must equal {modelId}, 1..128 chars)
+    //   - name: string (required, 1..200 chars)
+    //   - updatedAt: number (required, > 0, epoch ms)
+    //   - thumbnail: string | null (optional, max 300000 chars)
+    //   - data: map (required, must contain 'instances' list <= 5000 and 'layers' list <= 200)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request is from an authenticated user
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the path scoped by userId
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Verify UID hasn't been tampered with on create
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    // Ensure uid field is not modified on update
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    // Validate required fields exist on the resulting document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate that immutable fields did not change on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate positive number (int or float > 0)
+    function isPositiveNumber(val) {
+      return (val is int || val is float) && val > 0;
+    }
+
+    // Validate an optional nullable string within maxLen
+    function isValidOptionalNullableString(data, field, maxLen) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    // ===============================================================
+    // Domain Validators (CRITICAL: Called in both create and update)
+    // ===============================================================
+
+    function isValidUser(data, userId) {
+      return hasOnlyAllowedFields(['uid', 'displayName', 'email', 'photoURL', 'updatedAt']) &&
+        hasRequiredFields(['uid', 'updatedAt']) &&
+        data.uid is string &&
+        data.uid == userId &&
+        data.uid.size() >= 1 &&
+        data.uid.size() <= 128 &&
+        isValidOptionalNullableString(data, 'displayName', 120) &&
+        isValidOptionalNullableString(data, 'email', 200) &&
+        isValidOptionalNullableString(data, 'photoURL', 1000) &&
+        isPositiveNumber(data.updatedAt);
+    }
+
+    function isValidKnexModel(data, modelId) {
+      return hasOnlyAllowedFields(['id', 'name', 'updatedAt', 'thumbnail', 'data']) &&
+        hasRequiredFields(['id', 'name', 'updatedAt', 'data']) &&
+        data.id is string &&
+        data.id == modelId &&
+        data.id.size() >= 1 &&
+        data.id.size() <= 128 &&
+        data.name is string &&
+        data.name.size() >= 1 &&
+        data.name.size() <= 200 &&
+        isPositiveNumber(data.updatedAt) &&
+        isValidOptionalNullableString(data, 'thumbnail', 300000) &&
+        data.data is map &&
+        data.data.keys().hasAll(['instances', 'layers']) &&
+        data.data.instances is list &&
+        data.data.instances.size() <= 5000 &&
+        data.data.layers is list &&
+        data.data.layers.size() <= 200;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Optional user profile documents (contains PII such as email)
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && uidUnchanged() && isValidUser(request.resource.data, userId);
+      allow update: if isOwner(userId) && uidNotModified() && areImmutableFieldsUnchanged(['uid']) && isValidUser(request.resource.data, userId);
+      allow delete: if isOwner(userId);
+
+      // Saved 3D K'nex assemblies scoped strictly to the owning user
+      match /models/{modelId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidKnexModel(request.resource.data, modelId);
+        allow update: if isOwner(userId) && areImmutableFieldsUnchanged(['id']) && isValidKnexModel(request.resource.data, modelId);
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    // Public QR shares: individual reads only; shared documents cannot be enumerated or edited.
+    match /shared_models/{shareId} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if request.auth != null &&
+        request.resource.data.ownerUid == request.auth.uid &&
+        shareId.size() >= 8 && shareId.size() <= 40 &&
+        request.resource.data.keys().hasOnly(['name', 'pieces', 'createdAt', 'ownerUid']) &&
+        request.resource.data.keys().hasAll(['name', 'pieces', 'createdAt', 'ownerUid']) &&
+        request.resource.data.name is string &&
+        request.resource.data.name.size() >= 1 &&
+        request.resource.data.name.size() <= 120 &&
+        request.resource.data.pieces is list &&
+        request.resource.data.pieces.size() >= 1 &&
+        request.resource.data.pieces.size() <= 1500 &&
+        request.resource.data.createdAt is timestamp;
+      allow update: if false;
+      allow delete: if request.auth != null && resource.data.ownerUid == request.auth.uid;
+    }
+
+    // Default deny for all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <script>
+    try {
+      const activeModelId = new URLSearchParams(location.hash.slice(1)).get('model') ||
+        sessionStorage.getItem('tk_knex_active_model_id');
+      if (activeModelId) document.documentElement.classList.add('tk-restore-pending');
+    } catch {}
+  </script>
+  <style>html.tk-restore-pending #homeLobbyOverlay { visibility: hidden; }</style>
+  <meta name="theme-color" content="#232833" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="K'nex Studio" />
+  <link rel="manifest" href="./manifest.webmanifest?v=2" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./img/IsotipoTK-app-192.png?v=2" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./img/IsotipoTK-app.png?v=2" />
+  <link rel="shortcut icon" href="./img/IsotipoTK-app-192.png?v=2" />
+  <link rel="apple-touch-icon" href="./img/IsotipoTK-app.png?v=2" />
+  <title>TK K'nex 3D Studio — Simulador CAD & Ensamblaje</title>
+  <link href="./styles/fonts.css" rel="stylesheet">
+  
+
+  <link rel="stylesheet" href="./styles/tailwind.css" />
+  <link rel="stylesheet" href="./styles/app.css?v=62" />
+
+  <!-- Import Map para Three.js local, disponible también sin conexión -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+  <script>
+    if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+      navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), { once: true });
+    }
+  </script>
+</head>
+<body class="font-sans antialiased text-sm flex flex-col h-screen w-screen overflow-hidden overflow-x-hidden">
+
+  <!-- PANTALLA DE INICIO Y GESTIÓN DE MODELOS K'NEX (TECNIKIDS) -->
+  <div id="homeLobbyOverlay" class="fixed inset-0 z-40 min-h-[100dvh] w-full bg-[#181c24] dark:bg-[#181c24] flex flex-col overflow-y-auto transition-colors duration-200">
+    <div id="lobbyShell" class="w-full max-w-[1120px] mx-auto px-3 py-4 sm:px-6 sm:py-0 flex-1 flex flex-col">
+      <div>
+        <!-- Cabecera Oficial Tecnikids -->
+        <header id="lobbyHeader" class="flex items-center justify-between gap-5 py-4 border-b border-slate-200 dark:border-[#394152]">
+          <div id="lobbyBrand" class="flex items-center gap-4 min-w-0">
+            <!-- Logotipo Vectorial Dual Oficial TECNIKIDS (Modo Oscuro #FFFFFF / Modo Claro #2F3644) -->
+            <a href="https://www.tecnikidscr.com/" target="_blank" rel="noopener noreferrer" aria-label="Visitar el sitio web de Tecnikids" class="shrink-0">
+              <img src="img/logo-modo-oscuro.svg" alt="TECNIKIDS" class="h-8 sm:h-9 w-auto hidden dark:block shrink-0" />
+              <img src="img/logo-modo-claro.svg" alt="TECNIKIDS" class="h-8 sm:h-9 w-auto block dark:hidden shrink-0" />
+            </a>
+            <div class="h-8 w-[1px] bg-slate-300 dark:bg-[#454f63]"></div>
+            <div>
+              <h1 class="font-bold text-lg sm:text-xl text-[#FFFFFF] tracking-tight leading-tight">
+                <span>TK K'nex</span> <span class="text-[#22c55e]">Studio</span>
+              </h1>
+              <p id="lobbyCatalogTagline" class="lobby-catalog-tagline"><span>CONSTRUCCIÓN MECÁNICA 3D ·</span> <span id="lobbyPartsCount">30</span> <span>PIEZAS</span></p>
+            </div>
+          </div>
+
+          <div id="lobbyHeaderRight" class="flex items-center justify-end gap-2.5 min-w-0">
+            <div id="lobbyHeaderControls" class="flex items-center gap-2">
+              <a id="btnLobbyTutorial" href="./tutorial.html" class="h-9 px-3 rounded-xl bg-[#2b3140] hover:bg-[#353d4f] border border-white/10 text-white text-xs font-bold transition cursor-pointer flex items-center" aria-label="Abrir tutorial" title="Abrir tutorial">Tutorial</a>
+              <button id="btnLobbyScanQr" class="lobby-scan-button" aria-label="Escanear código QR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM19 14v2m2 2v3h-3m-4 0v-2"/></svg><span>Escanear QR</span></button>
+              <button id="btnLobbyToggleLanguage" data-language-toggle class="lobby-pill-button" aria-label="Cambiar a inglés" title="Cambiar idioma">🌐 EN</button>
+            <button id="btnLobbyToggleTheme" class="px-3.5 py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#2F3644] hover:bg-slate-50 dark:hover:bg-[#394152] border border-slate-200 dark:border-[#454f63] text-[#2F3644] dark:text-[#FFE870] text-xs font-semibold flex items-center gap-2 shadow-sm transition cursor-pointer" title="Alternar Tema Claro / Oscuro">
+              <svg class="w-4 h-4 text-[#FFE870] hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+              </svg>
+              <svg class="w-4 h-4 text-[#567DF6] block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+              </svg>
+              <span class="lobby-theme-label">Tema</span>
+            </button>
+            <button id="btnLobbyInstallApp" data-install-app class="hidden h-8 w-8 rounded-xl bg-[#FFFFFF] dark:bg-[#2F3644] border border-slate-200 dark:border-[#454f63] text-[#2F3644] dark:text-[#FFFFFF] items-center justify-center" title="Instalar TK K'nex Studio" aria-label="Instalar aplicación">
+              <svg class="w-4 h-4 text-[#2F3644] dark:text-[#FFFFFF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 17v3h14v-3"/></svg>
+            </button>
+          </div>
+          </div>
+        </header>
+
+        <!-- Barra de Cuenta Google y Sincronización en la Nube -->
+        <div id="lobbyAuthBar" class="lobby-auth-card">
+          <div id="lobbyAuthSignedOut" class="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="lobby-account-identity">
+              <img src="img/IsotipoTK-app-192.png" alt="" class="lobby-account-isotype" />
+              <div id="lobbyGuestLabel">Modo Invitado</div>
+            </div>
+            <button id="btnLobbyGoogleLogin" class="lobby-auth-action">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+              <span>Iniciar sesión</span>
+            </button>
+          </div>
+
+          <div id="lobbyAuthSignedIn" class="hidden w-full items-center justify-between gap-3 flex-wrap">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img id="lobbyUserAvatar" src="" alt="Perfil" class="hidden w-9 h-9 rounded-full border border-slate-300 dark:border-[#454f63] object-cover shrink-0" referrerpolicy="no-referrer" />
+              <div id="lobbyUserInitial" class="hidden w-9 h-9 rounded-full bg-[#567DF6] text-white font-bold text-sm items-center justify-center shrink-0">U</div>
+              <div class="min-w-0">
+                <div id="lobbyUserName" class="text-xs font-bold text-[#2F3644] dark:text-[#FFFFFF] truncate">Usuario Google</div>
+                <div class="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-300/80 truncate">
+                  <span id="lobbyUserEmail" class="truncate"></span>
+                  <span>•</span>
+                  <span id="lobbyCloudSyncDot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+                  <span id="lobbyCloudSyncText" class="truncate">Solo en este navegador</span>
+                </div>
+              </div>
+            </div>
+            <div class="lobby-account-actions">
+              <button id="btnLobbySyncNow" class="lobby-sync-button" title="Sincronizar ahora con la nube" aria-label="Sincronizar ahora">↻</button>
+              <button id="btnLobbyGoogleLogout" class="lobby-logout-button" aria-label="Cerrar sesión" title="Cerrar sesión">Cerrar sesión</button>
+            </div>
+          </div>
+        </div>
+
+        <main id="lobbyMainCard" class="lobby-main-card">
+        <div class="lobby-color-stripe" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <div class="lobby-main-content">
+        <!-- Dos Tarjetas Grandes de Acción Principal (Modelo Nuevo & Cargar Modelo) -->
+        <div id="lobbyPrimaryActions" class="grid grid-cols-2 gap-2.5 sm:gap-4 my-7">
+          <button id="btnNewModel" class="group text-left p-3 sm:p-5 rounded-2xl bg-[#567DF6] hover:bg-[#466ee8] text-[#FFFFFF] shadow-lg shadow-[#567DF6]/25 transition flex items-center gap-3 sm:gap-4 cursor-pointer">
+            <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+              <svg class="w-6 h-6 text-[#FFFFFF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+            </div>
+            <div>
+              <div class="font-bold text-base text-[#FFFFFF]">Modelo Nuevo</div>
+              <p class="text-xs text-white/85 mt-0.5">Inicia un plano de trabajo en blanco con autoguardado.</p>
+            </div>
+          </button>
+
+          <label class="group text-left p-3 sm:p-5 rounded-2xl bg-[#FFFFFF] dark:bg-[#2F3644] hover:border-[#13D18D] border border-slate-200 dark:border-[#454f63] shadow-sm hover:shadow-md transition flex items-center gap-3 sm:gap-4 cursor-pointer">
+            <div class="w-12 h-12 rounded-xl bg-[#13D18D]/15 text-[#13D18D] flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+            </div>
+            <div>
+              <div class="font-bold text-base text-[#2F3644] dark:text-[#FFFFFF]">Cargar Modelo (.JSON)</div>
+              <p class="text-xs text-slate-500 dark:text-slate-300/80 mt-0.5">Importa un armado guardado previamente desde tu equipo.</p>
+            </div>
+            <input id="inputImportModelJson" type="file" accept=".json" class="hidden" />
+          </label>
+        </div>
+
+        <!-- Encabezado Sección Modelos Previos + Buscador -->
+        <div id="lobbyModelsHeader" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 id="lobbyModelsHeading" class="font-bold text-base text-[#2F3644] dark:text-[#FFFFFF]">Modelos Previos en este Navegador</h2>
+            <p id="lobbyModelsSubheading" class="text-xs text-slate-500 dark:text-slate-300/80">Tus avances se guardan automáticamente mientras trabajas.</p>
+          </div>
+          <div id="lobbyModelControls" class="flex flex-wrap items-center gap-2.5">
+            <input id="searchModelsInput" type="text" placeholder="Buscar modelo..." class="px-3 py-1.5 rounded-xl bg-[#FFFFFF] dark:bg-[#2F3644] border border-slate-200 dark:border-[#454f63] text-xs text-[#2F3644] dark:text-[#FFFFFF] focus:outline-none focus:border-[#567DF6] w-44 sm:w-52" />
+            <span id="savedModelsCountLabel" class="px-3 py-1 rounded-full bg-slate-100 dark:bg-[#2F3644] border border-slate-200 dark:border-[#454f63] text-xs font-mono font-semibold text-[#2F3644] dark:text-[#FFFFFF] whitespace-nowrap">0 guardados</span>
+            <button id="btnToggleModelOptions" class="hidden p-2 rounded-xl bg-slate-100 dark:bg-[#2F3644] border border-slate-200 dark:border-[#454f63] text-xs text-[#2F3644] dark:text-white" aria-label="Mostrar filtros y opciones" title="Filtros y opciones" aria-expanded="false"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10m-7 6h4"/><circle cx="8" cy="6" r="2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/></svg><span>Filtros</span></button>
+            <div id="modelAdvancedControls" class="flex flex-wrap items-center gap-2.5">
+              <select id="filterModelsSelect" class="px-2.5 py-1.5 rounded-xl bg-[#FFFFFF] dark:bg-[#2F3644] border border-slate-200 dark:border-[#454f63] text-xs text-[#2F3644] dark:text-[#FFFFFF]" aria-label="Filtrar modelos"><option value="all">Todos</option><option value="with-pieces">Con piezas</option><option value="empty">Vacíos</option></select>
+              <select id="sortModelsSelect" class="px-2.5 py-1.5 rounded-xl bg-[#FFFFFF] dark:bg-[#2F3644] border border-slate-200 dark:border-[#454f63] text-xs text-[#2F3644] dark:text-[#FFFFFF]" aria-label="Ordenar modelos"><option value="recent">Más recientes</option><option value="oldest">Más antiguos</option><option value="name">Nombre A–Z</option><option value="pieces">Más piezas</option><option value="size">Mayor tamaño</option></select>
+              <div class="flex rounded-xl border border-slate-200 dark:border-[#454f63] overflow-hidden"><button id="btnModelsGridView" class="px-2 py-1.5 text-xs bg-[#567DF6] text-white" aria-label="Vista de cuadrícula" title="Cuadrícula">▦</button><button id="btnModelsListView" class="px-2 py-1.5 text-xs bg-white dark:bg-[#2F3644] text-slate-600 dark:text-slate-200" aria-label="Vista de lista" title="Lista">☰</button></div>
+            </div>
+            <button id="btnDeleteSelectedModels" class="hidden px-3 py-1.5 rounded-xl bg-[#ED6762] text-white text-xs font-semibold">Eliminar seleccionados (<span id="selectedModelsCount">0</span>)</button>
+          </div>
+        </div>
+
+        <!-- Grid de Modelos Previos con Vista Previa 3D -->
+        <div id="savedModelsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 pb-8">
+          <!-- Renderizado dinámicamente -->
+        </div>
+        </div>
+        </main>
+      </div>
+
+      <!-- Pie de Página Oficial Tecnikids -->
+      <footer class="mt-auto pt-3 border-t border-slate-200 dark:border-[#394152] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-300/80">
+        <div class="lobby-footer-brand"><span>TK K'nex 3D Studio • Almacenamiento local automático</span><div id="lobbyFooterUtilities"></div></div>
+        <div class="flex items-center gap-2 font-medium">
+          <a href="https://www.instagram.com/tecnikids.cr/" target="_blank" rel="noopener noreferrer" class="hover:text-[#567DF6] underline-offset-2 hover:underline transition">@tecnikids.cr</a>
+          <span>•</span>
+          <a href="https://www.instagram.com/profebaloo/" target="_blank" rel="noopener noreferrer" class="hover:text-[#567DF6] underline-offset-2 hover:underline transition">@profebaloo</a>
+          <span>•</span>
+          <a href="https://www.instagram.com/elprofe.diego/" target="_blank" rel="noopener noreferrer" class="hover:text-[#567DF6] underline-offset-2 hover:underline transition">@elprofe.diego</a>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- MODAL RENOMBRAR MODELO -->
+  <div id="renameModelModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cad-panel border border-cad-border rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-cad-border flex items-center justify-between">
+        <h3 class="font-bold text-cad-text text-sm">Renombrar Armado K'nex</h3>
+        <button id="btnCloseRenameModal" class="text-cad-muted hover:text-cad-text">✕</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <label class="block text-xs text-cad-muted">Nuevo nombre del proyecto</label>
+        <input id="inputRenameModelValue" type="text" class="w-full px-3 py-2 rounded-xl bg-cad-bg border border-cad-border text-sm text-cad-text focus:outline-none focus:border-[#567DF6]" />
+      </div>
+      <div class="px-5 py-3 bg-cad-bg/60 border-t border-cad-border flex justify-end gap-2">
+        <button id="btnCancelRenameModal" class="px-4 py-1.5 rounded-lg text-xs text-cad-muted hover:text-cad-text">Cancelar</button>
+        <button id="btnConfirmRenameModal" class="px-4 py-1.5 rounded-lg bg-[#567DF6] hover:bg-[#466ee8] text-white font-semibold text-xs">Guardar Nombre</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE REVISIÓN DE CONEXIONES E INTERFERENCIAS -->
+  <div id="modelCheckModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cad-panel border border-cad-border rounded-2xl w-full max-w-2xl max-h-[88vh] shadow-2xl overflow-hidden flex flex-col">
+      <div class="px-5 py-3.5 border-b border-cad-border flex items-center justify-between shrink-0">
+        <h3 class="font-bold text-cad-text text-sm flex items-center gap-2">
+          <svg class="w-4 h-4 text-[#FFE870]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M8 11l2 2 4-4"/></svg>
+          Revisión del modelo
+        </h3>
+        <button id="btnCloseModelCheck" class="text-cad-muted hover:text-cad-text" aria-label="Cerrar revisión">✕</button>
+      </div>
+      <div id="modelCheckResults" class="p-5 space-y-4 overflow-y-auto"></div>
+      <div class="px-5 py-3 bg-cad-bg/60 border-t border-cad-border flex justify-end shrink-0">
+        <button id="btnCloseModelCheckFooter" class="px-3.5 py-1.5 rounded-lg bg-[#567DF6] hover:bg-[#466ee8] text-white font-semibold text-xs transition">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL BOM (LISTA DE MATERIALES K'NEX) -->
+  <div id="bomModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cad-panel border border-cad-border rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-cad-border flex items-center justify-between">
+        <h3 class="font-bold text-cad-text text-sm flex items-center gap-2">
+          <svg class="w-4 h-4 text-[#567DF6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg>
+          Lista de Materiales (BOM) — <span id="bomModelTitle" class="text-[#567DF6]">Armado</span>
+        </h3>
+        <button id="btnCloseBomModal" class="text-cad-muted hover:text-cad-text">✕</button>
+      </div>
+      <div class="p-5 max-h-80 overflow-y-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-cad-border text-cad-muted">
+              <th class="pb-2 font-semibold">Pieza</th>
+              <th class="pb-2 font-semibold">Categoría</th>
+              <th class="pb-2 font-semibold">Color</th>
+              <th class="pb-2 font-semibold text-right">Cant.</th>
+            </tr>
+          </thead>
+          <tbody id="bomTableBody" class="divide-y divide-cad-border/50"></tbody>
+        </table>
+      </div>
+      <div class="px-5 py-3 bg-cad-bg/60 border-t border-cad-border flex items-center justify-between">
+        <span class="text-xs font-mono text-cad-muted">Total de piezas: <strong id="bomTotalCount" class="text-cad-text">0</strong></span>
+        <div class="flex gap-2">
+          <button id="btnCopyBom" class="px-3 py-1.5 rounded-lg bg-cad-surface hover:bg-cad-border text-cad-text text-xs font-medium border border-cad-border transition">Copiar Lista</button>
+          <button id="btnCloseBomFooter" class="px-3.5 py-1.5 rounded-lg bg-[#567DF6] hover:bg-[#466ee8] text-white font-semibold text-xs transition">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL GENERADOR DE MANUAL DE ARMADO PASO A PASO (ESTILO INSTRUCTIVO K'NEX + PDF) -->
+  <div id="manualBuilderModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div id="manualModalDialog" class="bg-cad-panel border border-cad-border rounded-2xl w-full max-w-6xl h-[92vh] shadow-2xl flex flex-col overflow-hidden">
+      <!-- Cabecera del Generador -->
+      <div id="manualModalHeader" class="px-5 py-3.5 border-b border-cad-border flex flex-wrap items-center justify-between gap-2 shrink-0 bg-cad-panel">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-[#13D18D]/20 text-[#13D18D] flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          </div>
+          <div>
+            <h3 class="font-bold text-cad-text text-sm leading-tight">Manual de Armado Paso a Paso — <span id="manualDocTitle" class="text-[#567DF6]">Modelo K'nex</span></h3>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnAutoGenerateSteps" class="px-3 py-1.5 rounded-lg bg-[#567DF6]/15 hover:bg-[#567DF6] text-[#567DF6] hover:text-white border border-[#567DF6]/40 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer" title="Detectar automáticamente sub-ensamble base, columnas y ejes/ruedas">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+            <span>Auto-Generar Pasos</span>
+          </button>
+          <button id="btnPrintManualPdf" class="px-3.5 py-1.5 rounded-lg bg-[#13D18D] hover:bg-[#10b87c] text-[#2F3644] text-xs font-bold flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span>Guardar / Imprimir PDF</span>
+          </button>
+          <button id="btnCloseManualModal" class="p-1.5 rounded-lg hover:bg-cad-surface text-cad-muted hover:text-cad-text text-sm cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <!-- Cuerpo Dividido: Organizador de Pasos (Izquierda) + Láminas Estilo Instructivo K'nex (Derecha) -->
+      <div class="flex-1 flex flex-col md:flex-row overflow-hidden">
+        <!-- Columna Izquierda: Organizador de Pasos -->
+        <div id="manualBuilderControls" class="w-full md:w-80 border-b md:border-b-0 md:border-r border-cad-border bg-cad-bg/50 p-3 flex flex-col gap-2.5 shrink-0 max-h-56 md:max-h-none overflow-y-auto">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-cad-muted">Estructura de Pasos</span>
+            <button id="btnAddManualStep" class="px-2 py-1 rounded-lg bg-[#567DF6] hover:bg-[#466ee8] text-white text-[11px] font-semibold transition cursor-pointer">+ Nuevo Paso</button>
+          </div>
+          <p class="text-[11px] text-cad-muted leading-snug">
+            Edita los nombres, reordena los pasos o asigna las piezas que tengas seleccionadas en el plano 3D.
+          </p>
+          <div id="manualStepsOrganizerList" class="flex-1 space-y-2 overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <!-- Columna Derecha: Vista Previa de Páginas del Manual Listas para PDF -->
+        <div id="manualPreviewScroll" class="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-200/70 dark:bg-[#1a1e26] space-y-6">
+          <div id="manualSheetsContainer" class="max-w-3xl mx-auto space-y-6">
+            <!-- Láminas generadas dinámicamente -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTÓN FLOTANTE PARA SALIR DE MODO PRESENTACIÓN -->
+  <button id="btnExitPresentation" class="hidden fixed top-4 right-4 z-50 px-3.5 py-2 rounded-xl glass-panel text-cad-text hover:border-[#567DF6] text-xs font-semibold shadow-xl flex items-center gap-2 transition cursor-pointer">
+    <svg class="w-4 h-4 text-[#567DF6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+    <span>Salir de Presentación (ESC)</span>
+  </button>
+
+  <!-- BARRA SUPERIOR EN DOS RENGLONES (ESTILO TECNIKIDS STUDIO) -->
+  <header id="mainStudioHeader" class="bg-cad-panel border-b border-cad-border z-30 shrink-0 transition-colors flex flex-col">
+    <!-- RENGLÓN 1: IDENTIDAD, PROYECTO, AUTOGUARDADO Y ACCIONES PRINCIPALES -->
+    <div id="workspaceIdentityRow" class="h-12 px-3 border-b border-cad-border/70 flex items-center justify-between gap-2 overflow-x-auto">
+      <!-- Bloque Izquierdo -->
+      <div id="workspaceIdentityGroup" class="flex items-center gap-2 shrink-0">
+        <!-- Botón Inicio -->
+        <button id="btnBackToHome" class="h-8 w-8 p-0 rounded-lg bg-cad-surface hover:bg-cad-border border border-cad-border text-cad-text flex items-center justify-center transition shrink-0" aria-label="Inicio" title="Guardar y volver a Pantalla de Inicio">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </button>
+
+        <!-- Botón Catálogo Desplegable (Icono Menú) -->
+        <button id="btnToggleCatalogSidebar" class="h-8 w-8 rounded-lg bg-cad-surface hover:bg-cad-border border border-cad-border text-cad-text flex items-center justify-center transition shrink-0" title="Mostrar u ocultar Catálogo de Piezas (Atajo: C)">
+          <svg class="w-4 h-4 text-cad-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="15" y2="12"/><line x1="4" y1="17" x2="18" y2="17"/></svg>
+        </button>
+
+        <!-- Icono App + Título Dual + Subtítulo Tecnikids -->
+        <div id="workspaceBrand" class="flex items-center gap-2.5 pl-0.5">
+          <img src="img/IsotipoTK-color.png" alt="Tecnikids" class="w-8 h-8 rounded-lg object-contain shrink-0" />
+          <div class="leading-none">
+            <div class="font-bold text-xs sm:text-sm text-cad-text tracking-tight whitespace-nowrap">
+              TK K'nex <span class="text-[#567DF6]">Studio</span>
+            </div>
+            <div id="workspaceBrandSubtitle" class="text-[10px] text-cad-muted font-medium mt-0.5">Tecnikids</div>
+          </div>
+        </div>
+
+        <div class="h-5 w-[1px] bg-cad-border mx-1"></div>
+
+        <!-- Campo Editable Nombre del Proyecto -->
+        <input id="activeModelTitleInput" type="text" value="Armado K'nex #1" class="h-8 bg-slate-100 dark:bg-[#232833] hover:bg-slate-200/70 dark:hover:bg-[#323947] focus:bg-[#FFFFFF] dark:focus:bg-[#232833] border border-slate-300 dark:border-[#454f63] focus:border-[#567DF6] rounded-lg px-3 text-xs font-semibold text-[#2F3644] dark:text-[#FFFFFF] w-40 sm:w-48 focus:outline-none transition" title="Haz clic para renombrar este armado" />
+
+        <!-- Indicador Autoguardado (Píldora Verde) -->
+        <span id="autosaveIndicator" class="h-7 inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 rounded-lg bg-[#13D18D]/18 dark:bg-[#e6fcf3] text-[#0b875b] border border-[#13D18D]/35 whitespace-nowrap">
+          <span id="autosaveDot" class="text-[#13D18D] text-xs leading-none">●</span>
+          <span id="autosaveText">Guardado</span>
+        </span>
+        <button id="btnAddNote" class="h-8 px-2.5 rounded-lg bg-[#FFE870] hover:bg-[#f7dc52] text-[#2F3644] text-xs font-bold flex items-center gap-1.5 shadow-sm transition whitespace-nowrap cursor-pointer" title="Agregar nota o instrucción de armado en el plano">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4Z"/></svg>
+          <span>+ Nota</span>
+        </button>
+      </div>
+
+      <!-- Bloque Derecho (Capas, BOM, Presentación, Tema, Limpiar, Guardar, Abrir, Exportar PNG) -->
+      <div id="workspaceUtilitiesOriginal" class="flex items-center gap-1.5 shrink-0">
+        <!-- Botón Desplegable Capas -->
+        <div class="relative">
+          <button id="btnToggleLayersMenu" class="h-8 px-2.5 rounded-lg bg-cad-surface hover:bg-cad-border border border-cad-border text-cad-text text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap">
+            <svg class="w-3.5 h-3.5 text-[#567DF6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span>Capas</span>
+            <svg class="w-3 h-3 text-cad-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div id="layersDropdownMenu" class="hidden fixed mt-1.5 w-80 rounded-2xl bg-cad-panel border border-cad-border shadow-2xl p-3 z-[1250] space-y-2.5 text-xs">
+            <div class="flex items-center justify-between border-b border-cad-border pb-2">
+              <span class="font-bold text-cad-text flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-[#567DF6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                Capas y Grupos
+              </span>
+              <button id="btnAddLayer" class="px-2 py-1 rounded-lg bg-[#567DF6] hover:bg-[#466ee8] text-white font-semibold text-[11px] flex items-center gap-1 transition cursor-pointer">
+                <span>+ Capa</span>
+              </button>
+            </div>
+
+            <!-- Lista dinámica de Capas y Grupos -->
+            <div id="layersListContainer" class="max-h-56 overflow-y-auto space-y-1.5 pr-0.5"></div>
+
+            <!-- Opciones Visuales del Entorno -->
+            <div class="pt-2 border-t border-cad-border space-y-1">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-cad-muted px-1 pb-0.5">Entorno 3D</div>
+              <label class="flex items-center justify-between px-2 py-1 rounded-lg hover:bg-cad-surface cursor-pointer">
+                <span class="text-cad-text">Rejilla de trabajo</span>
+                <input id="chkLayerGrid" type="checkbox" checked class="accent-[#567DF6] cursor-pointer" />
+              </label>
+              <label class="flex items-center justify-between px-2 py-1 rounded-lg hover:bg-cad-surface cursor-pointer">
+                <span class="text-cad-text">Sombras en plano</span>
+                <input id="chkLayerShadows" type="checkbox" checked class="accent-[#567DF6] cursor-pointer" />
+              </label>
+              <label class="flex items-center justify-between px-2 py-1 rounded-lg hover:bg-cad-surface cursor-pointer">
+                <span class="text-cad-text">Bordes de piezas</span>
+                <input id="chkLayerEdges" type="checkbox" checked class="accent-[#567DF6] cursor-pointer" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botón para restaurar las piezas ocultas -->
+        <button id="btnShowHiddenPieces" style="display:none" class="relative h-8 w-8 rounded-lg bg-cad-surface hover:bg-cad-border border border-cad-border text-cad-text items-center justify-center transition cursor-pointer" aria-label="Mostrar piezas ocultas" title="Mostrar todas las piezas ocultas">
+          <svg class="w-4 h-4 text-[#FFE870] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6m-5 3h4m-2-19a7 7 0 0 0-4 12.75c.6.4 1 1.05 1 1.75h6c0-.7.4-1.35 1-1.75A7 7 0 0 0 12 2Z"/></svg>
+          <span class="workspace-menu-item-label">Mostrar ocultas</span>
+          <span id="hiddenPiecesCountBadge" class="hidden absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[#567DF6] text-white text-[9px] font-bold items-center justify-center">0</span>
+        </button>
+
+        <button id="btnOpenBom" class="h-8 px-2.5 rounded-lg bg-[#567DF6]/15 hover:bg-[#567DF6]/25 border border-[#567DF6]/40 text-[#567DF6] text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap" title="Ver lista de materiales (BOM)">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg>
+          <span>BOM</span>
+        </button>
+
+        <!-- Botón Generador de Manual de Armado Paso a Paso (PDF) -->
+        <button id="btnOpenManualBuilder" class="h-8 px-2.5 rounded-lg bg-[#13D18D]/15 hover:bg-[#13D18D]/25 border border-[#13D18D]/45 text-[#0ea870] dark:text-[#13D18D] text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap" title="Generar Manual de Armado Paso a Paso estilo K'nex y exportar a PDF">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span>Manual PDF</span>
+        </button>
+
+        <!-- Botón Modo Presentación -->
+        <button id="btnPresentationMode" class="h-8 w-8 rounded-lg bg-cad-surface hover:bg-cad-border border border-cad-border text-cad-text flex items-center justify-center gap-2 transition shrink-0" title="Modo Presentación (Pantalla limpia)">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h20M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3m4 18 5-5 5 5"/></svg>
+          <span class="workspace-menu-item-label">Modo presentación</span>
+        </button>
+
+        <!-- Botón Tema Claro / Oscuro -->
+        <button id="btnWorkspaceToggleLanguage" data-language-toggle class="h-8 w-8 rounded-lg bg-cad-surface hover:bg-cad-border border border-cad-border text-cad-text text-xs font-bold transition shrink-0" aria-label="Cambiar a inglés" title="Cambiar a inglés">EN</button>
+        <button id="btnToggleTheme" class="h-8 w-8 rounded-lg bg-cad-surface hover:bg-cad-border border border-cad-border text-cad-text flex items-center justify-center transition shrink-0" title="Alternar Tema Claro / Oscuro">
+          <svg id="iconSun" class="w-4 h-4 text-[#FFE870]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg id="iconMoon" class="w-4 h-4 text-[#567DF6] hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+
+        <button id="btnInstallApp" data-install-app class="hidden h-8 w-8 rounded-lg bg-cad-surface hover:bg-cad-border border border-cad-border text-cad-text flex items-center justify-center transition shrink-0" title="Instalar TK K'nex Studio" aria-label="Instalar aplicación">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 17v3h14v-3"/></svg>
+        </button>
+
+        <!-- Botón Limpiar -->
+        <button id="btnClearScene" class="h-8 px-2.5 rounded-lg bg-cad-surface hover:bg-[#ED6762]/15 border border-cad-border hover:border-[#ED6762]/40 text-cad-text hover:text-[#ED6762] text-xs font-semibold flex items-center gap-2 transition whitespace-nowrap" title="Vaciar plano de trabajo">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <span>Limpiar</span>
+        </button>
+
+        <!-- Botón Guardar (.JSON) -->
+        <button id="btnExportCurrentModel" class="h-8 px-2.5 rounded-lg bg-cad-surface hover:bg-cad-border border border-cad-border text-cad-text text-xs font-semibold flex items-center gap-2 transition whitespace-nowrap" title="Guardar armado en archivo .JSON">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span>Guardar</span>
+        </button>
+
+        <!-- Botón Abrir (.JSON) -->
+        <label class="h-8 px-2.5 rounded-lg bg-cad-surface hover:bg-cad-border border border-cad-border text-cad-text text-xs font-semibold flex items-center gap-2 transition whitespace-nowrap cursor-pointer" title="Abrir armado desde archivo .JSON">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span>Abrir</span>
+          <input id="inputHeaderOpenJson" type="file" accept=".json" class="hidden" />
+        </label>
+
+        <!-- Botón Exportar PNG -->
+        <button id="btnExportPng" class="h-8 px-3 rounded-lg bg-[#567DF6] hover:bg-[#466ee8] text-white text-xs font-semibold flex items-center gap-2 shadow-sm transition whitespace-nowrap" title="Descargar captura PNG del armado 3D">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          <span>Exportar PNG</span>
+        </button>
+
+        <button id="btnShareCurrentQr" class="h-8 px-2.5 rounded-lg bg-[#567DF6]/15 hover:bg-[#567DF6]/25 border border-[#567DF6]/40 text-[#567DF6] text-xs font-semibold flex items-center gap-2 transition whitespace-nowrap">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zm4 4h3v3h-3zm0-4h3m-4 4h0"/></svg>
+          <span>Compartir QR</span>
+        </button>
+        <button id="btnScanModelQr" class="h-8 px-2.5 rounded-lg bg-cad-surface hover:bg-cad-border border border-cad-border text-cad-text text-xs font-semibold flex items-center gap-2 transition whitespace-nowrap">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V5a2 2 0 0 1 2-2h2M20 7V5a2 2 0 0 0-2-2h-2M4 17v2a2 2 0 0 0 2 2h2M20 17v2a2 2 0 0 1-2 2h-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+          <span>Escanear QR</span>
+        </button>
+
+        <!-- Perfil Google / Estado Nube -->
+        <span id="cloudSyncIndicator" class="hidden h-7 items-center gap-1 text-[11px] font-semibold px-2 rounded-lg bg-[#567DF6]/15 text-[#567DF6] border border-[#567DF6]/30 whitespace-nowrap" title="Estado de sincronización en la nube">
+          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+          <span id="cloudSyncText">Nube activa</span>
+        </span>
+        <button id="btnHeaderGoogleLogin" class="h-8 px-2.5 rounded-lg bg-cad-surface hover:bg-cad-border border border-cad-border text-cad-text text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap cursor-pointer" title="Iniciar sesión con Google para guardar en la nube">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+          <span>Google</span>
+        </button>
+        <div id="headerUserProfile" class="hidden items-center gap-1.5 h-8 pl-1.5 pr-2 rounded-lg bg-cad-surface border border-cad-border shrink-0">
+          <img id="headerUserAvatar" src="" alt="Perfil" class="hidden w-5 h-5 rounded-full object-cover shrink-0" referrerpolicy="no-referrer" />
+          <span id="headerUserInitial" class="w-5 h-5 rounded-full bg-[#567DF6] text-white text-[10px] font-bold flex items-center justify-center shrink-0">U</span>
+          <span id="headerUserName" class="text-xs font-semibold text-cad-text max-w-[80px] truncate">Usuario</span>
+          <button id="btnHeaderGoogleLogout" class="text-[11px] text-cad-muted hover:text-[#ED6762] font-bold pl-1 cursor-pointer" title="Cerrar sesión de Google" aria-label="Cerrar sesión de Google">✕</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RENGLÓN 2: BARRA DE HERRAMIENTAS CAD Y PRECISIÓN -->
+    <div id="workspaceToolsOriginal" class="h-10 px-3 bg-cad-bg/40 flex items-center justify-between gap-2 overflow-x-auto">
+      <!-- Grupo Izquierdo: Deshacer, Rehacer y Herramientas de Manipulación -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Cápsula Deshacer / Rehacer -->
+        <div class="flex items-center gap-1 bg-cad-bg p-0.5 rounded-xl border border-cad-border shrink-0">
+          <button id="btnUndo" disabled class="h-7 w-7 rounded-lg flex items-center justify-center gap-2 text-cad-muted hover:text-cad-text hover:bg-cad-surface disabled:opacity-35 disabled:pointer-events-none transition" title="Deshacer (Ctrl+Z)">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+            <span class="workspace-menu-item-label">Deshacer</span>
+          </button>
+          <button id="btnRedo" disabled class="h-7 w-7 rounded-lg flex items-center justify-center gap-2 text-cad-muted hover:text-cad-text hover:bg-cad-surface disabled:opacity-35 disabled:pointer-events-none transition" title="Rehacer (Ctrl+Y)">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13"/></svg>
+            <span class="workspace-menu-item-label">Rehacer</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1 bg-cad-bg p-0.5 rounded-lg border border-cad-border shrink-0">
+          <button id="btnModeDrag" class="tool-btn active px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 transition whitespace-nowrap" title="Arrastre Libre Directo en el Plano (Atajo: V)">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+            <span>Arrastre Libre</span>
+          </button>
+          <button id="btnModeOrbit" class="tool-btn px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 text-cad-muted hover:text-cad-text transition whitespace-nowrap" title="Orbitar Cámara 360° con Clic Izquierdo (Atajo: O)">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a8 8 0 1 0-2.4 2.4"/><path d="M22 4v6h-6"/></svg>
+            <span>Orbitar</span>
+          </button>
+          <button id="btnModeTranslate" class="tool-btn px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 text-cad-muted hover:text-cad-text transition whitespace-nowrap" title="Gizmo Mover XYZ (Atajo: W)">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M19 9l3 3-3 3M9 19l3 3 3-3M2 12h20M12 2v20"/></svg>
+            <span>Gizmo Mover</span>
+          </button>
+          <button id="btnModeRotate" class="tool-btn px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 text-cad-muted hover:text-cad-text transition whitespace-nowrap" title="Rotar pieza (Atajo: R o E)">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+            <span>Rotar</span>
+          </button>
+
+          <div class="h-4 w-[1px] bg-cad-border mx-0.5"></div>
+
+          <!-- BOTÓN A RAS DEL PLANO (ATAJO G) -->
+          <button id="btnFlushToPlane" class="px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 bg-[#13D18D]/15 hover:bg-[#13D18D] text-[#0ea870] dark:text-[#13D18D] hover:text-[#2F3644] border border-[#13D18D]/40 transition whitespace-nowrap" title="Apoyar la pieza o grupo seleccionado exactamente a ras del plano de trabajo activo (Atajo: G)">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v14m0 0-4-4m4 4 4-4M4 21h16"/></svg>
+            <span>A Ras del Plano</span>
+          </button>
+
+          <button id="btnAlignFaces" class="tool-btn px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 text-cad-muted hover:text-cad-text transition whitespace-nowrap" title="Selecciona dos piezas para alinear sus caras">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h6v16H4zM14 4h6v16h-6zM10 12h4"/><path d="m12 10 2 2-2 2"/></svg>
+            <span>Alinear caras</span>
+          </button>
+
+          <button id="btnJoinMode" class="tool-btn px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 text-cad-muted hover:text-cad-text transition whitespace-nowrap" title="Modo unión (U): la primera pieza seleccionada se mueve; la segunda se queda en su posición. Elige un puerto de cada una." aria-pressed="false">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 8h8v8H8z"/><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/></svg>
+            <span>Unir</span>
+          </button>
+
+          <div class="h-4 w-[1px] bg-cad-border mx-0.5"></div>
+
+          <!-- BOTONES AGRUPAR Y DESAGRUPAR PIEZAS CONECTADAS -->
+          <button id="btnGroupConnected" class="px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 bg-[#567DF6]/15 hover:bg-[#567DF6] text-[#567DF6] hover:text-white border border-[#567DF6]/40 transition whitespace-nowrap" title="Agrupar piezas conectadas o seleccionadas con Shift+Clic (Ctrl+G)">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h4a3.5 3.5 0 0 1 3.5 3.5v4"/></svg>
+            <span>Agrupar</span>
+          </button>
+          <button id="btnUngroupSelected" class="px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 bg-cad-surface hover:bg-cad-border text-cad-text border border-cad-border transition whitespace-nowrap disabled:opacity-40 disabled:pointer-events-none" disabled title="Desagrupar conjunto seleccionado (Ctrl+Shift+G)">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="m10 14 4-4"/></svg>
+            <span>Desagrupar</span>
+          </button>
+
+          <div class="h-4 w-[1px] bg-cad-border mx-0.5"></div>
+
+          <button id="btnDuplicate" class="px-2 py-1 rounded-md text-xs font-medium flex items-center gap-2 text-cad-muted hover:text-cad-text hover:bg-cad-surface transition whitespace-nowrap" title="Duplicar selección (Atajo: D)">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span class="workspace-menu-item-label">Duplicar</span>
+          </button>
+          <button id="btnDeleteSelected" class="px-2 py-1 rounded-md text-xs font-medium flex items-center gap-2 text-[#ED6762] hover:bg-[#ED6762]/15 transition whitespace-nowrap" title="Eliminar pieza o grupo de escena (Supr)">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            <span class="workspace-menu-item-label">Eliminar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Grupo Derecho: Acople Magnético, Paso de Cuadrícula y Cámara -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnTogglePortSnap" class="px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-[#13D18D]/20 text-[#0ea870] dark:text-[#13D18D] border border-[#13D18D]/45 transition whitespace-nowrap" title="Acople magnético entre puertos K'NEX (Mantén ALT al arrastrar para desactivar temporalmente)">
+          <span class="w-2 h-2 rounded-full bg-[#13D18D] snap-badge"></span>
+          <span>Imán: ON</span>
+        </button>
+
+        <div class="flex items-center gap-1 bg-cad-bg px-2 py-0.5 rounded-lg border border-cad-border text-xs shrink-0 whitespace-nowrap">
+          <span class="text-cad-muted">Paso:</span>
+          <select id="selectMoveStep" class="bg-transparent text-cad-text font-mono focus:outline-none cursor-pointer">
+            <option value="0" selected>Libre (Fluido)</option>
+            <option value="1">1 mm</option>
+            <option value="3.175">3.175 mm</option>
+            <option value="6.35">6.35 mm</option>
+            <option value="12.7">12.7 mm</option>
+          </select>
+          <span class="text-cad-border">|</span>
+          <select id="selectRotStep" class="bg-transparent text-cad-text font-mono focus:outline-none cursor-pointer">
+            <option value="45" selected>45° (K'NEX)</option>
+            <option value="15">15°</option>
+            <option value="90">90°</option>
+            <option value="0">Libre</option>
+          </select>
+        </div>
+
+        <button id="btnToggleCameraType" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-cad-surface hover:bg-cad-border text-cad-text border border-cad-border transition whitespace-nowrap" title="Alternar cámara Ortográfica / Perspectiva">
+          ORTO
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <div id="studioWorkspace" class="flex-1 flex relative overflow-hidden">
+
+    <!-- PANEL IZQUIERDO DESPLEGABLE: BIBLIOTECA DE PIEZAS STL -->
+    <aside id="leftSidebar" class="bg-cad-panel border-r border-cad-border flex flex-col z-20 shrink-0 overflow-hidden">
+      <div class="p-3 border-b border-cad-border flex items-center justify-between">
+        <div>
+          <h2 class="font-semibold text-cad-text text-sm flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-[#567DF6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            Cat&aacute;logo
+          </h2>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btnOpenUploadModal" class="px-2.5 py-1.5 rounded-lg bg-[#567DF6] hover:bg-[#466ee8] text-white font-semibold text-xs flex items-center gap-1 shadow-sm transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+            Subir STL
+          </button>
+          <button id="btnCollapseSidebarInner" class="p-1.5 rounded-lg bg-cad-surface hover:bg-cad-border text-cad-muted hover:text-cad-text border border-cad-border transition" title="Ocultar catálogo">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Buscador y Filtros -->
+      <div class="p-2.5 border-b border-cad-border space-y-2 bg-cad-bg/40">
+        <input id="searchPartsInput" type="text" placeholder="Buscar pieza (ej. Eje, Conector)..." class="w-full px-3 py-1.5 rounded-lg bg-cad-bg border border-cad-border text-xs text-cad-text placeholder-cad-muted focus:outline-none focus:border-[#567DF6]" />
+        <div class="grid grid-cols-2 gap-1.5" role="group" aria-label="Seleccionar kit de piezas">
+          <button id="btnKitStandard" type="button" aria-pressed="true" class="px-2 py-2 rounded-lg border border-[#567DF6] bg-[#567DF6]/15 text-[#567DF6] text-xs font-semibold">K’NEX estándar</button>
+          <button id="btnKitKid" type="button" aria-pressed="false" class="px-2 py-2 rounded-lg border border-cad-border bg-cad-bg text-cad-muted text-xs font-semibold">Kid K’NEX</button>
+        </div>
+        <select id="filterPartsCategory" aria-label="Filtrar piezas por categor&iacute;a" class="w-full px-3 py-1.5 rounded-lg bg-cad-bg border border-cad-border text-xs text-cad-text focus:outline-none focus:border-[#567DF6]">
+          <option value="ALL">Todas las categorías</option>
+          <option value="Ejes">Ejes</option>
+          <option value="Conectores">Conectores</option>
+          <option value="Ruedas / Engranajes">Ruedas / Engranajes</option>
+          <option value="Otros">Otros</option>
+        </select>
+      </div>
+
+      <!-- Lista de Piezas -->
+      <div id="partsCatalogList" class="flex-1 overflow-y-auto p-2.5 space-y-2">
+        <!-- Renderizado dinámicamente -->
+      </div>
+
+      <!-- Pie de Biblioteca: Respaldo JSON -->
+      <div class="p-2.5 border-t border-cad-border bg-cad-bg/60 flex items-center justify-between gap-2 text-xs">
+        <button id="btnExportCatalog" class="flex-1 py-1.5 px-2 rounded-lg bg-cad-surface hover:bg-cad-border text-cad-text border border-cad-border transition flex items-center justify-center gap-1" title="Exportar piezas subidas a JSON">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          Exportar JSON
+        </button>
+        <label class="flex-1 py-1.5 px-2 rounded-lg bg-cad-surface hover:bg-cad-border text-cad-text border border-cad-border transition flex items-center justify-center gap-1 cursor-pointer" title="Importar respaldo JSON">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+          Importar JSON
+          <input id="inputImportCatalog" type="file" accept=".json" class="hidden" />
+        </label>
+      </div>
+    <div id="sidebarResizeHandle" role="separator" aria-orientation="vertical" aria-label="Cambiar ancho del catalogo" aria-valuemin="240" aria-valuemax="520" aria-valuenow="320" tabindex="0" title="Arrastra para cambiar el ancho del catalogo"></div>
+    </aside>
+
+    <!-- ÁREA CENTRAL 3D (VIEWPORT) -->
+    <main class="flex-1 relative bg-cad-bg overflow-hidden">
+      <div id="viewportContainer" class="w-full h-full"></div>
+      <!-- RECTÁNGULO DE SELECCIÓN MÚLTIPLE (MARQUEE) -->
+      <div id="marqueeSelectionBox" class="hidden fixed border-2 border-[#567DF6] bg-[#567DF6]/15 rounded pointer-events-none z-30"></div>
+      <!-- BANNER MODO AISLAR SUB-ENSAMBLE -->
+      <div id="isolateModeBanner" class="hidden absolute top-14 right-28 z-20 glass-panel border-[#FFE870]/60 rounded-xl px-3 py-1.5 text-xs flex items-center gap-2 shadow-xl">
+        <span class="w-2 h-2 rounded-full bg-[#FFE870] animate-ping"></span>
+        <span class="font-semibold text-cad-text">Sub-ensamble aislado</span>
+        <button id="btnExitIsolateMode" class="px-2 py-0.5 rounded-lg bg-[#567DF6] hover:bg-[#466ee8] text-white font-semibold text-[11px] transition cursor-pointer">Mostrar Todo</button>
+      </div>
+      <!-- HUD DE PASOS DEL MANUAL DE ARMADO (FLECHAS ← / →) -->
+      <div id="manualStepHud" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 glass-panel border-[#567DF6]/60 rounded-xl px-3.5 py-1.5 text-xs flex items-center gap-2.5 shadow-xl">
+        <button id="btnPrevManualStep" class="px-2 py-0.5 rounded-lg bg-cad-surface hover:bg-[#567DF6] text-cad-text hover:text-white font-mono font-bold transition cursor-pointer" title="Paso Anterior (←)">◀</button>
+        <div class="font-mono font-semibold text-cad-text whitespace-nowrap">
+          Paso Manual: <span id="manualStepLabel" class="text-[#567DF6]">1 / 1</span>
+        </div>
+        <button id="btnNextManualStep" class="px-2 py-0.5 rounded-lg bg-cad-surface hover:bg-[#567DF6] text-cad-text hover:text-white font-mono font-bold transition cursor-pointer" title="Siguiente Paso (→)">▶</button>
+        <button id="btnExitManualStep" class="ml-1 text-cad-muted hover:text-[#ED6762] font-bold text-xs cursor-pointer" title="Salir del Manual de Pasos">✕</button>
+      </div>
+      <div id="joinModePanel" class="hidden absolute bottom-10 left-3 z-20 glass-panel border-[#13D18D]/50 rounded-xl p-3.5 w-80 shadow-2xl" style="max-width:min(20rem, calc(100vw - 1.5rem))">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-bold text-[#13D18D] flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-[#13D18D] animate-ping"></span>
+            Modo unión
+          </span>
+          <button id="btnCancelJoinMode" class="text-cad-muted hover:text-cad-text text-xs px-1" title="Cancelar modo unión">✕</button>
+        </div>
+        <p id="joinModeStatus" class="text-[11px] text-cad-muted leading-relaxed">Selecciona dos piezas con agujeros o boquillas compatibles.</p>
+        <p id="joinPortHint" class="hidden mt-2.5 pt-2.5 border-t border-cad-border text-[11px] font-semibold text-cad-text">Elige primero un puerto de la pieza que se moverá y luego uno de la pieza que se quedará en su posición.</p>
+      </div>
+      <!-- CAPA FLOTANTE DE NOTAS ADHESIVAS DE ARMADO -->
+      <div id="sceneNotesLayer" class="absolute inset-0 pointer-events-none z-10 overflow-hidden"></div>
+      <!-- CUBO DE VISTAS RÁPIDAS (VIEWCUBE 3D INTERACTIVO EN ESQUINA SUPERIOR DERECHA) -->
+      <div id="viewCubeContainer" class="viewcube-widget absolute top-3 right-3 z-10 flex flex-col gap-3">
+        <div class="glass-panel rounded-xl p-2.5 flex flex-col items-center shadow-lg">
+        <div class="relative flex items-center justify-center px-3 py-2">
+          <!-- Flechas direccionales para saltar a vistas adyacentes -->
+          <button id="vcArrowUp" data-vc-dir="up" class="vc-nav-arrow hidden -top-1 left-1/2 -translate-x-1/2" title="Vista Superior Adyacente">▲</button>
+          <button id="vcArrowDown" data-vc-dir="down" class="vc-nav-arrow hidden -bottom-1 left-1/2 -translate-x-1/2" title="Vista Inferior Adyacente">▼</button>
+          <button id="vcArrowLeft" data-vc-dir="left" class="vc-nav-arrow hidden left-0 top-1/2 -translate-y-1/2" title="Vista Izquierda Adyacente">◀</button>
+          <button id="vcArrowRight" data-vc-dir="right" class="vc-nav-arrow hidden right-0 top-1/2 -translate-y-1/2" title="Vista Derecha Adyacente">▶</button>
+
+          <div id="viewCubeScene" class="viewcube-scene" title="Arrastra sobre el cubo para orbitar 360° o haz clic en una cara">
+            <div id="viewCube3D" class="viewcube-cube">
+              <div data-vc-view="FRONT" class="viewcube-face vc-front">FRONT</div>
+              <div data-vc-view="BACK" class="viewcube-face vc-back">BACK</div>
+              <div data-vc-view="RIGHT" class="viewcube-face vc-right">RIGHT</div>
+              <div data-vc-view="LEFT" class="viewcube-face vc-left">LEFT</div>
+              <div data-vc-view="TOP" class="viewcube-face vc-top">TOP</div>
+              <div data-vc-view="BOTTOM" class="viewcube-face vc-bottom">BOT</div>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1 mt-1">
+          <button id="btnViewCubeIso" class="px-1.5 py-0.5 rounded bg-[#567DF6]/20 hover:bg-[#567DF6] text-[#567DF6] hover:text-white text-[9px] font-mono font-bold transition cursor-pointer" title="Vista Isométrica 3D">3D ISO</button>
+          <span id="currentViewBadge" class="hidden">3D ISO</span>
+        </div>
+        <span id="planarLockBanner" class="hidden text-[9px] font-mono text-[#FFE870] mt-0.5">2D ORTO</span>
+        </div>
+        <button id="btnViewAR" class="w-full px-2 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-lg transition whitespace-nowrap" title="Ver el armado en realidad aumentada">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 3 8v8l9 5 9-5V8l-9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>
+          <span>Ver en AR</span>
+        </button>
+        <div class="viewcube-quick-controls flex flex-col gap-1">
+          <button id="btnViewHome" class="p-1.5 rounded-lg text-cad-muted hover:text-cad-text hover:bg-cad-surface transition cursor-pointer" aria-label="Vista inicial" title="Vista inicial isom&eacute;trica (0)">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-6h-4v6H4a1 1 0 0 1-1-1z"/></svg>
+          </button>
+          <button id="btnZoomFit" class="p-1.5 rounded-lg text-cad-muted hover:text-cad-text hover:bg-cad-surface transition cursor-pointer" aria-label="Encuadrar vista" title="Encuadrar la selecci&oacute;n o el modelo (F)">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/></svg>
+          </button>
+          <button id="btnZoomIn" class="p-1.5 rounded-lg text-cad-muted hover:text-cad-text hover:bg-cad-surface transition cursor-pointer" aria-label="Acercar" title="Acercar (+)">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35M11 8v6m-3-3h6"/></svg>
+          </button>
+          <button id="btnZoomOut" class="p-1.5 rounded-lg text-cad-muted hover:text-cad-text hover:bg-cad-surface transition cursor-pointer" aria-label="Alejar" title="Alejar (-)">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35M8 11h6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- MENÚ FLOTANTE RÁPIDO AL HACER DOBLE CLIC SOBRE UNA PIEZA -->
+      <div id="quickPiecePopover" class="hidden fixed bottom-10 right-3 z-40 glass-panel border-[#567DF6]/60 rounded-2xl p-3.5 w-64 shadow-2xl space-y-2.5 text-xs">
+        <div class="flex items-center justify-between border-b border-cad-border pb-2">
+          <div class="flex items-center gap-2 truncate">
+            <span id="qpColorDot" class="w-3 h-3 rounded-full shrink-0 border border-white/30"></span>
+            <span id="qpPartName" class="font-bold text-cad-text truncate">Pieza K'nex</span>
+          </div>
+          <button id="btnCloseQuickPopover" class="text-cad-muted hover:text-cad-text text-xs px-1 cursor-pointer">✕</button>
+        </div>
+
+        <!-- Selector rápido de Longitud / Tipo compatible (Varillas o Conectores) -->
+        <div id="qpVariantSection" class="space-y-1">
+          <label id="qpVariantLabel" class="block text-[10px] font-semibold uppercase tracking-wider text-cad-muted">Cambiar longitud / variante:</label>
+          <select id="qpVariantSelect" class="w-full px-2.5 py-1.5 rounded-lg bg-cad-bg border border-cad-border text-xs text-cad-text focus:outline-none focus:border-[#567DF6] cursor-pointer"></select>
+        </div>
+
+        <div id="qpHingeControls" class="hidden rounded-lg bg-cad-bg/70 border border-cad-border p-2 space-y-1.5">
+          <div class="flex items-center justify-between text-[10px] font-semibold text-cad-muted">
+            <label for="qpHingeAngleSlider">Ángulo de la bisagra</label>
+            <output id="qpHingeAngleLabel" class="font-mono text-cad-text">0°</output>
+          </div>
+          <input id="qpHingeAngleSlider" type="range" min="-110" max="110" step="1" value="0" class="w-full accent-[#567DF6] cursor-pointer" aria-label="Ángulo de la bisagra" />
+          <button id="btnQpResetHinge" type="button" class="w-full py-1 rounded-md bg-cad-surface hover:bg-cad-border border border-cad-border text-cad-text text-[10px] font-semibold transition">Enderezar bisagra (0°)</button>
+        </div>
+
+        <div id="qpFlexibleControls" class="hidden rounded-lg bg-cad-bg/70 border border-cad-border p-2 space-y-1.5">
+          <span class="block text-[10px] font-semibold uppercase tracking-wider text-cad-muted">Forma del eje flexible</span>
+          <button id="btnQpEditFlexibleRod" type="button" class="w-full py-1 rounded-md bg-cad-surface hover:bg-cad-border border border-cad-border text-cad-text text-[10px] font-semibold transition">Editar curvatura</button>
+          <button id="btnQpResetFlexibleRod" type="button" class="w-full py-1 rounded-md bg-cad-surface hover:bg-cad-border border border-cad-border text-cad-text text-[10px] font-semibold transition">Restablecer forma original</button>
+        </div>
+
+        <!-- Girar sobre su eje -->
+        <div id="qpStandardRotationSection" class="space-y-1">
+          <span class="block text-[10px] font-semibold uppercase tracking-wider text-cad-muted">Rotar arrastrando los aros:</span>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button data-qp-rot="x" title="Activa los aros de rotación" class="py-1 rounded-lg bg-cad-surface hover:bg-[#567DF6] text-cad-text hover:text-white font-mono text-[11px] border border-cad-border transition cursor-pointer">Aro X</button>
+            <button data-qp-rot="y" title="Activa los aros de rotación" class="py-1 rounded-lg bg-cad-surface hover:bg-[#567DF6] text-cad-text hover:text-white font-mono text-[11px] border border-cad-border transition cursor-pointer">Aro Y</button>
+            <button data-qp-rot="z" title="Activa los aros de rotación" class="py-1 rounded-lg bg-cad-surface hover:bg-[#567DF6] text-cad-text hover:text-white font-mono text-[11px] border border-cad-border transition cursor-pointer">Aro Z</button>
+          </div>
+        </div>
+
+        <div id="qpJointRotationSection" class="hidden space-y-1">
+          <label for="qpAxisOffsetSlider" class="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider text-cad-muted">
+            <span id="qpAxisOffsetTitle">Desplazar por el eje</span>
+            <output id="qpAxisOffsetValue" class="text-cad-text normal-case tracking-normal">0 mm</output>
+          </label>
+          <input id="qpAxisOffsetSlider" type="range" min="-18" max="18" step="0.5" value="0" class="w-full accent-[#567DF6] cursor-pointer" aria-label="Desplazar conector a lo largo del eje" />
+          <div class="flex justify-between text-[9px] text-cad-muted"><span id="qpAxisOffsetMinLabel">Extremo del eje</span><span id="qpAxisOffsetMaxLabel">Extremo del eje</span></div>
+
+          <div id="qpAxisRotationControls" class="pt-1.5 border-t border-cad-border space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-cad-muted">Rotar sobre el eje</span>
+              <output id="qpJointRotationValue" class="text-[10px] font-mono font-semibold text-cad-text">0°</output>
+            </div>
+            <p id="qpJointRotationMode" class="text-center text-[9px] text-cad-muted">Arrastra el aro del modelo: interior 22.5° · exterior 1°.</p>
+          </div>
+
+          <button id="btnRotateConnectedConnector" class="w-full py-1.5 rounded-lg bg-[#567DF6] hover:bg-[#466ee8] text-white font-semibold text-xs transition cursor-pointer" title="Activa los aros de rotación">Usar aros de rotación</button>
+        </div>
+
+        <!-- Color rápido -->
+        <div id="qpColorSection" class="space-y-1">
+          <span class="block text-[10px] font-semibold uppercase tracking-wider text-cad-muted">Color de pieza:</span>
+          <div id="qpColorSwatches" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- MENÚ CONTEXTUAL CLIC DERECHO (SIN ARRASTRAR) -->
+      <div id="canvasContextMenu" class="hidden fixed z-50 glass-panel border-cad-border rounded-xl py-1.5 w-56 shadow-2xl text-xs">
+        <button data-ctx="copy" class="w-full px-3.5 py-1.5 text-left hover:bg-[#567DF6] hover:text-white text-cad-text flex items-center justify-between transition cursor-pointer">
+          <span>Copiar</span><span class="font-mono text-[10px] opacity-70">Ctrl+C</span>
+        </button>
+        <button data-ctx="cut" class="w-full px-3.5 py-1.5 text-left hover:bg-[#567DF6] hover:text-white text-cad-text flex items-center justify-between transition cursor-pointer">
+          <span>Cortar</span><span class="font-mono text-[10px] opacity-70">Ctrl+X</span>
+        </button>
+        <button data-ctx="paste" class="w-full px-3.5 py-1.5 text-left hover:bg-[#567DF6] hover:text-white text-cad-text flex items-center justify-between transition cursor-pointer">
+          <span>Pegar</span><span class="font-mono text-[10px] opacity-70">Ctrl+V</span>
+        </button>
+        <button data-ctx="duplicate" class="w-full px-3.5 py-1.5 text-left hover:bg-[#567DF6] hover:text-white text-cad-text flex items-center justify-between transition cursor-pointer">
+          <span>Duplicar</span><span class="font-mono text-[10px] opacity-70">D</span>
+        </button>
+        <button data-ctx="mirror-x" class="w-full px-3.5 py-1.5 text-left hover:bg-[#567DF6] hover:text-white text-cad-text flex items-center justify-between transition cursor-pointer" title="Reflejar respecto al plano X=0">
+          <span>Espejo X</span><span class="font-mono text-[10px] opacity-70">X=0</span>
+        </button>
+        <button data-ctx="mirror-z" class="w-full px-3.5 py-1.5 text-left hover:bg-[#567DF6] hover:text-white text-cad-text flex items-center justify-between transition cursor-pointer" title="Reflejar respecto al plano Z=0">
+          <span>Espejo Z</span><span class="font-mono text-[10px] opacity-70">Z=0</span>
+        </button>
+        <button data-ctx="hide" class="w-full px-3.5 py-1.5 text-left hover:bg-[#567DF6] hover:text-white text-cad-text flex items-center justify-between transition cursor-pointer">
+          <span>Ocultar</span><span class="font-mono text-[10px] opacity-70">H</span>
+        </button>
+        <div class="my-1 border-t border-cad-border"></div>
+        <button data-ctx="rot45" class="w-full px-3.5 py-1.5 text-left hover:bg-[#567DF6] hover:text-white text-cad-text flex items-center justify-between transition cursor-pointer">
+          <span>Rotación con aros (Y)</span><span class="font-mono text-[10px] opacity-70">↻</span>
+        </button>
+        <button data-ctx="rot90" class="w-full px-3.5 py-1.5 text-left hover:bg-[#567DF6] hover:text-white text-cad-text flex items-center justify-between transition cursor-pointer">
+          <span>Rotación con aros</span><span class="font-mono text-[10px] opacity-70">↻</span>
+        </button>
+        <div class="my-1 border-t border-cad-border"></div>
+        <button data-ctx="group" class="w-full px-3.5 py-1.5 text-left hover:bg-[#567DF6] hover:text-white text-cad-text flex items-center justify-between transition cursor-pointer">
+          <span>Agrupar</span><span class="font-mono text-[10px] opacity-70">Ctrl+G</span>
+        </button>
+        <button data-ctx="ungroup" class="w-full px-3.5 py-1.5 text-left hover:bg-[#567DF6] hover:text-white text-cad-text flex items-center justify-between transition cursor-pointer">
+          <span>Desagrupar</span><span class="font-mono text-[10px] opacity-70">Ctrl+Shift+G</span>
+        </button>
+        <button data-ctx="isolate" class="w-full px-3.5 py-1.5 text-left hover:bg-[#567DF6] hover:text-white text-cad-text flex items-center justify-between transition cursor-pointer">
+          <span id="ctxIsolateLabel">Aislar sub-ensamble</span><span class="font-mono text-[10px] opacity-70">I</span>
+        </button>
+        <button data-ctx="spec" class="w-full px-3.5 py-1.5 text-left hover:bg-[#567DF6] hover:text-white text-cad-text flex items-center justify-between transition cursor-pointer">
+          <span>Ver Ficha de Pieza</span><span class="font-mono text-[10px] opacity-70">ℹ</span>
+        </button>
+        <div class="my-1 border-t border-cad-border"></div>
+        <button data-ctx="delete" class="w-full px-3.5 py-1.5 text-left hover:bg-[#ED6762] hover:text-white text-[#ED6762] flex items-center justify-between transition cursor-pointer">
+          <span>Eliminar</span><span class="font-mono text-[10px] opacity-70">Supr</span>
+        </button>
+      </div>
+
+      <!-- MODAL FICHA TÉCNICA DE PIEZA -->
+      <div id="partSpecModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-cad-panel border border-cad-border rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden text-xs">
+          <div class="px-4 py-3 border-b border-cad-border flex items-center justify-between">
+            <h3 class="font-bold text-cad-text text-sm">Ficha Técnica de Pieza K'nex</h3>
+            <button id="btnClosePartSpecModal" class="text-cad-muted hover:text-cad-text">✕</button>
+          </div>
+          <div id="partSpecModalBody" class="p-4 space-y-2.5 text-cad-text"></div>
+          <div class="px-4 py-2.5 bg-cad-bg/60 border-t border-cad-border flex justify-end">
+            <button id="btnOkPartSpecModal" class="px-4 py-1.5 rounded-lg bg-[#567DF6] hover:bg-[#466ee8] text-white font-semibold">Cerrar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- INSPECTOR DE PIEZA SELECCIONADA EN ESCENA -->
+      <div id="selectionInspector" class="hidden absolute bottom-10 right-3 z-10 glass-panel rounded-xl p-3 w-64 shadow-xl border border-cad-border">
+        <div class="flex items-center justify-between border-b border-cad-border pb-2 mb-2.5">
+          <div class="flex items-center gap-2 truncate">
+            <span id="inspColorDot" class="w-3 h-3 rounded-full shrink-0 border border-black/20 dark:border-white/30"></span>
+            <span id="inspPartName" class="font-semibold text-xs text-cad-text truncate">Pieza</span>
+          </div>
+          <button id="btnCloseInspector" class="text-cad-muted hover:text-cad-text text-xs">✕</button>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <div class="grid grid-cols-3 gap-1.5 font-mono text-[11px]">
+            <div class="bg-cad-bg p-1.5 rounded border border-cad-border">
+              <span class="text-[#ED6762] block text-[9px]">POS X</span>
+              <span id="inspPosX" class="text-cad-text">0.0</span>
+            </div>
+            <div class="bg-cad-bg p-1.5 rounded border border-cad-border">
+              <span class="text-[#13D18D] block text-[9px]">POS Y</span>
+              <span id="inspPosY" class="text-cad-text">0.0</span>
+            </div>
+            <div class="bg-cad-bg p-1.5 rounded border border-cad-border">
+              <span class="text-[#567DF6] block text-[9px]">POS Z</span>
+              <span id="inspPosZ" class="text-cad-text">0.0</span>
+            </div>
+          </div>
+
+          <button id="btnResetInitialPosition" type="button" class="w-full py-1.5 px-2.5 rounded-lg bg-cad-surface hover:bg-cad-border text-cad-text border border-cad-border font-semibold text-[11px] transition" title="Restablece la orientación de la pieza y gira con ella las piezas conectadas, sin cambiar su posición.">
+            Restablecer orientación
+          </button>
+
+          <!-- Botón A Ras del Plano dentro del Inspector -->
+          <button id="btnEditFlexibleRod" class="hidden w-full py-1.5 px-2.5 rounded-lg bg-[#13D18D]/15 hover:bg-[#13D18D] text-[#0ea870] dark:text-[#13D18D] hover:text-[#2F3644] border border-[#13D18D]/40 font-semibold text-[11px] transition" type="button" title="Arrastra el control central para ajustar la curvatura; los extremos permanecen fijos.">
+            Editar curvatura
+          </button>
+          <button id="btnResetFlexibleRod" class="hidden w-full py-1.5 px-2.5 rounded-lg bg-cad-surface hover:bg-cad-border text-cad-text border border-cad-border font-semibold text-[11px] transition" type="button" title="Endereza el eje flexible sin cambiar la posición de la pieza.">
+            Restablecer forma original
+          </button>
+          <div id="hingeControls" class="hidden rounded-lg bg-cad-bg/70 border border-cad-border p-2 space-y-1.5">
+            <div class="flex items-center justify-between text-[10px] font-semibold text-cad-muted">
+              <label for="hingeAngleSlider">Ángulo de la bisagra</label>
+              <span id="hingeAngleLabel" class="font-mono text-cad-text">0°</span>
+            </div>
+            <input id="hingeAngleSlider" type="range" min="-110" max="110" step="1" value="0" class="w-full accent-[#567DF6] cursor-pointer" />
+            <button id="btnResetHinge" type="button" class="w-full py-1 rounded-md bg-cad-surface hover:bg-cad-border border border-cad-border text-cad-text text-[10px] font-semibold transition">Enderezar bisagra (0°)</button>
+          </div>
+
+          <button id="btnInspFlushPlane" class="w-full py-1.5 px-2.5 rounded-lg bg-[#13D18D]/15 hover:bg-[#13D18D] text-[#0ea870] dark:text-[#13D18D] hover:text-[#2F3644] border border-[#13D18D]/40 font-semibold text-[11px] flex items-center justify-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v14m0 0-4-4m4 4 4-4M4 21h16"/></svg>
+            A Ras del Plano (G)
+          </button>
+
+          <!-- Botón Agrupar / Desagrupar en Inspector -->
+          <button id="btnInspGroupToggle" class="w-full py-1.5 px-2.5 rounded-lg bg-[#567DF6]/15 hover:bg-[#567DF6] text-[#567DF6] hover:text-white border border-[#567DF6]/40 font-semibold text-[11px] flex items-center justify-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h4a3.5 3.5 0 0 1 3.5 3.5v4"/></svg>
+            <span id="inspGroupToggleLabel">Agrupar Conectadas (Ctrl+G)</span>
+          </button>
+
+          <div class="pt-1">
+            <span class="text-[11px] text-cad-muted block mb-1">Rotar arrastrando los aros:</span>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button data-rot-axis="x" title="Activa los aros de rotación" class="quick-rot-btn py-1 rounded bg-cad-surface hover:bg-cad-border text-[#ED6762] font-mono text-[11px] border border-cad-border">Aro X</button>
+              <button data-rot-axis="y" title="Activa los aros de rotación" class="quick-rot-btn py-1 rounded bg-cad-surface hover:bg-cad-border text-[#13D18D] font-mono text-[11px] border border-cad-border">Aro Y</button>
+              <button data-rot-axis="z" title="Activa los aros de rotación" class="quick-rot-btn py-1 rounded bg-cad-surface hover:bg-cad-border text-[#567DF6] font-mono text-[11px] border border-cad-border">Aro Z</button>
+            </div>
+          </div>
+
+          <div class="pt-1 flex items-center justify-between">
+            <span class="text-[11px] text-cad-muted">Color instancia:</span>
+            <div id="inspQuickColors" class="flex gap-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BANNER MODO EDITOR DE PUERTOS DE CONEXIÓN -->
+      <div id="portEditorBanner" class="hidden absolute bottom-10 left-3 z-20 glass-panel border-[#567DF6]/50 rounded-xl p-3.5 w-80 shadow-2xl">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-bold text-[#567DF6] flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-[#567DF6] animate-ping"></span>
+            Editor de Puertos K'NEX
+          </span>
+          <span id="portCountBadge" class="text-[11px] font-mono bg-[#567DF6]/15 text-[#567DF6] px-2 py-0.5 rounded">0 puertos</span>
+        </div>
+        <p class="text-[11px] text-cad-muted leading-relaxed mb-2.5">
+          Haz clic sobre la superficie de <strong id="portEditorPartTitle" class="text-cad-text">la pieza</strong> donde encaja un eje o conector.
+        </p>
+        <div class="flex items-center gap-1.5 mb-2.5 text-[11px]">
+          <button data-port-type="slot" class="port-type-btn active flex-1 py-1 rounded bg-[#567DF6] text-white font-medium">Ranura</button>
+          <button data-port-type="hole" class="port-type-btn flex-1 py-1 rounded bg-cad-surface text-cad-muted">Agujero</button>
+          <button data-port-type="clip" class="port-type-btn flex-1 py-1 rounded bg-cad-surface text-cad-muted">Clip</button>
+        </div>
+        <div class="flex gap-2">
+          <button id="btnClearPorts" class="flex-1 py-1.5 rounded-lg bg-[#ED6762]/15 hover:bg-[#ED6762]/25 text-[#ED6762] text-xs font-medium transition">Borrar Puntos</button>
+          <button id="btnExitPortEditor" class="flex-1 py-1.5 rounded-lg bg-[#13D18D] hover:bg-[#10b87c] text-[#2F3644] text-xs font-semibold transition">Guardar y Salir</button>
+        </div>
+      </div>
+
+      <!-- BARRA INFERIOR DE ESTADO (STATUS BAR) -->
+      <div class="absolute bottom-0 inset-x-0 h-7 bg-cad-panel/95 border-t border-cad-border px-3 flex items-center justify-between text-[11px] text-cad-muted z-10 transition-colors">
+        <div class="flex items-center gap-3 truncate">
+          <span>Piezas: <strong id="sceneCountLabel" class="text-cad-text font-mono">0</strong></span>
+          <span class="hidden sm:inline">|</span>
+          <span class="hidden sm:inline truncate">Clic+Arrastrar fondo: Selección · Clic Der.+Arrastrar: Orbitar · Rueda/Espacio: Mover · Doble Clic: Editar · Clic Der.: Opciones</span>
+        </div>
+        <div id="statusMessage" class="font-mono text-[#13D18D] truncate max-w-xs ml-2">Listo</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL PARA SUBIR NUEVO STL Y ASIGNAR COLOR K'NEX -->
+  <div id="uploadModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cad-panel border border-cad-border rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-cad-border flex items-center justify-between">
+        <h3 class="font-bold text-cad-text text-base flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#567DF6]"></span>
+          Agregar Pieza STL al Catálogo
+        </h3>
+        <button id="btnCloseUploadModal" class="text-cad-muted hover:text-cad-text text-lg leading-none">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div id="stlDropZone" class="border-2 border-dashed border-cad-border hover:border-[#567DF6] rounded-xl p-6 text-center cursor-pointer transition bg-cad-bg/60">
+          <input id="stlFileInput" type="file" accept=".stl" class="hidden" />
+          <svg class="w-9 h-9 mx-auto text-[#567DF6] mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+          </svg>
+          <p id="stlFileNameLabel" class="text-sm font-medium text-cad-text">Arrastra tu archivo <span class="text-[#567DF6] font-mono">.STL</span> aquí o haz clic</p>
+          <p class="text-xs text-cad-muted mt-1">Se guardará permanentemente en IndexedDB con su geometría exacta</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-cad-muted mb-1">Nombre de la pieza</label>
+            <input id="partNameInput" type="text" placeholder="Ej. Conector Rojo 3 Vías" class="w-full px-3 py-2 rounded-lg bg-cad-bg border border-cad-border text-sm text-cad-text focus:outline-none focus:border-[#567DF6]" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-cad-muted mb-1">Categoría</label>
+            <select id="partCategoryInput" class="w-full px-3 py-2 rounded-lg bg-cad-bg border border-cad-border text-sm text-cad-text focus:outline-none focus:border-[#567DF6]">
+              <option value="Conectores">Conectores</option>
+              <option value="Ejes">Ejes</option>
+              <option value="Ruedas / Engranajes">Ruedas / Engranajes</option>
+              <option value="Otros">Otros</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-medium text-cad-muted">Color Plástico K'NEX</label>
+            <span id="selectedColorName" class="text-xs font-mono text-cad-text">Rojo (#ED1C24)</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="knexColorPaletteGrid" class="flex flex-wrap gap-1.5"></div>
+            <label class="w-7 h-7 rounded-full border border-cad-border flex items-center justify-center cursor-pointer overflow-hidden" title="Color personalizado">
+              <input id="customColorPicker" type="color" value="#ED1C24" class="opacity-0 w-10 h-10 cursor-pointer" />
+              <span class="text-xs text-cad-text pointer-events-none">+</span>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-cad-muted mb-1">Escala del archivo STL (mm)</label>
+          <select id="partScaleInput" class="w-full px-3 py-2 rounded-lg bg-cad-bg border border-cad-border text-xs font-mono text-cad-text focus:outline-none focus:border-[#567DF6]">
+            <option value="1" selected>1.0x — Escala Real en Milímetros (Estándar OpenSCAD)</option>
+            <option value="10">10.0x — Archivo exportado en Centímetros</option>
+            <option value="25.4">25.4x — Archivo exportado en Pulgadas</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-cad-bg/60 border-t border-cad-border flex items-center justify-end gap-2">
+        <button id="btnCancelUpload" class="px-4 py-2 rounded-lg text-xs font-medium text-cad-muted hover:text-cad-text transition">Cancelar</button>
+        <button id="btnSaveStlPart" disabled class="px-4 py-2 rounded-lg bg-[#567DF6] hover:bg-[#466ee8] disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-xs transition shadow-md">
+          Guardar en Catálogo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICACIÓN TOAST FLOTANTE -->
+  <!-- Modales QR en la raíz del body: fuera de los contenedores del lobby/editor. -->
+  <div id="qrShareModal" class="hidden fixed inset-0 z-[1300] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="shareQrModelName">
+    <section class="qr-share-card" aria-describedby="shareQrHint">
+      <header class="qr-share-header">
+        <div class="qr-share-heading">
+          <span class="qr-share-eyebrow">Compartir diseño</span>
+          <h2 id="shareQrModelName" class="qr-share-model-name"></h2>
+          <span id="shareQrPieceCount" class="qr-share-piece-count"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4.4 7.6 7.6 4.3 7.6-4.3M12 12v9"/></svg><span></span></span>
+        </div>
+        <button id="btnCloseQrShare" class="h-9 w-9 shrink-0 rounded-lg bg-cad-surface text-cad-text" aria-label="Cerrar">×</button>
+      </header>
+      <div id="shareQrRender" class="qr-share-code"></div>
+      <p id="shareQrHint" class="qr-share-hint">Escanea con la cámara o desde “Escanear QR” en la app</p>
+      <div class="qr-share-actions">
+        <button id="btnDownloadQrPng" class="qr-share-download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg>Descargar PNG</button>
+        <button id="btnCopyQrLink" class="qr-share-copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l3-3A5 5 0 0 0 13 2.9l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3A5 5 0 0 0 11 21.1l1.7-1.7"/></svg><span id="btnCopyQrLinkLabel">Copiar enlace</span></button>
+      </div>
+      <input id="shareQrLink" readonly class="qr-share-link" aria-label="Enlace compartido" />
+    </section>
+  </div>
+  <div id="qrSignInPromptModal" class="hidden fixed inset-0 z-[1301] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="qrSignInPromptTitle">
+    <section class="w-full max-w-sm rounded-2xl border border-cad-border bg-cad-panel shadow-2xl p-5">
+      <h2 id="qrSignInPromptTitle" class="font-bold text-cad-text">Comparte tu modelo</h2>
+      <p class="mt-2 text-sm text-cad-muted">Inicia sesión en la nube para crear un QR que otras personas puedan abrir. También puedes guardar el archivo JSON para compartirlo manualmente.</p>
+      <div class="mt-4 flex gap-2">
+        <button id="btnQrShareSignIn" class="flex-1 min-h-10 rounded-lg bg-[#567DF6] text-white text-sm font-semibold">Iniciar sesión con Google</button>
+        <button id="btnCloseQrSignInPrompt" class="px-4 min-h-10 rounded-lg bg-cad-surface border border-cad-border text-cad-text text-sm font-semibold">Cerrar</button>
+      </div>
+    </section>
+  </div>
+  <div id="qrScanModal" class="hidden fixed inset-0 z-[1300] bg-black/85 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="qrScanTitle">
+    <section class="relative w-full max-w-md rounded-2xl border border-cad-border bg-cad-panel shadow-2xl p-4">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h2 id="qrScanTitle" class="font-bold text-cad-text">Escanear código QR</h2>
+          <p id="qrScanStatus" class="mt-1 text-xs text-cad-muted" aria-live="polite">Centra el QR dentro del marco.</p>
+        </div>
+        <button id="btnCloseQrScanner" class="h-9 w-9 shrink-0 rounded-lg bg-cad-surface text-cad-text" aria-label="Cerrar escáner">×</button>
+      </div>
+      <div id="qrScannerViewport" class="relative mt-4 aspect-[4/3] overflow-hidden rounded-xl bg-black">
+        <video id="qrScanVideo" autoplay playsinline muted class="h-full w-full object-cover"></video>
+        <div class="qr-scan-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      </div>
+      <canvas id="qrScanCanvas" class="hidden"></canvas>
+    </section>
+  </div>
+
+  <div id="toastContainer" class="fixed bottom-10 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- LÓGICA PRINCIPAL DE LA APLICACIÓN -->
+  <script src="./vendor/qr/qrcode.min.js"></script>
+  <script type="module" src="./js/main.js?v=72"></script>
+  <div id="arViewerModal" class="hidden fixed inset-0 z-[100] bg-black/70 p-3 sm:p-6 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="arViewerTitle">
+    <section class="relative w-full max-w-3xl rounded-2xl border border-cad-border bg-cad-surface shadow-2xl overflow-hidden">
+      <header class="flex items-center gap-3 px-4 py-3 border-b border-cad-border">
+        <h2 id="arViewerTitle" class="font-bold text-cad-text">Ver armado en realidad aumentada</h2>
+      </header>
+      <model-viewer id="arModelViewer" ar ar-modes="scene-viewer webxr" ar-placement="floor" ar-scale="fixed" camera-controls camera-orbit="0deg 75deg 75%" camera-target="auto auto auto" environment-image="neutral" exposure="1.15" tone-mapping="commerce" shadow-intensity="1.4" shadow-softness="0.8" xr-environment style="display:block;width:100%;height:min(65vh,560px);min-height:220px;background:var(--ar-viewer-bg);">
+      </model-viewer>
+      <button id="btnExitARFullscreen" class="hidden absolute top-3 right-3 z-10 h-10 w-10 rounded-xl bg-slate-900/80 text-white text-xl shadow-lg" aria-label="Salir de pantalla completa" title="Salir de pantalla completa">⤢</button>
+      <p id="arViewerStatus" class="px-4 pt-2 text-xs text-cad-muted" aria-live="polite">En AR, mueve el teléfono despacio sobre una mesa bien iluminada y con textura; cuando aparezca el indicador, toca la mesa para colocar el armado.</p>
+      <footer id="arViewerFooter" class="p-3 border-t border-cad-border">
+        <button id="btnToggleARFullscreenFooter" class="rounded-lg bg-cad-bg px-4 py-2 text-sm font-semibold text-cad-text">⛶ Pantalla completa</button>
+        <button id="btnDownloadARGlb" class="rounded-lg bg-cad-bg px-4 py-2 text-sm font-semibold text-cad-text">Descargar .glb</button>
+        <button id="btnDownloadArucoPdf" class="rounded-lg bg-cad-bg px-4 py-2 text-sm font-semibold text-cad-text">Descargar marcador ArUco PDF</button>
+        <button id="btnStartAR" class="rounded-lg bg-[#13D18D] hover:bg-[#10b87c] px-4 py-2 text-sm font-semibold text-[#2F3644] transition">Abrir cámara</button>
+        <button id="btnCloseARViewerFooter" class="rounded-lg bg-cad-bg px-4 py-2 text-sm font-semibold text-cad-text">Cerrar</button>
+      </footer>
+    </section>
+  </div>
+  <div id="cameraOverlayModal" class="hidden fixed inset-0 z-[1000] bg-black" role="dialog" aria-modal="true" aria-label="Cámara superpuesta">
+    <video id="cameraOverlayVideo" autoplay playsinline muted class="absolute inset-0 h-full w-full object-cover"></video>
+    <canvas id="cameraOverlayCanvas" class="absolute inset-0 h-full w-full" style="pointer-events:auto;touch-action:none"></canvas>
+    <div id="cameraOverlayStatus" class="absolute top-3 left-1/2 -translate-x-1/2 z-10 rounded-xl bg-slate-900/80 px-3 py-2 text-center text-xs text-white shadow-lg pointer-events-none" aria-live="polite">
+      Vista superpuesta: mueve el teléfono para girar el armado; usa los gestos para ajustar la vista.
+    </div>
+    <div id="cameraOverlayControls" class="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 rounded-2xl bg-slate-900/85 p-2 shadow-xl">
+      <button id="btnTakeCameraOverlayPhoto" class="rounded-lg bg-slate-700 px-3 py-2 min-h-12 text-sm font-semibold text-white transition hover:bg-slate-600">Tomar foto</button>
+      <button id="btnResetCameraOverlayMotion" class="rounded-lg bg-slate-700 px-3 py-2 min-h-12 text-sm font-semibold text-white transition hover:bg-slate-600">Recentrar modelo</button>
+      <button id="btnCloseCameraOverlay" class="rounded-lg bg-slate-700 px-3 py-2 min-h-12 text-sm font-semibold text-white transition hover:bg-slate-600">Cerrar</button>
+    </div>
+  </div>
+</body>
+</html>
+
