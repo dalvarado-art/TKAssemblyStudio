@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "TK Assembly Studio",
+  "short_name": "TK Assembly",
+  "description": "Entorno de ensamblaje y visualización 3D de componentes Tecnikids.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#181C24",
+  "theme_color": "#181C24",
+  "icons": [
+    {
+      "src": "./img/IsotipoTK-app-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./img/IsotipoTK-app.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
