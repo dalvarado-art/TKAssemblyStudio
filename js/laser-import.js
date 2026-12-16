@@ -18,6 +18,9 @@ function pointInPolygon(point, polygon) {
   let inside = false;
   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
     const a = polygon[i], b = polygon[j];
+    const cross = (point.x - a.x) * (b.y - a.y) - (point.y - a.y) * (b.x - a.x);
+    const dot = (point.x - a.x) * (point.x - b.x) + (point.y - a.y) * (point.y - b.y);
+    if (Math.abs(cross) < 1e-7 && dot <= 1e-7) return true;
     if ((a.y > point.y) !== (b.y > point.y) &&
       point.x < (b.x - a.x) * (point.y - a.y) / ((b.y - a.y) || 1e-12) + a.x) inside = !inside;
   }
@@ -33,27 +36,76 @@ function polygonArea(points) {
   return area / 2;
 }
 
+function getInteriorProbe(points) {
+  let x = 0, y = 0;
+  for (const point of points) { x += point.x; y += point.y; }
+  const probe = { x: x / points.length, y: y / points.length };
+  if (pointInPolygon(probe, points)) return probe;
+  // Fallback: probar puntos ligeramente desplazados desde el centro de cada arista.
+  for (let i = 0; i < points.length; i++) {
+    const a = points[i], b = points[(i + 1) % points.length];
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const length = Math.hypot(dx, dy) || 1;
+    const sign = Math.sign(polygonArea(points)) || 1;
+    const candidate = {
+      x: (a.x + b.x) / 2 - (dy / length) * sign * 0.02,
+      y: (a.y + b.y) / 2 + (dx / length) * sign * 0.02
+    };
+    if (pointInPolygon(candidate, points)) return candidate;
+  }
+  return points[0];
+}
+
 function loopsToShapes(loops) {
   const valid = loops.map(cleanLoop).filter(Boolean);
-  const records = valid.map(points => ({ points, area: Math.abs(polygonArea(points)), parent: -1, depth: 0 }));
+  const records = valid.map(points => {
+    const xs = points.map(p => p.x), ys = points.map(p => p.y);
+    return {
+      points,
+      area: Math.abs(polygonArea(points)),
+      bounds: { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) },
+      probe: getInteriorProbe(points),
+      parent: -1,
+      depth: 0
+    };
+  });
   records.sort((a, b) => b.area - a.area);
+
+  // Un contorno solo puede ser hijo si está realmente contenido en el otro.
+  // Usamos una muestra interior y comprobamos también sus vértices para evitar
+  // clasificar piezas anidadas como agujeros por un primer vértice sobre el borde.
   records.forEach((record, index) => {
+    let bestParent = -1;
+    let bestArea = Infinity;
     for (let i = 0; i < index; i++) {
-      if (records[i].area > record.area && pointInPolygon(record.points[0], records[i].points)) {
-        record.parent = i;
-        record.depth = records[i].depth + 1;
-        break;
+      const candidate = records[i];
+      if (candidate.area <= record.area) continue;
+      const bb = candidate.bounds, rb = record.bounds;
+      const boundsInside = rb.minX >= bb.minX - 0.02 && rb.maxX <= bb.maxX + 0.02 &&
+        rb.minY >= bb.minY - 0.02 && rb.maxY <= bb.maxY + 0.02;
+      if (!boundsInside || !pointInPolygon(record.probe, candidate.points)) continue;
+      const containedVertices = record.points.filter(point => pointInPolygon(point, candidate.points)).length;
+      if (containedVertices / record.points.length < 0.98) continue;
+      if (candidate.area < bestArea) {
+        bestArea = candidate.area;
+        bestParent = i;
       }
     }
+    if (bestParent >= 0) {
+      record.parent = bestParent;
+      record.depth = records[bestParent].depth + 1;
+    }
   });
+
+  // Jerarquía de nesting: nivel 0 = pieza; nivel 1 = vaciado;
+  // nivel 2 = pieza colocada dentro del espacio vacío; nivel 3 = vaciado de esa pieza.
   const shapes = [];
   const shapeByRecord = new Map();
   records.forEach((record, index) => {
     if (record.depth % 2 === 0) {
-      const points = record.points;
       const shape = new THREE.Shape();
-      shape.moveTo(points[0].x, points[0].y);
-      points.slice(1).forEach(p => shape.lineTo(p.x, p.y));
+      shape.moveTo(record.points[0].x, record.points[0].y);
+      record.points.slice(1).forEach(p => shape.lineTo(p.x, p.y));
       shape.closePath();
       shapes.push(shape);
       shapeByRecord.set(index, shape);
