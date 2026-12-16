@@ -3636,17 +3636,19 @@ let catalogController, persistenceController, tools3DController, interfaceContro
           const mate = state.mates.find(item => item.id === input.dataset.mateAngle);
           if (!mate) return;
           mate.params.angle = Number(input.value);
-          const label = input.previousElementSibling?.querySelector('span');
+          const label = input.previousElementSibling;
           if (label) label.textContent = `${mate.params.angle}°`;
           solveMateSet(THREE, [mate], state.sceneInstances);
+          scheduleAutoSave();
         }));
         list.querySelectorAll('[data-mate-offset]').forEach(input => input.addEventListener('input', () => {
           const mate = state.mates.find(item => item.id === input.dataset.mateOffset);
           if (!mate) return;
           mate.params.offset = Number(input.value);
-          const label = input.previousElementSibling?.querySelector('span');
+          const label = input.previousElementSibling;
           if (label) label.textContent = `${mate.params.offset.toFixed(1)} mm`;
           solveMateSet(THREE, [mate], state.sceneInstances);
+          scheduleAutoSave();
         }));
         list.querySelectorAll('[data-delete-mate]').forEach(button => button.addEventListener('click', () => {
           state.mates = state.mates.filter(mate => mate.id !== button.dataset.deleteMate);
