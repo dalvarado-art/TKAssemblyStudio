@@ -61,6 +61,7 @@ export const state = {
         selectedType: 'slot',
         markersGroup: new THREE.Group()
       },
+      pendingLaserPart: null,
       pendingUpload: {
         fileName: '',
         buffer: null,
