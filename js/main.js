@@ -1926,6 +1926,25 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       const depthType = featureType === 'bore'
         ? (capAtMin || capAtMax ? 'blind' : 'through-or-open')
         : 'external';
+      // Extremos axiales reales de la pared cilíndrica para situar la cabeza
+      // del tornillo en la boca del agujero, no en la profundidad del clic.
+      let wallAxialMin = Infinity, wallAxialMax = -Infinity;
+      const wallTolerance = Math.max(0.45, radius * 0.12);
+      for (let i = 0; i < triangleCount; i++) {
+        const n = i * 3;
+        point.set(centers[n], centers[n + 1], centers[n + 2]);
+        const delta = point.clone().sub(center);
+        const axial = delta.dot(axis);
+        const radial = delta.addScaledVector(axis, -axial).length();
+        normal.set(normals[n], normals[n + 1], normals[n + 2]);
+        if (Math.abs(normal.dot(axis)) > 0.28 || Math.abs(radial - radius) > wallTolerance) continue;
+        wallAxialMin = Math.min(wallAxialMin, axial);
+        wallAxialMax = Math.max(wallAxialMax, axial);
+      }
+      if (!Number.isFinite(wallAxialMin) || !Number.isFinite(wallAxialMax)) {
+        wallAxialMin = minAxial;
+        wallAxialMax = maxAxial;
+      }
       const diameter = radius * 2;
       const clearanceStandards = [
         { thread: 'M2', diameter: 2.2 }, { thread: 'M2.5', diameter: 2.7 },
@@ -1946,7 +1965,9 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         axis, center, radius, diameter,
         confidence: 'circle-fit', featureType, depthType,
         nominalClearance,
-        coverage, residual: meanResidual, axialRange: maxAxial - minAxial
+        axialMin: wallAxialMin, axialMax: wallAxialMax,
+        capAtMin, capAtMax,
+        coverage, residual: meanResidual, axialRange: wallAxialMax - wallAxialMin
       };
     }
     function inferCylinderAxis(hit) {
@@ -1981,6 +2002,11 @@ let catalogController, persistenceController, tools3DController, interfaceContro
           radius: cylinder.radius,
           diameter: cylinder.diameter,
           nominalClearance: cylinder.nominalClearance || null,
+          center: cylinder.center.toArray(),
+          axialMin: cylinder.axialMin,
+          axialMax: cylinder.axialMax,
+          capAtMin: cylinder.capAtMin,
+          capAtMax: cylinder.capAtMax,
           confidence: cylinder.confidence,
           coverage: cylinder.coverage,
           residual: cylinder.residual,
