@@ -71,7 +71,7 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   materialRegions: [
     // Ejes de salida: blanco / gris muy claro, como en la referencia.
     { componentIndex: 0, materialIndex: 3, shape: 'cylinder', axis: 'y', center: [0, 11.25], radius: 3.2, min: -47.7, max: -42.4 },
-    { componentIndex: 0, materialIndex: 3, shape: 'cylinder', axis: 'y', center: [0, 11.25], radius: 2.8, min: 25.8, max: 31.0 },
+    { componentIndex: 0, materialIndex: 3, shape: 'cylinder', axis: 'y', center: [0, 11.25], radius: 3.5, min: 25.0, max: 31.5 },
     // Tapa negra trasera del motor.
     { componentIndex: 0, materialIndex: 2, shape: 'cylinder', axis: 'y', center: [0, 11.25], radius: 14.0, min: -42.7, max: -37.7 },
     // Cuerpo cilíndrico metálico del motor. La sección frontal queda amarilla
