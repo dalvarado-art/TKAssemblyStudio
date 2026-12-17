@@ -4437,6 +4437,27 @@ let catalogController, persistenceController, tools3DController, interfaceContro
     function hideSelectedPieces(...args) { return tools3DController.hideSelectedPieces(...args); }
     function showAllHiddenPieces(...args) { return tools3DController.showAllHiddenPieces(...args); }
 
+    // Atajos de historial en fase de captura: deben ejecutarse antes que otros manejadores.
+    window.addEventListener('keydown', async (e) => {
+      const key = String(e.key || '').toLowerCase();
+      const code = e.code || '';
+      const isUndo = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (key === 'z' || code === 'KeyZ');
+      const isRedo = (e.ctrlKey || e.metaKey) && !e.altKey &&
+        ((e.shiftKey && (key === 'z' || code === 'KeyZ')) || key === 'y' || code === 'KeyY');
+      if (!isUndo && !isRedo) return;
+      const target = e.target;
+      const tag = target?.tagName?.toUpperCase() || '';
+      const editing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' ||
+        target?.isContentEditable || target?.closest?.('[contenteditable="true"]');
+      if (editing) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      if (e.repeat) return;
+      if (isUndo) await undoAction();
+      else await redoAction();
+    }, true);
+
     window.addEventListener('keydown', async (e) => {
       state.altModifierPressed = e.altKey;
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
