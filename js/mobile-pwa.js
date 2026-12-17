@@ -34,14 +34,14 @@ export function initMobileAndPwaSupport({ showToast } = {}) {
         ? 'En Safari: toca Compartir (□↑) y luego "Agregar a pantalla de inicio".'
         : isAndroid
           ? 'En Chrome: toca el menú (⋮) arriba a la derecha y selecciona "Instalar aplicación" o "Agregar a pantalla principal".'
-          : 'Haz clic en el icono de instalar (⊕ / pantalla) en la barra de direcciones o en el menú (⋮) → "Instalar TK K\'nex 3D Studio".';
+          : 'Haz clic en el icono de instalar (⊕ / pantalla) en la barra de direcciones o en el menú (⋮) → "Instalar TK Build Studio".';
       showToast?.(instructions, 'info');
     }));
 
     window.addEventListener('appinstalled', () => {
       deferredPrompt = null;
       installButtons.forEach(button => button.classList.add('hidden'));
-      showToast?.('TK K\'nex Studio qued\u00f3 instalada.', 'success');
+      showToast?.('TK Build Studio qued\u00f3 instalada.', 'success');
     });
   }
 
