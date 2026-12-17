@@ -77,11 +77,12 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
     // Cuerpo cilíndrico metálico del motor. La sección frontal queda amarilla
     // como cubierta intermedia, igual que en el motor TT de referencia.
     { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'y', center: [0, 11.25], radius: 13.0, min: -37.7, max: -22.627 },
-    // Soporte cuadrado perforado: está en el extremo X negativo del STL.
-    // Se aplica primero en amarillo; el eje se vuelve a marcar en blanco después.
-    { componentIndex: 0, materialIndex: 0, shape: 'box', min: [-19.3, 12.5, 8.2], max: [-11.3, 17.0, 14.3] },
     // Eje de salida: blanco, con prioridad sobre el soporte para no colorear el eje.
-    { componentIndex: 0, materialIndex: 3, shape: 'cylinder', axis: 'x', center: [14.7, 11.25], radius: 2.35, min: -18.5, max: 19.2 }
+    { componentIndex: 0, materialIndex: 3, shape: 'cylinder', axis: 'x', center: [14.7, 11.25], radius: 2.35, min: -18.5, max: 19.2 },
+    // El soporte cuadrado perforado se recolorea al final para que conserve el amarillo de la carcasa.
+    // Soporte cuadrado perforado: está en el extremo X negativo del STL.
+    // Esta regla tiene prioridad sobre el cilindro en el volumen del soporte.
+    { componentIndex: 0, materialIndex: 0, shape: 'box', min: [-19.3, 12.5, 8.2], max: [-11.3, 17.0, 14.3] },
   ],
   colorHex: '#FFD629',
   materialOptions: {
