@@ -11,7 +11,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { importLaserDrawing, geometryFromStoredData, createLaserMaterialOptions } from './laser-import.js';
-import { KNEX_COLORS, PRELOADED_PARTS, KID_KNEX_PARTS } from './catalog-data.js?v=12';
+import { KNEX_COLORS, PRELOADED_PARTS, KID_KNEX_PARTS } from './catalog-data.js?v=13';
 import { createGreenConnectorGeometry, createGrey45ConnectorGeometry, createWhite8WayConnectorGeometry, createMediumGearGeometry, createSmallGearGeometry, createBlueRodGeometry, createM3PhillipsScrewGeometry } from './geometry-factories.js';
 import { db } from './storage/catalog-db.js';
 import { state, persistActiveModelId, clearActiveModelSession, getRequestedActiveModelId } from './state.js';
@@ -460,6 +460,14 @@ let catalogController, persistenceController, tools3DController, interfaceContro
                     const dx = point[radialAxes[0]] - region.center[0];
                     const dy = point[radialAxes[1]] - region.center[1];
                     if (axial >= region.min && axial <= region.max && Math.hypot(dx, dy) <= region.radius) {
+                      materialIndex = region.materialIndex;
+                    }
+                  } else if (region.shape === 'box') {
+                    if (
+                      cx >= region.min[0] && cx <= region.max[0] &&
+                      cy >= region.min[1] && cy <= region.max[1] &&
+                      cz >= region.min[2] && cz <= region.max[2]
+                    ) {
                       materialIndex = region.materialIndex;
                     }
                   }
