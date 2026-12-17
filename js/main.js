@@ -1910,6 +1910,9 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       const featureType = orientation < -0.15 ? 'bore' : 'boss';
 
 
+      const axialValues = samples.map(sample => sample.axial).sort((a, b) => a - b);
+      const minAxial = axialValues[0], maxAxial = axialValues[axialValues.length - 1];
+
       // Extremos axiales de la pared cilíndrica, usados para encontrar la boca del agujero.
       let wallAxialMin = Infinity, wallAxialMax = -Infinity;
       const wallTolerance = Math.max(0.45, radius * 0.12);
@@ -1930,8 +1933,6 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       }
 
       // A planar face crossing the axis near either end suggests a blind bore.
-      const axialValues = samples.map(sample => sample.axial).sort((a, b) => a - b);
-      const minAxial = axialValues[0], maxAxial = axialValues[axialValues.length - 1];
       const capTolerance = Math.max(0.8, radius * 0.08);
       let capAtMin = false, capAtMax = false;
       const capPoint = new THREE.Vector3();
