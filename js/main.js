@@ -5083,8 +5083,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
 
       if (e.key === 'Escape') {
         hideCanvasOverlays();
-        if (fastenerInsertState.active) cancelFastenerInsertion(true);
-        else if (state.portEditor.active) exitPortEditor();
+        if (state.portEditor.active) exitPortEditor();
         else if (joinMode.active) stopJoinMode();
         else if (state.manualStepIndex !== null) exitAssemblyManualSteps();
         else if (state.isIsolatedMode) toggleIsolateSubassembly();
