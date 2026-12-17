@@ -158,7 +158,7 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   materialColors: ['#A64D96', '#C7CCD2'],
   splitMaterialsByConnectedShells: true,
   materialRegions: [
-    { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'z', center: [0, 0], min: 64.5, max: 65.01, radius: 3.9 },
+    { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'z', center: [0, 0], min: 64.5, max: 65.01, radius: 4.8 },
     { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'z', center: [0, 0], min: -0.01, max: 0.01, radius: 8.35 }
   ],
   materialOptions: { perMaterial: [
