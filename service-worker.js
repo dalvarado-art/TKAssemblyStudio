@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tk-assembly-studio-shell-v69';
+const CACHE_NAME = 'tk-assembly-studio-shell-v70';
 const APP_SHELL = [
   './',
   './index.html',
@@ -11,7 +11,7 @@ const APP_SHELL = [
   './img/logo-modo-oscuro.svg',
   './styles/tailwind.css',
   './styles/tailwind.input.css',
-  './styles/app.css?v=63',
+  './styles/app.css?v=64',
   './styles/tutorial.css',
   './styles/fonts.css',
   './styles/fonts/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2',
