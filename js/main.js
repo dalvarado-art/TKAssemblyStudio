@@ -4050,7 +4050,6 @@ let catalogController, persistenceController, tools3DController, interfaceContro
           accumulatedAngle: 0,
           appliedAngle: 0,
           didRotate: false,
-          shiftSnap: event.shiftKey
         };
         canvas.setPointerCapture(event.pointerId);
       }, true);
@@ -4067,7 +4066,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         drag.lastPointerAngle = hit.angle;
         drag.accumulatedAngle += deltaAngle;
 
-        const step = (drag.shiftSnap || event.shiftKey) ? Math.PI / 8 : Math.PI / 180;
+        const step = event.shiftKey ? Math.PI / 8 : Math.PI / 180;
         const targetAngle = Math.round(drag.accumulatedAngle / step) * step;
         const rotationDelta = targetAngle - drag.appliedAngle;
         if (Math.abs(rotationDelta) < 0.0001) return;
@@ -4131,7 +4130,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         const step = drag.shiftSnap ? Math.PI / 8 : Math.PI / 180;
         const targetAngle = Math.round(drag.accumulatedAngle / step) * step;
         const rotationDelta = targetAngle - drag.appliedAngle;
-        const mode = (drag.shiftSnap || event.shiftKey) ? 'Shift · 22.5°' : 'Normal · 1°';
+        const mode = event.shiftKey ? 'Shift · 22.5°' : 'Normal · 1°';
         if (Math.abs(rotationDelta) < 0.0001) {
           updateQuickJointRotationDisplay(quickJointRotationDisplayAngle, mode);
           return;
