@@ -79,7 +79,9 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
     { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'y', center: [0, 11.25], radius: 13.0, min: -37.7, max: -22.627 },
     // Eje vertical de salida: el eje X atraviesa la caja y sobresale por ambas caras.
     // Su centro radial real es Y=14.7, Z=11.25; el soporte cuadrado permanece amarillo.
-    { componentIndex: 0, materialIndex: 3, shape: 'cylinder', axis: 'x', center: [14.7, 11.25], radius: 2.35, min: -18.5, max: 19.2 }
+    { componentIndex: 0, materialIndex: 3, shape: 'cylinder', axis: 'x', center: [14.7, 11.25], radius: 2.35, min: -18.5, max: 19.2 },
+    // El soporte cuadrado perforado comparte la malla con el eje, pero debe quedar amarillo.
+    { componentIndex: 0, materialIndex: 0, shape: 'box', min: [11.0, 11.8, 8.2], max: [19.3, 17.6, 14.3] }
   ],
   colorHex: '#FFD629',
   materialOptions: {
