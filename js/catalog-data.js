@@ -19,6 +19,7 @@ export const HARDWARE_CATEGORIES = [
   'Impresiones 3D',
   'MDF',
   'Tornillería',
+  'Baterías',
   'Otros'
 ];
 
@@ -143,6 +144,19 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
     { metalness: 0.02, roughness: 0.24, transparent: true, opacity: 0.92 },
     { metalness: 0.72, roughness: 0.28 }
   ] },
+  fallbackPorts: [],
+  rawOrientation: true,
+  scale: 1
+}, {
+  id: 'battery_18650',
+  name: 'Batería 18650',
+  category: 'Baterías',
+  description: 'Batería cilíndrica recargable de formato 18650. Dimensiones aproximadas: 18.3 mm de diámetro × 65 mm de largo.',
+  modelPath: './modelos/Baterias/battery-18650.stl',
+  material: 'Celda Li-ion',
+  colorHex: '#A64D96',
+  materialColors: ['#A64D96'],
+  materialOptions: { metalness: 0.12, roughness: 0.48 },
   fallbackPorts: [],
   rawOrientation: true,
   scale: 1
