@@ -2171,7 +2171,8 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       const headBaseWorldOffset = localHeadBase.clone().applyQuaternion(objectQuaternion);
       const depth = fastenerInsertState.depth;
       const objectPosition = worldPoint.clone().sub(headBaseWorldOffset).addScaledVector(worldOutward, -depth);
-      const connectorPosition = objectPosition.clone().applyMatrix4(instance.mesh.matrixWorld.clone().invert());
+      const connectorWorldPosition = worldPoint.clone().addScaledVector(worldOutward, -depth);
+      const connectorPosition = connectorWorldPosition.clone().applyMatrix4(instance.mesh.matrixWorld.clone().invert());
       const connectorQuaternion = instance.mesh.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(worldFrame);
       const screwDiameter = Number(fastenerInsertState.part?.diameter) || 3;
       const clearance = cylinder.diameter - screwDiameter;
@@ -2195,7 +2196,8 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       fastenerInsertState.ghost.position.copy(objectPosition);
       fastenerInsertState.ghost.quaternion.copy(target.objectQuaternion);
       fastenerInsertState.ghost.visible = true;
-      target.connectorA.position = objectPosition.clone().applyMatrix4(target.instance.mesh.matrixWorld.clone().invert()).toArray();
+      const connectorWorldPosition = target.worldPoint.clone().addScaledVector(target.worldOutward, -fastenerInsertState.depth);
+      target.connectorA.position = connectorWorldPosition.applyMatrix4(target.instance.mesh.matrixWorld.clone().invert()).toArray();
     }
 
     function updateFastenerInsertionPreview(clientX, clientY) {
