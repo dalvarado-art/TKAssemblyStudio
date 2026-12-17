@@ -11,11 +11,11 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { importLaserDrawing, geometryFromStoredData, createLaserMaterialOptions } from './laser-import.js';
-import { KNEX_COLORS, PRELOADED_PARTS, KID_KNEX_PARTS } from './catalog-data.js?v=4';
+import { KNEX_COLORS, PRELOADED_PARTS, KID_KNEX_PARTS } from './catalog-data.js?v=5';
 import { createGreenConnectorGeometry, createGrey45ConnectorGeometry, createWhite8WayConnectorGeometry, createMediumGearGeometry, createSmallGearGeometry, createBlueRodGeometry, createM3PhillipsScrewGeometry } from './geometry-factories.js';
 import { db } from './storage/catalog-db.js';
 import { state, persistActiveModelId, clearActiveModelSession, getRequestedActiveModelId } from './state.js';
-import { initMobileAndPwaSupport, shareOrDownloadFile } from './mobile-pwa.js?v=61';
+import { initMobileAndPwaSupport, shareOrDownloadFile } from './mobile-pwa.js?v=62';
 import { closeARViewer, initARViewerControls, openARViewer } from './ar-viewer.js?v=14';
 import { createManualBuilderController } from './manual-builder.js';
 import { createKnexSnapSystem } from './knex-snap.js';
@@ -595,7 +595,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         return new THREE.MeshStandardMaterial(options);
       };
       const mat = hasMultipleMaterials
-        ? materialColors.map((partColor, index) => makeMaterial(index === 0 ? (colorHex || partColor) : partColor))
+        ? materialColors.map((partColor, index) => makeMaterial(index === 0 ? (colorHex || partColor) : partColor, index))
         : makeMaterial(colorHex);
       const mesh = new THREE.Mesh(geom, mat);
       if (hasMultipleMaterials) mesh.userData.primaryColorMaterialIndex = 0;
