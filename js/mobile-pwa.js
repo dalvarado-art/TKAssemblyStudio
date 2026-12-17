@@ -34,14 +34,14 @@ export function initMobileAndPwaSupport({ showToast } = {}) {
         ? 'En Safari: toca Compartir (□↑) y luego "Agregar a pantalla de inicio".'
         : isAndroid
           ? 'En Chrome: toca el menú (⋮) arriba a la derecha y selecciona "Instalar aplicación" o "Agregar a pantalla principal".'
-          : 'Haz clic en el icono de instalar (⊕ / pantalla) en la barra de direcciones o en el menú (⋮) → "Instalar TK Build Studio".';
+          : 'Haz clic en el icono de instalar (⊕ / pantalla) en la barra de direcciones o en el menú (⋮) → "Instalar TK Assembly Studio".';
       showToast?.(instructions, 'info');
     }));
 
     window.addEventListener('appinstalled', () => {
       deferredPrompt = null;
       installButtons.forEach(button => button.classList.add('hidden'));
-      showToast?.('TK Build Studio qued\u00f3 instalada.', 'success');
+      showToast?.('TK Assembly Studio qued\u00f3 instalada.', 'success');
     });
   }
 
@@ -274,7 +274,7 @@ export function initMobileAndPwaSupport({ showToast } = {}) {
 
   if ('serviceWorker' in navigator &&
       (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-    navigator.serviceWorker.register('./service-worker.js?v=104', {
+    navigator.serviceWorker.register('./service-worker.js?v=105', {
       updateViaCache: 'none'
     }).then(registration => registration.update()).catch(error => {
       console.warn('No se pudo registrar el service worker:', error);
