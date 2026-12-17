@@ -2218,7 +2218,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       document.getElementById('fastenerInsertStatus').textContent = target.compatible
         ? `Agujero Ø${diameterText} detectado${match ? ` · posible ${match}` : ''}. Haz clic para fijar esta selección.`
         : `Agujero Ø${diameterText}: es menor que el diámetro del tornillo (${fastenerInsertState.part.diameter} mm).`;
-      document.getElementById('btnAcceptFastenerInsert').disabled = !target.compatible;
+      document.getElementById('btnAcceptFastenerInsert').disabled = true;
     }
 
     function cancelFastenerInsertion(showMessage = true) {
@@ -2283,7 +2283,12 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         showToast('No se detectó un agujero válido. Selecciona la pared interior del agujero.', 'warning');
         return;
       }
+      if (!fastenerInsertState.target.compatible) {
+        showToast('El agujero detectado es demasiado pequeño para este tornillo.', 'warning');
+        return;
+      }
       fastenerInsertState.locked = true;
+      document.getElementById('btnAcceptFastenerInsert').disabled = false;
       document.getElementById('fastenerInsertStatus').textContent = 'Agujero seleccionado. Ajusta la profundidad o invierte el tornillo y confirma la inserción.';
     }, true);
 
@@ -2299,6 +2304,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         fastenerInsertState.locked = false;
         updateFastenerInsertionPreview(pointer.x, pointer.y);
         fastenerInsertState.locked = true;
+        document.getElementById('btnAcceptFastenerInsert').disabled = !fastenerInsertState.target?.compatible;
       }
     });
     document.getElementById('btnAcceptFastenerInsert')?.addEventListener('click', acceptFastenerInsertion);
@@ -5369,7 +5375,8 @@ let catalogController, persistenceController, tools3DController, interfaceContro
 
       if (e.key === 'Escape') {
         hideCanvasOverlays();
-        if (state.portEditor.active) exitPortEditor();
+        if (fastenerInsertState.active) cancelFastenerInsertion(true);
+        else if (state.portEditor.active) exitPortEditor();
         else if (joinMode.active) stopJoinMode();
         else if (state.manualStepIndex !== null) exitAssemblyManualSteps();
         else if (state.isIsolatedMode) toggleIsolateSubassembly();
