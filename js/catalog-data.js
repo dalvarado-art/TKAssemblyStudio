@@ -118,8 +118,8 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
 }, {
   id: 'sensor_rotary_speed_encoder',
   name: 'Rotary Speed Encoder',
-  category: 'Sensores',
-  description: 'Encoder rotatorio para detectar velocidad y movimiento de rotación. Modelo STL original con acabado negro.',
+  category: 'Otros',
+  description: 'Disco codificador rotatorio con ranuras para lectura de movimiento y velocidad. Modelo STL original con acabado negro.',
   modelPath: './modelos/Otros/Rotary-Speed-Encoder.stl',
   material: 'Plástico',
   colorHex: '#181C24',
