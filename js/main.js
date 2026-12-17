@@ -1643,7 +1643,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
     const matePickState = { active: false, slot: null, connectorA: null, connectorB: null, instanceA: null, instanceB: null };
     const fastenerInsertState = {
       active: false, part: null, ghost: null, locked: false, flip: false,
-      depth: 0, lastPointer: null, target: null, localConnectorQuaternion: null
+      depth: 0, lastPointer: null, target: null, localConnectorQuaternion: null, localConnectorPosition: null
     };
     const mateConnectorMarkers = new THREE.Group();
     mateConnectorMarkers.name = 'Mate Connector Markers';
@@ -2050,6 +2050,8 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       const range = Math.max(0.001, max - min);
       const positions = geometry.attributes.position;
       let minRadius = 0, maxRadius = 0;
+      const binCount = 80;
+      const radialProfile = new Float32Array(binCount);
       for (let i = 0; i < positions.count; i++) {
         const point = new THREE.Vector3().fromBufferAttribute(positions, i);
         const axial = point.getComponent(axisIndex);
@@ -2059,11 +2061,39 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         );
         if (axial <= min + range * 0.14) minRadius = Math.max(minRadius, radial);
         if (axial >= max - range * 0.14) maxRadius = Math.max(maxRadius, radial);
+        const bin = THREE.MathUtils.clamp(Math.floor((axial - min) / range * binCount), 0, binCount - 1);
+        radialProfile[bin] = Math.max(radialProfile[bin], radial);
       }
       const headAtMax = maxRadius >= minRadius * 1.18;
       const direction = new THREE.Vector3();
       direction.setComponent(axisIndex, headAtMax ? 1 : -1);
-      return new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), direction);
+      const headRadius = Math.max(minRadius, maxRadius);
+      const shaftThreshold = headRadius * 0.72;
+      let headBase = headAtMax ? min : max;
+      let foundHead = false;
+      if (headAtMax) {
+        for (let bin = binCount - 1; bin >= 0; bin--) {
+          if (radialProfile[bin] >= shaftThreshold) foundHead = true;
+          else if (foundHead) {
+            headBase = min + ((bin + 1) / binCount) * range;
+            break;
+          }
+        }
+      } else {
+        for (let bin = 0; bin < binCount; bin++) {
+          if (radialProfile[bin] >= shaftThreshold) foundHead = true;
+          else if (foundHead) {
+            headBase = min + (bin / binCount) * range;
+            break;
+          }
+        }
+      }
+      const connectorPosition = new THREE.Vector3();
+      connectorPosition.setComponent(axisIndex, headBase);
+      return {
+        quaternion: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), direction),
+        position: connectorPosition
+      };
     }
 
     async function beginFastenerInsertion(partId) {
@@ -2072,7 +2102,9 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       if (!part || !(part.fallbackProcedural === 'm3_phillips_screw' || /^fastener_m3x/.test(part.id))) return;
       try {
         const geometry = await getPartGeometry(part);
-        fastenerInsertState.localConnectorQuaternion = inferFastenerHeadFrame(geometry);
+        const headFrame = inferFastenerHeadFrame(geometry);
+        fastenerInsertState.localConnectorQuaternion = headFrame.quaternion;
+        fastenerInsertState.localConnectorPosition = headFrame.position;
         const ghost = createPartMesh(geometry, part.colorHex || '#C7CDD4', part.materialColors, part.materialOptions);
         ghost.name = 'Fastener Insertion Preview';
         ghost.traverse(node => {
@@ -2135,8 +2167,10 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       const worldFrame = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), worldOutward);
       const screwLocalFrame = fastenerInsertState.localConnectorQuaternion?.clone() || new THREE.Quaternion();
       const objectQuaternion = worldFrame.clone().multiply(screwLocalFrame.clone().invert());
+      const localHeadBase = fastenerInsertState.localConnectorPosition || new THREE.Vector3();
+      const headBaseWorldOffset = localHeadBase.clone().applyQuaternion(objectQuaternion);
       const depth = fastenerInsertState.depth;
-      const objectPosition = worldPoint.clone().addScaledVector(worldOutward, -depth);
+      const objectPosition = worldPoint.clone().sub(headBaseWorldOffset).addScaledVector(worldOutward, -depth);
       const connectorPosition = objectPosition.clone().applyMatrix4(instance.mesh.matrixWorld.clone().invert());
       const connectorQuaternion = instance.mesh.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(worldFrame);
       const screwDiameter = Number(fastenerInsertState.part?.diameter) || 3;
@@ -2155,7 +2189,9 @@ let catalogController, persistenceController, tools3DController, interfaceContro
 
     function applyFastenerGhostPose(target) {
       if (!target || !fastenerInsertState.ghost) return;
-      const objectPosition = target.worldPoint.clone().addScaledVector(target.worldOutward, -fastenerInsertState.depth);
+      const localHeadBase = fastenerInsertState.localConnectorPosition || new THREE.Vector3();
+      const headBaseWorldOffset = localHeadBase.clone().applyQuaternion(target.objectQuaternion);
+      const objectPosition = target.worldPoint.clone().sub(headBaseWorldOffset).addScaledVector(target.worldOutward, -fastenerInsertState.depth);
       fastenerInsertState.ghost.position.copy(objectPosition);
       fastenerInsertState.ghost.quaternion.copy(target.objectQuaternion);
       fastenerInsertState.ghost.visible = true;
@@ -2202,7 +2238,9 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       const target = fastenerInsertState.target;
       const part = fastenerInsertState.part;
       if (!fastenerInsertState.active || !target || !part || !target.compatible) return;
-      const position = target.worldPoint.clone().addScaledVector(target.worldOutward, -fastenerInsertState.depth);
+      const localHeadBase = fastenerInsertState.localConnectorPosition || new THREE.Vector3();
+      const position = target.worldPoint.clone().sub(localHeadBase.clone().applyQuaternion(target.objectQuaternion))
+        .addScaledVector(target.worldOutward, -fastenerInsertState.depth);
       const quaternion = target.objectQuaternion.clone();
       let screw = null;
       try {
@@ -2210,7 +2248,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         if (!screw) throw new Error('No se pudo crear la instancia del tornillo.');
         const mate = createMateRecord('fastened', target.instance, screw);
         mate.connectorA = target.connectorA;
-        mate.connectorB = { position: [0, 0, 0], quaternion: target.screwLocalFrame.toArray() };
+        mate.connectorB = { position: fastenerInsertState.localConnectorPosition.toArray(), quaternion: target.screwLocalFrame.toArray() };
         mate.connectorFeatures = { A: target.connectorA.feature, B: { type: 'screw-axis', diameter: part.diameter } };
         state.mates.push(mate);
         solveMateSet(THREE, [mate], state.sceneInstances);
