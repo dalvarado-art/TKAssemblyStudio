@@ -194,14 +194,13 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   modelPath: './modelos/Otros/protoboard-400.stl',
   material: 'Plástico blanco y marcadores de alimentación',
   colorHex: '#F5F3E9',
-  materialColors: ['#F5F3E9', '#E53935', '#2563EB'],
-  splitMaterialsByConnectedShells: true,
-  materialRegions: [
-    // Líneas de alimentación: rojo para positivo y azul para negativo.
-    { componentIndex: 0, materialIndex: 1, shape: 'box', min: [-41.1, 21.9, 8.49], max: [42.6, 22.6, 8.56] },
-    { componentIndex: 0, materialIndex: 2, shape: 'box', min: [-41.1, 20.0, 8.49], max: [42.6, 20.7, 8.56] },
-    { componentIndex: 0, materialIndex: 1, shape: 'box', min: [-41.1, -22.6, 8.49], max: [42.6, -21.9, 8.56] },
-    { componentIndex: 0, materialIndex: 2, shape: 'box', min: [-41.1, -20.7, 8.49], max: [42.6, -20.0, 8.56] }
+  materialColors: ['#F5F3E9'],
+  surfaceOverlays: [
+    // Rieles de alimentación: rojo (+) y azul (−), aplicados como bandas continuas sobre la cara superior.
+    { name: 'rail-positive-top', color: '#E53935', position: [0.75, 22.25, 8.59], size: [82, 0.42, 0.035] },
+    { name: 'rail-negative-top', color: '#2563EB', position: [0.75, 20.35, 8.59], size: [82, 0.42, 0.035] },
+    { name: 'rail-positive-bottom', color: '#E53935', position: [0.75, -22.25, 8.59], size: [82, 0.42, 0.035] },
+    { name: 'rail-negative-bottom', color: '#2563EB', position: [0.75, -20.35, 8.59], size: [82, 0.42, 0.035] }
   ],
   materialOptions: { perMaterial: [
     { metalness: 0.0, roughness: 0.72 },
