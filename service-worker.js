@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tk-assembly-studio-shell-v67';
+const CACHE_NAME = 'tk-assembly-studio-shell-v68';
 const APP_SHELL = [
   './',
   './index.html',
@@ -20,7 +20,7 @@ const APP_SHELL = [
   './styles/fonts/pxiByp8kv8JHgFVrLEj6Z1xlFQ.woff2',
   './styles/fonts/pxiByp8kv8JHgFVrLGT9Z1xlFQ.woff2',
   './styles/fonts/pxiEyp8kv8JHgFVrJJfecg.woff2',
-  './js/main.js?v=129',
+  './js/main.js?v=130',
   './js/laser-import.js',
   './js/app-init.js',
   './js/cloud-sync.js',
@@ -34,11 +34,11 @@ const APP_SHELL = [
   './js/qr-share.js?v=7',
   './js/manual-builder.js',
   './js/knex-snap.js',
-  './js/mobile-pwa.js?v=67',
+  './js/mobile-pwa.js?v=68',
   './js/ar-viewer.js?v=14',
   './js/i18n.js?v=35',
   './js/state.js',
-  './js/catalog-data.js?v=10',
+  './js/catalog-data.js?v=11',
   './js/geometry-factories.js',
   './js/storage/catalog-db.js',
   './vendor/three/build/three.module.js',
