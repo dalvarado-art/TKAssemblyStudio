@@ -82,9 +82,10 @@ export function initMobileAndPwaSupport({ showToast } = {}) {
     });
     panel.addEventListener('click', event => {
       if (event.target.closest('#btnToggleLayersMenu, #layersDropdownMenu, #matesToolbarMenu')) return;
-      // Mantener abierto Transformar al activar Rotar para que X/Y/Z aparezcan de inmediato.
-      if (event.target.closest('#btnModeRotate')) return;
-      if (event.target.closest('button, label')) requestAnimationFrame(() => { menu.open = false; });
+      // Cerrar el menú después de activar una herramienta; el modo queda activo en el estado 3D.
+      if (event.target.closest('button, label')) {
+        requestAnimationFrame(() => { menu.open = false; });
+      }
     });
     return { menu, panel };
   };
