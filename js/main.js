@@ -4057,7 +4057,14 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         });
         if (selectionRotationGizmo) {
           selectionRotationGizmo.rings.forEach(ring => {
-            ring.group.visible = ring.axis === axis;
+            const active = ring.axis === axis;
+            ring.group.visible = active;
+            ring.band.material.opacity = active ? 0.42 : 0.12;
+            ring.group.traverse(child => {
+              if (child.isMesh && child.material && child !== ring.band) {
+                child.material.opacity = active ? 0.95 : 0.25;
+              }
+            });
           });
           updateSelectionRotationGizmoPose();
         }
@@ -4196,9 +4203,34 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         }, true);
       });
 
-      document.querySelectorAll('[data-qp-rot]').forEach(btn => {
-        btn.addEventListener('click', () => setToolMode('rotate', btn.dataset.qpRot));
-      });
+      // Los botones Aro X/Y/Z del menú de doble clic controlan directamente el gizmo principal.
+      document.addEventListener('click', event => {
+        const btn = event.target.closest('[data-qp-rot]');
+        if (!btn) return;
+        const axis = btn.dataset.qpRot;
+        if (!['x', 'y', 'z'].includes(axis)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
+        if (state.transformMode !== 'rotate' || !selectionRotationGizmo) {
+          setToolMode('rotate', axis);
+        }
+        selectionRotationPreferredAxis = axis;
+        setSelectionRotationAxis(axis);
+        if (selectionRotationGizmo) {
+          selectionRotationGizmo.rings.forEach(ring => {
+            const active = ring.axis === axis;
+            ring.group.visible = active;
+            ring.band.material.opacity = active ? 0.42 : 0.12;
+            ring.group.traverse(child => {
+              if (child.isMesh && child.material && child !== ring.band) {
+                child.material.opacity = active ? 0.95 : 0.25;
+              }
+            });
+          });
+          updateSelectionRotationGizmoPose();
+        }
+      }, true);
       document.querySelectorAll('[data-rotation-axis]').forEach(button => {
         button.addEventListener('click', event => {
           event.preventDefault();
