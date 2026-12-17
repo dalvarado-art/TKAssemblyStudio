@@ -818,8 +818,11 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       if (mode === 'rotate') setSelectionRotationAxis(['x', 'y', 'z'].includes(rotationAxis) ? rotationAxis : selectionRotationPreferredAxis);
       const axisSelector = document.getElementById('rotationAxisSelector');
       if (axisSelector) {
-        axisSelector.classList.toggle('hidden', mode !== 'rotate');
-        axisSelector.classList.toggle('flex', mode === 'rotate');
+        const showAxes = mode === 'rotate';
+        axisSelector.classList.toggle('hidden', !showAxes);
+        axisSelector.classList.toggle('flex', showAxes);
+        axisSelector.style.display = showAxes ? 'inline-flex' : 'none';
+        axisSelector.setAttribute('aria-hidden', String(!showAxes));
       }
       ['btnModeDrag', 'btnModeOrbit', 'btnModeTranslate', 'btnModeRotate'].forEach(id => {
         document.getElementById(id)?.classList.remove('active');
@@ -4038,6 +4041,15 @@ let catalogController, persistenceController, tools3DController, interfaceContro
           button.setAttribute('aria-pressed', String(active));
         });
       }
+
+      // Conectar explícitamente los controles X/Y/Z con el eje activo del gizmo.
+      document.querySelectorAll('[data-rotation-axis]').forEach(button => {
+        button.addEventListener('click', event => {
+          event.preventDefault();
+          event.stopPropagation();
+          setToolMode('rotate', button.dataset.rotationAxis);
+        });
+      });
 
       const canvas = renderer.domElement;
       const finishSelectionRotationDrag = event => {
