@@ -817,7 +817,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       state.transformMode = mode;
       if (mode === 'rotate') setSelectionRotationAxis(['x', 'y', 'z'].includes(rotationAxis) ? rotationAxis : selectionRotationPreferredAxis);
       const axisSelector = document.getElementById('rotationAxisSelector');
-      if (axisSelector) { axisSelector.classList.toggle('hidden', mode !== 'rotate'); axisSelector.classList.toggle('flex', mode === 'rotate'); }
+      if (axisSelector) { axisSelector.style.display = mode === 'rotate' ? 'flex' : 'none'; }
       ['btnModeDrag', 'btnModeOrbit', 'btnModeTranslate', 'btnModeRotate'].forEach(id => {
         document.getElementById(id)?.classList.remove('active');
       });
@@ -4067,15 +4067,15 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         drag.lastPointerAngle = hit.angle;
         drag.accumulatedAngle += deltaAngle;
 
-        const step = drag.shiftSnap ? Math.PI / 8 : Math.PI / 180;
+        const step = (drag.shiftSnap || event.shiftKey) ? Math.PI / 8 : Math.PI / 180;
         const targetAngle = Math.round(drag.accumulatedAngle / step) * step;
         const rotationDelta = targetAngle - drag.appliedAngle;
         if (Math.abs(rotationDelta) < 0.0001) return;
         rotateSelectionAroundCenter(drag.ring.axis, rotationDelta, false);
         drag.appliedAngle = targetAngle;
         drag.didRotate = true;
-        drag.ring.currentAngle = drag.accumulatedAngle;
-        updateSelectionRotationAngleLabel(drag.ring, drag.accumulatedAngle);
+        drag.ring.currentAngle = drag.appliedAngle;
+        updateSelectionRotationAngleLabel(drag.ring, drag.appliedAngle);
         updateSelectionRotationGizmoPose();
       }, true);
       ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => {
@@ -4131,7 +4131,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         const step = drag.shiftSnap ? Math.PI / 8 : Math.PI / 180;
         const targetAngle = Math.round(drag.accumulatedAngle / step) * step;
         const rotationDelta = targetAngle - drag.appliedAngle;
-        const mode = drag.shiftSnap ? 'Shift · 22.5°' : 'Normal · 1°';
+        const mode = (drag.shiftSnap || event.shiftKey) ? 'Shift · 22.5°' : 'Normal · 1°';
         if (Math.abs(rotationDelta) < 0.0001) {
           updateQuickJointRotationDisplay(quickJointRotationDisplayAngle, mode);
           return;
