@@ -49,7 +49,7 @@ export function createCatalogController(getContext) {
       };
 
       if (state.filterCategory === 'ALL') {
-        const categoryOrder = ['Actuadores', 'Sensores', 'Placas', 'Impresiones 3D', 'MDF', 'Acrílico', 'Tornillería', 'Otros'];
+        const categoryOrder = ['Actuadores', 'Sensores', 'Placas', 'Impresiones 3D', 'MDF', 'Acrílico', 'Tornillería', 'Baterías', 'Otros'];
         const groupedHtml = categoryOrder.map(cat => {
           const items = filtered.filter(p => p.category === cat);
           if (items.length === 0) return '';
