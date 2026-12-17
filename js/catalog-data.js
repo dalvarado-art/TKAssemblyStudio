@@ -127,9 +127,9 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   splitMaterialsByConnectedShells: true,
   materialRegions: [
     // Patilla del ánodo: metal plateado, separada de la cápsula roja.
-    { componentIndex: 0, materialIndex: 1, shape: 'box', min: [-1.7, -0.4, -26.5], max: [-0.9, 0.4, -8.8] },
+    { componentIndex: 0, materialIndex: 1, shape: 'box', min: [-1.7, -0.4, -26.5], max: [-0.9, 0.4, -2.8] },
     // Patilla del cátodo: metal plateado, separada de la cápsula roja.
-    { componentIndex: 0, materialIndex: 1, shape: 'box', min: [0.9, -0.4, -26.5], max: [1.7, 0.4, -8.8] }
+    { componentIndex: 0, materialIndex: 1, shape: 'box', min: [0.9, -0.4, -26.5], max: [1.7, 0.4, -2.8] }
   ],
   quickColorOptions: [
     { name: 'Red', hex: '#E53935' },
