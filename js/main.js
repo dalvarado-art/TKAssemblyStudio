@@ -11,11 +11,11 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { importLaserDrawing, geometryFromStoredData, createLaserMaterialOptions } from './laser-import.js';
-import { KNEX_COLORS, PRELOADED_PARTS, KID_KNEX_PARTS } from './catalog-data.js?v=9';
+import { KNEX_COLORS, PRELOADED_PARTS, KID_KNEX_PARTS } from './catalog-data.js?v=10';
 import { createGreenConnectorGeometry, createGrey45ConnectorGeometry, createWhite8WayConnectorGeometry, createMediumGearGeometry, createSmallGearGeometry, createBlueRodGeometry, createM3PhillipsScrewGeometry } from './geometry-factories.js';
 import { db } from './storage/catalog-db.js';
 import { state, persistActiveModelId, clearActiveModelSession, getRequestedActiveModelId } from './state.js';
-import { initMobileAndPwaSupport, shareOrDownloadFile } from './mobile-pwa.js?v=66';
+import { initMobileAndPwaSupport, shareOrDownloadFile } from './mobile-pwa.js?v=67';
 import { closeARViewer, initARViewerControls, openARViewer } from './ar-viewer.js?v=14';
 import { createManualBuilderController } from './manual-builder.js';
 import { createKnexSnapSystem } from './knex-snap.js';
@@ -535,9 +535,16 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       geom.translate(-shift.x, -shift.y, -shift.z);
       geom.computeVertexNormals();
 
-      // Rotar piezas planas para quedar acostadas sobre el plano X-Z por defecto
+      // Orientación específica del modelo, aplicada después de centrar la geometría.
+      // modelRotation usa radianes y el orden X -> Y -> Z.
       if (!part.rawOrientation) {
         geom.rotateX(-Math.PI / 2);
+      }
+      const modelRotation = Array.isArray(part.modelRotation) ? part.modelRotation : [0, 0, 0];
+      if (modelRotation.some(angle => Number(angle) !== 0)) {
+        geom.rotateX(Number(modelRotation[0]) || 0);
+        geom.rotateY(Number(modelRotation[1]) || 0);
+        geom.rotateZ(Number(modelRotation[2]) || 0);
       }
 
       // Ajustar coordenadas de puertos al nuevo espacio centrado y rotado
@@ -552,10 +559,21 @@ let catalogController, persistenceController, tools3DController, interfaceContro
               vPos.applyAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
               vDir.applyAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
             }
+            for (const [axis, angle] of modelRotation.entries()) {
+              if (!Number(angle)) continue;
+              const axisVector = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)][axis];
+              vPos.applyAxisAngle(axisVector, Number(angle));
+              vDir.applyAxisAngle(axisVector, Number(angle));
+            }
             const out = { ...p, pos: vPos.toArray(), dir: vDir.toArray() };
             if (p.axisDir) {
               const vAx = new THREE.Vector3(...p.axisDir).normalize();
               if (!part.rawOrientation) vAx.applyAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
+              for (const [axis, angle] of modelRotation.entries()) {
+                if (!Number(angle)) continue;
+                const axisVector = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)][axis];
+                vAx.applyAxisAngle(axisVector, Number(angle));
+              }
               out.axisDir = vAx.toArray();
             }
             return out;
@@ -567,6 +585,11 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       if (Array.isArray(part.hingePivotRaw) && !part._hingePivotNormalized) {
         const pivot = new THREE.Vector3(...part.hingePivotRaw).sub(shift);
         if (!part.rawOrientation) pivot.applyAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
+        for (const [axis, angle] of modelRotation.entries()) {
+          if (!Number(angle)) continue;
+          const axisVector = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)][axis];
+          pivot.applyAxisAngle(axisVector, Number(angle));
+        }
         part._hingePivotNormalized = pivot.toArray();
       }
 
