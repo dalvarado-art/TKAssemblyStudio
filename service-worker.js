@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tk-assembly-studio-shell-v33';
+const CACHE_NAME = 'tk-assembly-studio-shell-v34';
 const APP_SHELL = [
   './',
   './index.html',
@@ -35,7 +35,7 @@ const APP_SHELL = [
   './js/qr-share.js?v=7',
   './js/manual-builder.js',
   './js/knex-snap.js',
-  './js/mobile-pwa.js?v=50',
+  './js/mobile-pwa.js?v=51',
   './js/ar-viewer.js?v=14',
   './js/i18n.js?v=35',
   './js/state.js',
