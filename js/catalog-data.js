@@ -67,18 +67,19 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   description: 'Motorreductor TT DC con caja reductora amarilla, cubierta cilíndrica amarilla, motor gris, tapa negra y ejes metálicos.',
   modelPath: './modelos/actuadores/motortt.stl',
   splitMaterialsByConnectedShells: true,
-  materialColors: ['#FFD629', '#BFC5CC', '#17191E'],
+  materialColors: ['#FFD629', '#BFC5CC', '#17191E', '#F8FAFC'],
   materialRegions: [
-    // Eje de salida del motor y eje del reductor: metal claro.
-    { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'y', center: [0, 11.25], radius: 3.2, min: -47.7, max: -42.4 },
-    { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'y', center: [0, 11.25], radius: 2.8, min: 25.8, max: 31.0 },
+    // Ejes de salida: blanco / gris muy claro, como en la referencia.
+    { componentIndex: 0, materialIndex: 3, shape: 'cylinder', axis: 'y', center: [0, 11.25], radius: 3.2, min: -47.7, max: -42.4 },
+    { componentIndex: 0, materialIndex: 3, shape: 'cylinder', axis: 'y', center: [0, 11.25], radius: 2.8, min: 25.8, max: 31.0 },
     // Tapa negra trasera del motor.
     { componentIndex: 0, materialIndex: 2, shape: 'cylinder', axis: 'y', center: [0, 11.25], radius: 14.0, min: -42.7, max: -37.7 },
     // Cuerpo cilíndrico metálico del motor. La sección frontal queda amarilla
     // como cubierta intermedia, igual que en el motor TT de referencia.
     { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'y', center: [0, 11.25], radius: 13.0, min: -37.7, max: -22.627 },
-    // Eje lateral de salida del reductor.
-    { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'x', center: [14.7, 11.25], radius: 2.8, min: -19.2, max: 19.2 }
+    // Eje lateral de salida: solo el cilindro; el soporte cuadrado perforado
+    // permanece amarillo. En el eje X, el centro radial corresponde a Y/Z.
+    { componentIndex: 0, materialIndex: 3, shape: 'cylinder', axis: 'x', center: [11.25, 11.25], radius: 2.8, min: -19.2, max: 19.2 }
   ],
   colorHex: '#FFD629',
   materialOptions: {
