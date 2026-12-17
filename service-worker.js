@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tk-assembly-studio-shell-v56';
+const CACHE_NAME = 'tk-assembly-studio-shell-v57';
 const APP_SHELL = [
   './',
   './index.html',
@@ -20,7 +20,7 @@ const APP_SHELL = [
   './styles/fonts/pxiByp8kv8JHgFVrLEj6Z1xlFQ.woff2',
   './styles/fonts/pxiByp8kv8JHgFVrLGT9Z1xlFQ.woff2',
   './styles/fonts/pxiEyp8kv8JHgFVrJJfecg.woff2',
-  './js/main.js?v=113',
+  './js/main.js?v=122',
   './js/laser-import.js',
   './js/app-init.js',
   './js/cloud-sync.js',
@@ -34,11 +34,11 @@ const APP_SHELL = [
   './js/qr-share.js?v=7',
   './js/manual-builder.js',
   './js/knex-snap.js',
-  './js/mobile-pwa.js?v=51',
+  './js/mobile-pwa.js?v=60',
   './js/ar-viewer.js?v=14',
   './js/i18n.js?v=35',
   './js/state.js',
-  './js/catalog-data.js',
+  './js/catalog-data.js?v=3',
   './js/geometry-factories.js',
   './js/storage/catalog-db.js',
   './vendor/three/build/three.module.js',
@@ -50,6 +50,7 @@ const APP_SHELL = [
   './modelos/tornilleria/tornillos/screw-m310.stl',
   './modelos/tornilleria/tornillos/screw-m330.stl',
   './modelos/tornilleria/tuercas/nut-m3.stl',
+  './modelos/actuadores/servo.stl',
   './vendor/three/examples/jsm/exporters/GLTFExporter.js',
   './vendor/three/examples/jsm/utils/TextureUtils.js',
   './vendor/qr/qrcode.min.js',
