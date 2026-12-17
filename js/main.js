@@ -437,7 +437,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
             )));
             return minZA - minZB;
           });
-          if (orderedComponents.length > 1 && orderedComponents.length <= (part.materialColors?.length || 1)) {
+          if (orderedComponents.length >= 1 && orderedComponents.length <= (part.materialColors?.length || 1)) {
             // La carcasa SG90 y el eje blanco comparten una misma isla STL:
             // subdividir la segunda isla por región geométrica, no colorearla completa.
             const materialCount = part.materialColors?.length || 1;
@@ -452,9 +452,14 @@ let catalogController, persistenceController, tools3DController, interfaceContro
                   const cx = (positions.getX(triangle * 3) + positions.getX(triangle * 3 + 1) + positions.getX(triangle * 3 + 2)) / 3;
                   const cy = (positions.getY(triangle * 3) + positions.getY(triangle * 3 + 1) + positions.getY(triangle * 3 + 2)) / 3;
                   const cz = (positions.getZ(triangle * 3) + positions.getZ(triangle * 3 + 1) + positions.getZ(triangle * 3 + 2)) / 3;
-                  if (region.shape === 'cylinder' && region.axis === 'z') {
-                    const dx = cx - region.center[0], dy = cy - region.center[1];
-                    if (cz >= region.min && cz <= region.max && Math.hypot(dx, dy) <= region.radius) {
+                  if (region.shape === 'cylinder') {
+                    const point = [cx, cy, cz];
+                    const axisIndex = ({ x: 0, y: 1, z: 2 })[region.axis] ?? 2;
+                    const radialAxes = [0, 1, 2].filter(axis => axis !== axisIndex);
+                    const axial = point[axisIndex];
+                    const dx = point[radialAxes[0]] - region.center[0];
+                    const dy = point[radialAxes[1]] - region.center[1];
+                    if (axial >= region.min && axial <= region.max && Math.hypot(dx, dy) <= region.radius) {
                       materialIndex = region.materialIndex;
                     }
                   }
