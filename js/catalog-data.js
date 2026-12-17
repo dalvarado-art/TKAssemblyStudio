@@ -169,6 +169,24 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   rawOrientation: true,
   scale: 1
 }, {
+  id: 'batteryholder_2x18650',
+  name: 'Battery Holder 2 x 18650',
+  category: 'Baterías',
+  description: 'Portabaterías doble para dos celdas 18650. Carcasa plástica negra con resortes y contactos eléctricos metálicos plateados.',
+  modelPath: './modelos/Baterias/batteryholder-18650.stl',
+  material: 'Plástico y contactos metálicos',
+  colorHex: '#181C24',
+  materialColors: ['#181C24', '#C7CCD2'],
+  splitMaterialsByConnectedShells: true,
+  componentMaterials: [0, 1, 1, 1, 1, 1, 1],
+  materialOptions: { perMaterial: [
+    { metalness: 0.02, roughness: 0.62 },
+    { metalness: 0.82, roughness: 0.27 }
+  ] },
+  fallbackPorts: [],
+  rawOrientation: true,
+  scale: 1
+}, {
   id: 'sensor_rotary_speed_encoder',
   name: 'Rotary Speed Encoder',
   category: 'Otros',
