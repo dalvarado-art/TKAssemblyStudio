@@ -69,9 +69,10 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   splitMaterialsByConnectedShells: true,
   materialColors: ['#FFD629', '#BFC5CC', '#17191E', '#F8FAFC'],
   materialRegions: [
-    // Ejes de salida: blanco / gris muy claro, como en la referencia.
-    { componentIndex: 0, materialIndex: 3, shape: 'cylinder', axis: 'y', center: [0, 11.25], radius: 3.2, min: -47.7, max: -42.4 },
-    { componentIndex: 0, materialIndex: 3, shape: 'cylinder', axis: 'y', center: [0, 11.25], radius: 3.5, min: 25.0, max: 31.5 },
+    // Eje del motor trasero: radio real aproximado del vástago, sin invadir la tapa negra.
+    { componentIndex: 0, materialIndex: 3, shape: 'cylinder', axis: 'y', center: [0, 11.25], radius: 1.95, min: -47.7, max: -42.4 },
+    // Eje vertical pasante: eje Z del STL, blanco en toda la pieza (incluidas las partes visibles arriba y abajo).
+    { componentIndex: 0, materialIndex: 3, shape: 'cylinder', axis: 'z', center: [0, -5.9], radius: 3.5, min: 0.9, max: 21.6 },
     // Tapa negra trasera del motor.
     { componentIndex: 0, materialIndex: 2, shape: 'cylinder', axis: 'y', center: [0, 11.25], radius: 14.0, min: -42.7, max: -37.7 },
     // Cuerpo cilíndrico metálico del motor. La sección frontal queda amarilla
@@ -81,7 +82,7 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
     { componentIndex: 0, materialIndex: 0, shape: 'box', min: [-19.3, 12.5, 8.2], max: [-11.3, 17.0, 14.3] },
     { componentIndex: 0, materialIndex: 0, shape: 'box', min: [11.3, 12.5, 8.2], max: [19.3, 17.0, 14.3] },
     // El eje cilíndrico se procesa al final para mantenerlo blanco incluso dentro de los soportes.
-    { componentIndex: 0, materialIndex: 3, shape: 'cylinder', axis: 'x', center: [14.7, 11.25], radius: 2.35, min: -18.5, max: 19.2 },
+    { componentIndex: 0, materialIndex: 3, shape: 'cylinder', axis: 'x', center: [14.7, 11.25], radius: 1.5, min: -18.5, max: 19.2 },
   ],
   colorHex: '#FFD629',
   materialOptions: {
