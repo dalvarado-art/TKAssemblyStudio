@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tk-assembly-studio-shell-v91';
+const CACHE_NAME = 'tk-assembly-studio-shell-v92';
 const APP_SHELL = [
   './',
   './index.html',
@@ -20,7 +20,7 @@ const APP_SHELL = [
   './styles/fonts/pxiByp8kv8JHgFVrLEj6Z1xlFQ.woff2',
   './styles/fonts/pxiByp8kv8JHgFVrLGT9Z1xlFQ.woff2',
   './styles/fonts/pxiEyp8kv8JHgFVrJJfecg.woff2',
-  './js/main.js?v=134',
+  './js/main.js?v=135',
   './js/laser-import.js',
   './js/app-init.js',
   './js/cloud-sync.js',
@@ -38,7 +38,7 @@ const APP_SHELL = [
   './js/ar-viewer.js?v=14',
   './js/i18n.js?v=35',
   './js/state.js',
-  './js/catalog-data.js?v=28',
+  './js/catalog-data.js?v=29',
   './js/geometry-factories.js',
   './js/storage/catalog-db.js',
   './vendor/three/build/three.module.js',
@@ -54,6 +54,7 @@ const APP_SHELL = [
   './modelos/actuadores/motortt.stl',
   './modelos/actuadores/led5mm.stl',
   './modelos/Baterias/battery-18650.stl',
+  './modelos/Baterias/batteryholder-18650.stl',
   './vendor/three/examples/jsm/exporters/GLTFExporter.js',
   './vendor/three/examples/jsm/utils/TextureUtils.js',
   './vendor/qr/qrcode.min.js',
