@@ -187,6 +187,30 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   rawOrientation: true,
   scale: 1
 }, {
+  id: 'protoboard_400',
+  name: 'Protoboard 400 puntos',
+  category: 'Otros',
+  description: 'Protoboard de 400 puntos con canal central y rieles laterales de alimentación positivo y negativo.',
+  modelPath: './modelos/Otros/protoboard-400.stl',
+  material: 'Plástico blanco y marcadores de alimentación',
+  colorHex: '#F5F3E9',
+  materialColors: ['#F5F3E9', '#E53935', '#2563EB'],
+  materialRegions: [
+    // Líneas de alimentación: rojo para positivo y azul para negativo.
+    { componentIndex: 0, materialIndex: 1, shape: 'box', min: [-41.1, 21.9, 8.49], max: [42.6, 22.6, 8.56] },
+    { componentIndex: 0, materialIndex: 2, shape: 'box', min: [-41.1, 20.0, 8.49], max: [42.6, 20.7, 8.56] },
+    { componentIndex: 0, materialIndex: 1, shape: 'box', min: [-41.1, -22.6, 8.49], max: [42.6, -21.9, 8.56] },
+    { componentIndex: 0, materialIndex: 2, shape: 'box', min: [-41.1, -20.7, 8.49], max: [42.6, -20.0, 8.56] }
+  ],
+  materialOptions: { perMaterial: [
+    { metalness: 0.0, roughness: 0.72 },
+    { metalness: 0.0, roughness: 0.58 },
+    { metalness: 0.0, roughness: 0.58 }
+  ] },
+  fallbackPorts: [],
+  rawOrientation: true,
+  scale: 1
+}, {
   id: 'sensor_rotary_speed_encoder',
   name: 'Rotary Speed Encoder',
   category: 'Otros',
