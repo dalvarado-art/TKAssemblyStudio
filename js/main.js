@@ -2100,6 +2100,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         group.add(ringGroup);
         return {
           axis,
+          currentAngle: 0,
           group: ringGroup,
           band,
           radius,
@@ -3938,6 +3939,50 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         scheduleAutoSave();
       });
 
+      function getRotationLabelHit(event, label) {
+        if (!label) return false;
+        const rect = renderer.domElement.getBoundingClientRect();
+        if (!rect.width || !rect.height) return false;
+        quickJointRotationNdc.set(
+          ((event.clientX - rect.left) / rect.width) * 2 - 1,
+          -((event.clientY - rect.top) / rect.height) * 2 + 1
+        );
+        quickJointRotationRaycaster.setFromCamera(quickJointRotationNdc, activeCamera);
+        return quickJointRotationRaycaster.intersectObject(label, false).length > 0;
+      }
+
+      function promptSelectionRotationAngle(ring) {
+        const current = THREE.MathUtils.radToDeg(ring.currentAngle || 0);
+        const raw = window.prompt('Ángulo de rotación en grados:', String(Math.round(current * 10) / 10));
+        if (raw === null) return;
+        const degrees = Number(raw.replace(',', '.'));
+        if (!Number.isFinite(degrees)) { showToast('Escribe un ángulo numérico válido.', 'warning'); return; }
+        const target = THREE.MathUtils.degToRad(degrees);
+        const delta = target - (ring.currentAngle || 0);
+        if (Math.abs(delta) < 0.0001) return;
+        rotateSelectionAroundCenter(ring.axis, delta, false);
+        ring.currentAngle = target;
+        updateSelectionRotationAngleLabel(ring, target);
+        updateSelectionRotationGizmoPose();
+        pushHistorySnapshot();
+        scheduleAutoSave();
+      }
+
+      function promptQuickJointRotationAngle() {
+        const raw = window.prompt('Ángulo de rotación en grados:', String(Math.round(THREE.MathUtils.radToDeg(quickJointRotationDisplayAngle) * 10) / 10));
+        if (raw === null) return;
+        const degrees = Number(raw.replace(',', '.'));
+        if (!Number.isFinite(degrees)) { showToast('Escribe un ángulo numérico válido.', 'warning'); return; }
+        const target = THREE.MathUtils.degToRad(degrees);
+        const delta = target - quickJointRotationDisplayAngle;
+        if (Math.abs(delta) < 0.0001) return;
+        const connector = state.sceneInstances.find(instance => instance.uid === quickJointRotationGizmo?.connectorUid);
+        if (!connector || !rotateConnectorAroundConnectedAxis(connector, delta, false)) return;
+        updateQuickJointRotationDisplay(target, 'Ángulo manual');
+        pushHistorySnapshot();
+        scheduleAutoSave();
+      }
+
       const canvas = renderer.domElement;
       const finishSelectionRotationDrag = event => {
         const drag = selectionRotationDragState;
@@ -3949,6 +3994,8 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       };
       canvas.addEventListener('pointerdown', event => {
         if ((event.pointerType === 'mouse' && event.button !== 0) || !selectionRotationGizmo) return;
+        const labelRing = selectionRotationGizmo.rings.find(ring => getRotationLabelHit(event, ring.label));
+        if (labelRing) { event.preventDefault(); event.stopImmediatePropagation(); promptSelectionRotationAngle(labelRing); return; }
         const hit = getSelectionRotationPointerData(event, true);
         if (!hit) return;
         event.preventDefault();
@@ -3976,7 +4023,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         drag.lastPointerAngle = hit.angle;
         drag.accumulatedAngle += deltaAngle;
 
-        const fineAdjustment = hit.radius >= drag.ring.radius * 0.86;
+        const fineAdjustment = hit.radius <= drag.ring.radius * 0.76 || hit.radius >= drag.ring.radius * 0.94;
         const step = fineAdjustment ? Math.PI / 180 : Math.PI / 8;
         const targetAngle = Math.round(drag.accumulatedAngle / step) * step;
         const rotationDelta = targetAngle - drag.appliedAngle;
@@ -3984,6 +4031,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         rotateSelectionAroundCenter(drag.ring.axis, rotationDelta, false);
         drag.appliedAngle = targetAngle;
         drag.didRotate = true;
+        drag.ring.currentAngle = drag.accumulatedAngle;
         updateSelectionRotationAngleLabel(drag.ring, drag.accumulatedAngle);
         updateSelectionRotationGizmoPose();
       }, true);
@@ -4005,6 +4053,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       };
       canvas.addEventListener('pointerdown', event => {
         if ((event.pointerType === 'mouse' && event.button !== 0) || !quickJointRotationGizmo) return;
+        if (getRotationLabelHit(event, quickJointRotationGizmo.label)) { event.preventDefault(); event.stopImmediatePropagation(); promptQuickJointRotationAngle(); return; }
         const hit = getQuickJointRotationPointerData(event, true);
         if (!hit) return;
         const connector = state.sceneInstances.find(instance => instance.uid === quickJointRotationGizmo.connectorUid);
@@ -4035,11 +4084,11 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         drag.lastPointerAngle = hit.angle;
         drag.accumulatedAngle += deltaAngle;
 
-        const fineAdjustment = hit.radius >= quickJointRotationGizmo.radius * 0.86;
+        const fineAdjustment = hit.radius <= quickJointRotationGizmo.radius * 0.76 || hit.radius >= quickJointRotationGizmo.radius * 0.94;
         const step = fineAdjustment ? Math.PI / 180 : Math.PI / 8;
         const targetAngle = Math.round(drag.accumulatedAngle / step) * step;
         const rotationDelta = targetAngle - drag.appliedAngle;
-        const mode = fineAdjustment ? 'Ajuste fino · 1°' : 'Ajuste grueso · 22.5°';
+        const mode = fineAdjustment ? 'Borde · 1°' : 'Centro · 22.5°';
         if (Math.abs(rotationDelta) < 0.0001) {
           updateQuickJointRotationDisplay(quickJointRotationDisplayAngle, mode);
           return;
