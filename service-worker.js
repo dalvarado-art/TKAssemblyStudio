@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tk-assembly-studio-shell-v54';
+const CACHE_NAME = 'tk-assembly-studio-shell-v55';
 const APP_SHELL = [
   './',
   './index.html',
