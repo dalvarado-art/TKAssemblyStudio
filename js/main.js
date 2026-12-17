@@ -11,7 +11,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { importLaserDrawing, geometryFromStoredData, createLaserMaterialOptions } from './laser-import.js';
-import { KNEX_COLORS, PRELOADED_PARTS, KID_KNEX_PARTS } from './catalog-data.js?v=28';
+import { KNEX_COLORS, PRELOADED_PARTS, KID_KNEX_PARTS } from './catalog-data.js?v=29';
 import { createGreenConnectorGeometry, createGrey45ConnectorGeometry, createWhite8WayConnectorGeometry, createMediumGearGeometry, createSmallGearGeometry, createBlueRodGeometry, createM3PhillipsScrewGeometry } from './geometry-factories.js';
 import { db } from './storage/catalog-db.js';
 import { state, persistActiveModelId, clearActiveModelSession, getRequestedActiveModelId } from './state.js';
@@ -437,14 +437,14 @@ let catalogController, persistenceController, tools3DController, interfaceContro
             )));
             return minZA - minZB;
           });
-          if (orderedComponents.length >= 1 && orderedComponents.length <= (part.materialColors?.length || 1)) {
+          if (orderedComponents.length >= 1 && (orderedComponents.length <= (part.materialColors?.length || 1) || part.componentMaterials?.length >= orderedComponents.length)) {
             // La carcasa SG90 y el eje blanco comparten una misma isla STL:
             // subdividir la segunda isla por región geométrica, no colorearla completa.
             const materialCount = part.materialColors?.length || 1;
             const materialBuckets = Array.from({ length: materialCount }, () => []);
             orderedComponents.forEach((triangles, componentIndex) => {
               triangles.forEach(triangle => {
-                let materialIndex = 0; // Todo el STL es azul por defecto; solo las regiones explícitas reciben otro material.
+                let materialIndex = part.componentMaterials?.[componentIndex] ?? 0; // Permite asignar materiales por cada isla STL desconectada.
                 const regions = (part.materialRegions || []).filter(region =>
                   region.componentIndex === componentIndex
                 );
