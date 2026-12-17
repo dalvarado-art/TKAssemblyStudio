@@ -1,9 +1,9 @@
-const CACHE_NAME = 'tk-assembly-studio-shell-v68';
+const CACHE_NAME = 'tk-assembly-studio-shell-v69';
 const APP_SHELL = [
   './',
   './index.html',
   './tutorial.html',
-  './manifest.webmanifest?v=4',
+  './manifest.webmanifest?v=5',
   './img/IsotipoTK-app.png',
   './img/IsotipoTK-app-192.png',
   './img/IsotipoTK-color.png',
