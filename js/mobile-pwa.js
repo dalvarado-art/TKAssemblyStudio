@@ -274,7 +274,7 @@ export function initMobileAndPwaSupport({ showToast } = {}) {
 
   if ('serviceWorker' in navigator &&
       (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-    navigator.serviceWorker.register('./service-worker.js?v=97', {
+    navigator.serviceWorker.register('./service-worker.js?v=98', {
       updateViaCache: 'none'
     }).then(registration => registration.update()).catch(error => {
       console.warn('No se pudo registrar el service worker:', error);
