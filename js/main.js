@@ -1909,6 +1909,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       }, 0) / samples.length;
       const featureType = orientation < -0.15 ? 'bore' : 'boss';
 
+
       // A planar face crossing the axis near either end suggests a blind bore.
       const axialValues = samples.map(sample => sample.axial).sort((a, b) => a - b);
       const minAxial = axialValues[0], maxAxial = axialValues[axialValues.length - 1];
@@ -1919,36 +1920,17 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         const n = i * 3;
         capPoint.set(centers[n], centers[n + 1], centers[n + 2]);
         const offset = capPoint.clone().sub(center);
-        const axial = offset.dot(axis) - hitAxial;
+        const axial = offset.dot(axis);
         const radial = offset.addScaledVector(axis, -offset.dot(axis)).length();
         if (radial > radius * 0.82) continue;
         const normalDot = Math.abs(normals[n] * axis.x + normals[n + 1] * axis.y + normals[n + 2] * axis.z);
         if (normalDot < 0.9) continue;
-        if (Math.abs(axial - minAxial) < capTolerance) capAtMin = true;
-        if (Math.abs(axial - maxAxial) < capTolerance) capAtMax = true;
+        if (Math.abs(axial - wallAxialMin) < capTolerance) capAtMin = true;
+        if (Math.abs(axial - wallAxialMax) < capTolerance) capAtMax = true;
       }
       const depthType = featureType === 'bore'
         ? (capAtMin || capAtMax ? 'blind' : 'through-or-open')
         : 'external';
-      // Extremos axiales reales de la pared cilíndrica para situar la cabeza
-      // del tornillo en la boca del agujero, no en la profundidad del clic.
-      let wallAxialMin = Infinity, wallAxialMax = -Infinity;
-      const wallTolerance = Math.max(0.45, radius * 0.12);
-      for (let i = 0; i < triangleCount; i++) {
-        const n = i * 3;
-        point.set(centers[n], centers[n + 1], centers[n + 2]);
-        const delta = point.clone().sub(center);
-        const axial = delta.dot(axis);
-        const radial = delta.addScaledVector(axis, -axial).length();
-        normal.set(normals[n], normals[n + 1], normals[n + 2]);
-        if (Math.abs(normal.dot(axis)) > 0.28 || Math.abs(radial - radius) > wallTolerance) continue;
-        wallAxialMin = Math.min(wallAxialMin, axial);
-        wallAxialMax = Math.max(wallAxialMax, axial);
-      }
-      if (!Number.isFinite(wallAxialMin) || !Number.isFinite(wallAxialMax)) {
-        wallAxialMin = minAxial;
-        wallAxialMax = maxAxial;
-      }
       const diameter = radius * 2;
       const clearanceStandards = [
         { thread: 'M2', diameter: 2.2 }, { thread: 'M2.5', diameter: 2.7 },
@@ -2128,7 +2110,6 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       fastenerInsertState.ghost.position.copy(objectPosition);
       fastenerInsertState.ghost.quaternion.copy(target.objectQuaternion);
       fastenerInsertState.ghost.visible = true;
-      target.connectorA.position.copy;
       target.connectorA.position = objectPosition.clone().applyMatrix4(target.instance.mesh.matrixWorld.clone().invert()).toArray();
     }
 
