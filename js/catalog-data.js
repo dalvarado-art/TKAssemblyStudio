@@ -64,22 +64,27 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   id: 'actuator_tt_dc_gearmotor',
   name: 'Motorreductor TT DC',
   category: 'Actuadores',
-  description: 'Motorreductor TT DC con caja reductora amarilla, motor cilíndrico gris, tapa negra y eje metálico.',
+  description: 'Motorreductor TT DC con caja reductora amarilla, cubierta cilíndrica amarilla, motor gris, tapa negra y ejes metálicos.',
   modelPath: './modelos/actuadores/motortt.stl',
   splitMaterialsByConnectedShells: true,
-  materialColors: ['#F2D21B', '#AEB6C0', '#17191E'],
+  materialColors: ['#F2D21B', '#BFC5CC', '#17191E'],
   materialRegions: [
+    // Eje de salida del motor y eje del reductor: metal claro.
     { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'y', center: [0, 11.25], radius: 3.2, min: -47.7, max: -42.4 },
-    { componentIndex: 0, materialIndex: 2, shape: 'cylinder', axis: 'y', center: [0, 11.25], radius: 14.0, min: -42.5, max: -32.2 },
-    { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'y', center: [0, 11.25], radius: 13.0, min: -32.3, max: -13.0 },
-    { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'y', center: [0, 11.25], radius: 2.6, min: 25.8, max: 31.0 }
+    { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'y', center: [0, 11.25], radius: 2.8, min: 25.8, max: 31.0 },
+    // Tapa negra trasera del motor.
+    { componentIndex: 0, materialIndex: 2, shape: 'cylinder', axis: 'y', center: [0, 11.25], radius: 14.0, min: -42.7, max: -37.7 },
+    // Cuerpo cilíndrico metálico del motor.
+    { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'y', center: [0, 11.25], radius: 13.0, min: -37.7, max: -13.0 },
+    // Eje lateral de salida del reductor.
+    { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'x', center: [14.7, 11.25], radius: 2.8, min: -19.2, max: 19.2 }
   ],
   colorHex: '#F2D21B',
   materialOptions: {
     perMaterial: [
-      { roughness: 0.34, metalness: 0.04 },
-      { roughness: 0.28, metalness: 0.72 },
-      { roughness: 0.4, metalness: 0.42 }
+      { roughness: 0.38, metalness: 0.03 },
+      { roughness: 0.3, metalness: 0.68 },
+      { roughness: 0.4, metalness: 0.38 }
     ]
   },
   fallbackPorts: [],
