@@ -1933,3 +1933,141 @@
       font-weight: 700;
     }
   }
+
+
+/* Mobile catalog: dedicated bottom-sheet layout */
+@media (max-width: 639px) {
+  #leftSidebar {
+    box-sizing: border-box;
+    height: min(46dvh, 430px);
+    min-height: 250px;
+    max-height: calc(100dvh - 150px);
+    padding-bottom: max(env(safe-area-inset-bottom), 8px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  #leftSidebar > div:first-child {
+    flex: 0 0 auto;
+    min-height: 48px;
+    padding: 13px 14px 8px;
+  }
+
+  #leftSidebar > div:nth-child(2) {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 8px;
+    flex: 0 0 auto;
+    width: 100%;
+    padding: 9px 12px 10px;
+  }
+
+  #leftSidebar > div:nth-child(2) input,
+  #leftSidebar > div:nth-child(2) select {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    height: 40px;
+    flex: none;
+    font-size: 13px;
+  }
+
+  #leftSidebar > div:nth-child(2) input {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  #leftSidebar > div:nth-child(2) select {
+    padding-left: 12px;
+    padding-right: 32px;
+  }
+
+  #leftSidebar #partsCatalogList {
+    box-sizing: border-box;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 9px;
+    width: 100%;
+    min-height: 0;
+    padding: 10px 12px 14px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #leftSidebar #partsCatalogList > div:not(.group) {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  #leftSidebar #partsCatalogList > div:not(.group) > div:first-child {
+    padding: 2px 2px 3px;
+  }
+
+  #leftSidebar #partsCatalogList .group {
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 62px;
+    padding: 8px;
+    gap: 9px;
+    border-radius: 10px;
+  }
+
+  #leftSidebar #partsCatalogList .group > button:first-child {
+    min-width: 0;
+    gap: 9px;
+  }
+
+  #leftSidebar #partsCatalogList .group > button:first-child > div:first-child {
+    width: 44px;
+    height: 44px;
+  }
+
+  #leftSidebar #partsCatalogList .group canvas[data-part-preview] {
+    width: 44px;
+    height: 44px;
+  }
+
+  #leftSidebar #partsCatalogList .group > button:last-child {
+    min-width: 34px;
+    min-height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #leftSidebar > div:nth-child(5) {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    padding: 7px 10px max(7px, env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+
+  #leftSidebar > div:nth-child(5) button,
+  #leftSidebar > div:nth-child(5) label {
+    min-height: 34px;
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+
+  #leftSidebar::before {
+    top: 5px;
+    width: 34px;
+    height: 4px;
+  }
+
+  #leftSidebar > div:first-child h2 {
+    font-size: 15px;
+  }
+}
