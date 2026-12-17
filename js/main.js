@@ -11,7 +11,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { importLaserDrawing, geometryFromStoredData, createLaserMaterialOptions } from './laser-import.js';
-import { KNEX_COLORS, PRELOADED_PARTS, KID_KNEX_PARTS } from './catalog-data.js?v=31';
+import { KNEX_COLORS, PRELOADED_PARTS, KID_KNEX_PARTS } from './catalog-data.js?v=32';
 import { createGreenConnectorGeometry, createGrey45ConnectorGeometry, createWhite8WayConnectorGeometry, createMediumGearGeometry, createSmallGearGeometry, createBlueRodGeometry, createM3PhillipsScrewGeometry } from './geometry-factories.js';
 import { db } from './storage/catalog-db.js';
 import { state, persistActiveModelId, clearActiveModelSession, getRequestedActiveModelId } from './state.js';
@@ -729,6 +729,34 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       const mesh = part.isHinge
         ? createHingeMesh(geom, colorHex, part, opts.hingeAngle)
         : createPartMesh(part.isFlexible ? flexBaseGeometry.clone() : geom, colorHex, part.materialColors, part.materialOptions);
+
+      // Overlays de superficie para marcas gráficas que no forman parte de la malla STL.
+      // Se usan para las líneas de alimentación de la protoboard, evitando colorear triángulos parciales.
+      if (Array.isArray(part.surfaceOverlays) && mesh.isMesh) {
+        part.surfaceOverlays.forEach(overlay => {
+          const geometry = new THREE.BoxGeometry(
+            Number(overlay.size?.[0]) || 1,
+            Number(overlay.size?.[1]) || 0.1,
+            Number(overlay.size?.[2]) || 0.04
+          );
+          const material = new THREE.MeshBasicMaterial({
+            color: overlay.color || '#E53935',
+            side: THREE.DoubleSide,
+            toneMapped: false
+          });
+          const stripe = new THREE.Mesh(geometry, material);
+          stripe.name = overlay.name || 'surfaceOverlay';
+          stripe.position.set(
+            Number(overlay.position?.[0]) || 0,
+            Number(overlay.position?.[1]) || 0,
+            Number(overlay.position?.[2]) || 0
+          );
+          stripe.renderOrder = 2;
+          stripe.castShadow = false;
+          stripe.receiveShadow = false;
+          mesh.add(stripe);
+        });
+      }
 
       if (opts.position) {
         mesh.position.fromArray(opts.position);
