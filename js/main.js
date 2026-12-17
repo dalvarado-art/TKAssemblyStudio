@@ -11,11 +11,11 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { importLaserDrawing, geometryFromStoredData, createLaserMaterialOptions } from './laser-import.js';
-import { KNEX_COLORS, PRELOADED_PARTS, KID_KNEX_PARTS } from './catalog-data.js?v=3';
+import { KNEX_COLORS, PRELOADED_PARTS, KID_KNEX_PARTS } from './catalog-data.js?v=4';
 import { createGreenConnectorGeometry, createGrey45ConnectorGeometry, createWhite8WayConnectorGeometry, createMediumGearGeometry, createSmallGearGeometry, createBlueRodGeometry, createM3PhillipsScrewGeometry } from './geometry-factories.js';
 import { db } from './storage/catalog-db.js';
 import { state, persistActiveModelId, clearActiveModelSession, getRequestedActiveModelId } from './state.js';
-import { initMobileAndPwaSupport, shareOrDownloadFile } from './mobile-pwa.js?v=60';
+import { initMobileAndPwaSupport, shareOrDownloadFile } from './mobile-pwa.js?v=61';
 import { closeARViewer, initARViewerControls, openARViewer } from './ar-viewer.js?v=14';
 import { createManualBuilderController } from './manual-builder.js';
 import { createKnexSnapSystem } from './knex-snap.js';
@@ -438,7 +438,31 @@ let catalogController, persistenceController, tools3DController, interfaceContro
             return minZA - minZB;
           });
           if (orderedComponents.length > 1 && orderedComponents.length <= (part.materialColors?.length || 1)) {
-            const orderedTriangles = orderedComponents.flat();
+            // La carcasa SG90 y el eje blanco comparten una misma isla STL:
+            // subdividir la segunda isla por región geométrica, no colorearla completa.
+            const materialCount = part.materialColors?.length || 1;
+            const materialBuckets = Array.from({ length: materialCount }, () => []);
+            orderedComponents.forEach((triangles, componentIndex) => {
+              triangles.forEach(triangle => {
+                let materialIndex = Math.min(componentIndex, materialCount - 1);
+                const regions = (part.materialRegions || []).filter(region =>
+                  region.componentIndex === componentIndex
+                );
+                for (const region of regions) {
+                  const cx = (positions.getX(triangle * 3) + positions.getX(triangle * 3 + 1) + positions.getX(triangle * 3 + 2)) / 3;
+                  const cy = (positions.getY(triangle * 3) + positions.getY(triangle * 3 + 1) + positions.getY(triangle * 3 + 2)) / 3;
+                  const cz = (positions.getZ(triangle * 3) + positions.getZ(triangle * 3 + 1) + positions.getZ(triangle * 3 + 2)) / 3;
+                  if (region.shape === 'cylinder' && region.axis === 'z') {
+                    const dx = cx - region.center[0], dy = cy - region.center[1];
+                    if (cz >= region.min && cz <= region.max && Math.hypot(dx, dy) <= region.radius) {
+                      materialIndex = region.materialIndex;
+                    }
+                  }
+                }
+                materialBuckets[materialIndex].push(triangle);
+              });
+            });
+            const orderedTriangles = materialBuckets.flat();
             Object.entries(geom.attributes).forEach(([name, attribute]) => {
               const reordered = new attribute.array.constructor(attribute.array.length);
               let targetVertex = 0;
@@ -456,9 +480,9 @@ let catalogController, persistenceController, tools3DController, interfaceContro
             });
             geom.clearGroups();
             let startVertex = 0;
-            orderedComponents.forEach((triangles, materialIndex) => {
+            materialBuckets.forEach((triangles, materialIndex) => {
               const vertexCount = triangles.length * 3;
-              geom.addGroup(startVertex, vertexCount, materialIndex);
+              if (vertexCount) geom.addGroup(startVertex, vertexCount, materialIndex);
               startVertex += vertexCount;
             });
           }
