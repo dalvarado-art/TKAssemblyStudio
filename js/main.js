@@ -15,7 +15,7 @@ import { KNEX_COLORS, PRELOADED_PARTS, KID_KNEX_PARTS } from './catalog-data.js'
 import { createGreenConnectorGeometry, createGrey45ConnectorGeometry, createWhite8WayConnectorGeometry, createMediumGearGeometry, createSmallGearGeometry, createBlueRodGeometry, createM3PhillipsScrewGeometry } from './geometry-factories.js';
 import { db } from './storage/catalog-db.js';
 import { state, persistActiveModelId, clearActiveModelSession, getRequestedActiveModelId } from './state.js';
-import { initMobileAndPwaSupport, shareOrDownloadFile } from './mobile-pwa.js?v=55';
+import { initMobileAndPwaSupport, shareOrDownloadFile } from './mobile-pwa.js?v=56';
 import { closeARViewer, initARViewerControls, openARViewer } from './ar-viewer.js?v=14';
 import { createManualBuilderController } from './manual-builder.js';
 import { createKnexSnapSystem } from './knex-snap.js';
