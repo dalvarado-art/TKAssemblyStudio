@@ -39,6 +39,25 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   materialOptions: { metalness: 0.35, roughness: 0.32 },
   fallbackPorts: [], rawOrientation: true, scale: 1
 }, {
+  id: 'fastener_locknut_m3', name: 'Tuerca autoblocante M3', category: 'Tornillería',
+  description: 'Tuerca autoblocante M3 con cuerpo metálico y anillo interior de nylon azul.',
+  modelPath: './modelos/tornilleria/tuercas/locknut-m3.stl', diameter: 3,
+  material: 'Acero con inserto de nylon', colorHex: '#C7CDD4',
+  splitMaterialsByConnectedShells: true,
+  materialColors: ['#C7CDD4', '#173B8F'],
+  // El STL contiene dos cuerpos desconectados: tuerca metálica (Z 0–4)
+  // e inserto de nylon (Z 2.63–3.88). La segunda isla recibe el azul.
+  materialRegions: [
+    { componentIndex: 1, materialIndex: 1, shape: 'box', min: [-2.1, -2.1, 2.6], max: [2.1, 2.1, 3.9] }
+  ],
+  materialOptions: {
+    perMaterial: [
+      { metalness: 0.48, roughness: 0.28 },
+      { metalness: 0.02, roughness: 0.58 }
+    ]
+  },
+  fallbackPorts: [], rawOrientation: true, scale: 1
+}, {
   id: 'actuator_micro_servo_sg90',
   name: 'Micro Servo SG90',
   category: 'Actuadores',
