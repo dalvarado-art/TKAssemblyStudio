@@ -817,7 +817,10 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       state.transformMode = mode;
       if (mode === 'rotate') setSelectionRotationAxis(['x', 'y', 'z'].includes(rotationAxis) ? rotationAxis : selectionRotationPreferredAxis);
       const axisSelector = document.getElementById('rotationAxisSelector');
-      if (axisSelector) { axisSelector.style.display = mode === 'rotate' ? 'flex' : 'none'; }
+      if (axisSelector) {
+        axisSelector.classList.toggle('hidden', mode !== 'rotate');
+        axisSelector.classList.toggle('flex', mode === 'rotate');
+      }
       ['btnModeDrag', 'btnModeOrbit', 'btnModeTranslate', 'btnModeRotate'].forEach(id => {
         document.getElementById(id)?.classList.remove('active');
       });
@@ -2145,8 +2148,8 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       const texture = ring?.label?.userData.labelTexture;
       if (!canvas || !texture) return;
       const context = canvas.getContext('2d');
-      const degrees = Math.round(THREE.MathUtils.radToDeg(angleRad) * 10) / 10;
-      const display = `${Number.isInteger(degrees) ? degrees.toFixed(0) : degrees.toFixed(1)}°`;
+      const degrees = Math.round(THREE.MathUtils.radToDeg(angleRad));
+      const display = `${degrees}°`;
       context.clearRect(0, 0, canvas.width, canvas.height);
       context.fillStyle = 'rgba(255,255,255,0.96)';
       context.strokeStyle = `#${ring.band.material.color.getHexString()}`;
@@ -3982,7 +3985,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         if (raw === null) return;
         const degrees = Number(raw.replace(',', '.'));
         if (!Number.isFinite(degrees)) { showToast('Escribe un ángulo numérico válido.', 'warning'); return; }
-        const target = THREE.MathUtils.degToRad(degrees);
+        const target = THREE.MathUtils.degToRad(Math.round(degrees));
         const delta = target - (ring.currentAngle || 0);
         if (Math.abs(delta) < 0.0001) return;
         rotateSelectionAroundCenter(ring.axis, delta, false);
@@ -3998,7 +4001,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         if (raw === null) return;
         const degrees = Number(raw.replace(',', '.'));
         if (!Number.isFinite(degrees)) { showToast('Escribe un ángulo numérico válido.', 'warning'); return; }
-        const target = THREE.MathUtils.degToRad(degrees);
+        const target = THREE.MathUtils.degToRad(Math.round(degrees));
         const delta = target - quickJointRotationDisplayAngle;
         if (Math.abs(delta) < 0.0001) return;
         const connector = state.sceneInstances.find(instance => instance.uid === quickJointRotationGizmo?.connectorUid);
@@ -4023,6 +4026,21 @@ let catalogController, persistenceController, tools3DController, interfaceContro
             ring.group.visible = ring.axis === axis;
           });
           updateSelectionRotationGizmoPose();
+        }
+        // Mantener sincronizados también los botones del menú de doble clic.
+        document.querySelectorAll('[data-qp-rot]').forEach(button => {
+          const active = button.dataset.qpRot === axis;
+          button.classList.toggle('bg-[#567DF6]', active);
+          button.classList.toggle('text-white', active);
+          button.setAttribute('aria-pressed', String(active));
+        });
+        // Si el menú rápido está abierto sobre una unión, regenerar su aro con el eje elegido.
+        const popover = document.getElementById('quickPiecePopover');
+        const joint = getConnectorAxisConnection(state.selectedInstance);
+        if (popover && !popover.classList.contains('hidden') && joint &&
+            (joint.connectorPort.type === 'hole' || joint.connectorPort.type === 'blindHole') &&
+            !isInstanceLocked(state.selectedInstance) && !isInstanceLocked(joint.axis)) {
+          showQuickJointRotationGizmo(state.selectedInstance, joint, axis);
         }
       }
 
@@ -4127,7 +4145,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         drag.lastPointerAngle = hit.angle;
         drag.accumulatedAngle += deltaAngle;
 
-        const step = drag.shiftSnap ? Math.PI / 8 : Math.PI / 180;
+        const step = event.shiftKey ? Math.PI / 8 : Math.PI / 180;
         const targetAngle = Math.round(drag.accumulatedAngle / step) * step;
         const rotationDelta = targetAngle - drag.appliedAngle;
         const mode = event.shiftKey ? 'Shift · 22.5°' : 'Normal · 1°';
