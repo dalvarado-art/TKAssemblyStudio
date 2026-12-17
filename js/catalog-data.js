@@ -52,7 +52,7 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   colorHex: '#087BC1',
   materialOptions: {
     perMaterial: [
-      { transparent: true, opacity: 0.66, depthWrite: false, roughness: 0.2, metalness: 0.08 },
+      { transparent: true, opacity: 0.82, depthWrite: false, roughness: 0.2, metalness: 0.08 },
       { transparent: false, opacity: 1, depthWrite: true, roughness: 0.72, metalness: 0 }
     ]
   },
