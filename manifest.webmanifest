@@ -1,7 +1,7 @@
 {
   "id": "./",
   "name": "TK Assembly Studio",
-  "short_name": "TK Assembly",
+  "short_name": "TK Assembly Studio",
   "description": "TK Assembly Studio: entorno 3D de Tecnikids para diseñar y ensamblar hardware robótico.",
   "lang": "es",
   "start_url": "./",
