@@ -815,7 +815,9 @@ let catalogController, persistenceController, tools3DController, interfaceContro
     function setToolMode(mode, rotationAxis = null) {
       if (faceAlignState.active) cancelFaceAlignment();
       state.transformMode = mode;
-      if (mode === 'rotate' && ['x', 'y', 'z'].includes(rotationAxis)) selectionRotationPreferredAxis = rotationAxis;
+      if (mode === 'rotate') setSelectionRotationAxis(['x', 'y', 'z'].includes(rotationAxis) ? rotationAxis : selectionRotationPreferredAxis);
+      const axisSelector = document.getElementById('rotationAxisSelector');
+      if (axisSelector) { axisSelector.classList.toggle('hidden', mode !== 'rotate'); axisSelector.classList.toggle('flex', mode === 'rotate'); }
       ['btnModeDrag', 'btnModeOrbit', 'btnModeTranslate', 'btnModeRotate'].forEach(id => {
         document.getElementById(id)?.classList.remove('active');
       });
@@ -4007,6 +4009,13 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       function setSelectionRotationAxis(axis) {
         if (!['x', 'y', 'z'].includes(axis)) return;
         selectionRotationPreferredAxis = axis;
+        document.querySelectorAll('[data-rotation-axis]').forEach(button => {
+          const active = button.dataset.rotationAxis === axis;
+          button.classList.toggle('bg-cad-accent/15', active);
+          button.classList.toggle('ring-1', active);
+          button.classList.toggle('ring-cad-accent', active);
+          button.setAttribute('aria-pressed', String(active));
+        });
         if (selectionRotationGizmo) {
           selectionRotationGizmo.rings.forEach(ring => {
             ring.group.visible = ring.axis === axis;
@@ -4140,6 +4149,14 @@ let catalogController, persistenceController, tools3DController, interfaceContro
 
       document.querySelectorAll('[data-qp-rot]').forEach(btn => {
         btn.addEventListener('click', () => setToolMode('rotate', btn.dataset.qpRot));
+      });
+      document.querySelectorAll('[data-rotation-axis]').forEach(button => {
+        button.addEventListener('click', event => {
+          event.preventDefault();
+          event.stopPropagation();
+          if (state.transformMode !== 'rotate') setToolMode('rotate');
+          setSelectionRotationAxis(button.dataset.rotationAxis);
+        });
       });
       document.getElementById('qpColorSwatches')?.addEventListener('click', (e) => {
         const swatch = e.target.closest('[data-qp-color]');
