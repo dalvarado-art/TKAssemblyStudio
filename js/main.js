@@ -1811,7 +1811,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       const localHit = hit.point.clone().applyMatrix4(hit.object.matrixWorld.clone().invert());
       const { vertices, normals, centers, triangleCount } = features;
       const base = hit.face.normal.clone().normalize();
-      const tolerance = Math.max(0.6, features.radius * 0.035);
+      const tolerance = Math.max(1.25, Math.min(2.5, features.radius * 0.06));
       const toleranceSq = tolerance * tolerance;
       let axisX = 0, axisY = 0, axisZ = 0, refX = 0, refY = 0, refZ = 0, axisSamples = 0;
       for (let i = 0; i < triangleCount; i++) {
@@ -4027,14 +4027,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       document.getElementById('partsCatalogList')?.addEventListener('click', (e) => {
         const addBtn = e.target.closest('[data-add-part]');
         if (addBtn) {
-          const selectedPart = state.partsCatalog.find(part => part.id === addBtn.dataset.addPart);
-          addPartInstanceToScene(addBtn.dataset.addPart).then(instance => {
-            if (!instance) return;
-            if (selectedPart?.category === 'Tornillería' && selectedPart.fallbackProcedural === 'm3_phillips_screw') {
-              openMateAssistant('fastened');
-              showToast('Tornillo añadido. Selecciona su conector y luego el conector de la pieza donde deseas fijarlo.', 'info');
-            }
-          });
+          addPartInstanceToScene(addBtn.dataset.addPart);
           return;
         }
         const portBtn = e.target.closest('[data-edit-ports]');
