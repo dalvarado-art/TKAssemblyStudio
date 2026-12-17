@@ -2131,7 +2131,9 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         fastenerInsertState.lastPointer = null;
         document.getElementById('fastenerInsertPartName').textContent = part.name;
         document.getElementById('fastenerInsertStatus').textContent = 'Mueve el cursor sobre la pared interior de un agujero cilíndrico.';
-        document.getElementById('fastenerInsertDepth').value = '0';
+        const depthControl = document.getElementById('fastenerInsertDepth');
+        depthControl.max = String(Math.max(5, Number(part.nominalLength) || 20));
+        depthControl.value = '0';
         document.getElementById('fastenerInsertDepthValue').textContent = '0.0 mm';
         document.getElementById('btnAcceptFastenerInsert').disabled = true;
         document.getElementById('fastenerInsertPanel').classList.remove('hidden');
@@ -2245,10 +2247,11 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         .addScaledVector(target.worldOutward, -fastenerInsertState.depth);
       const quaternion = target.objectQuaternion.clone();
       let screw = null;
+      let mate = null;
       try {
         screw = await addPartInstanceToScene(part.id, { position: position.toArray(), quaternion: quaternion.toArray(), silent: true });
         if (!screw) throw new Error('No se pudo crear la instancia del tornillo.');
-        const mate = createMateRecord('fastened', target.instance, screw);
+        mate = createMateRecord('fastened', target.instance, screw);
         mate.connectorA = target.connectorA;
         mate.connectorB = { position: fastenerInsertState.localConnectorPosition.toArray(), quaternion: target.screwLocalFrame.toArray() };
         mate.connectorFeatures = { A: target.connectorA.feature, B: { type: 'screw-axis', diameter: part.diameter } };
@@ -2261,6 +2264,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         cancelFastenerInsertion(false);
         showToast('Tornillo insertado y vinculado al agujero.', 'success');
       } catch (error) {
+        if (mate) state.mates = state.mates.filter(item => item !== mate);
         if (screw) {
           scene.remove(screw.mesh);
           state.sceneInstances = state.sceneInstances.filter(item => item !== screw);
