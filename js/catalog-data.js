@@ -45,6 +45,9 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   description: 'Micro servo de 9 g con carcasa azul translúcida y rueda superior blanca. Modelo STL de dos cuerpos independientes.',
   modelPath: './modelos/actuadores/servo.stl',
   splitMaterialsByConnectedShells: true,
+  materialRegions: [
+    { componentIndex: 1, materialIndex: 1, shape: 'cylinder', axis: 'z', center: [5.3, 0], radius: 2.55, min: 26.5, max: 30.1 }
+  ],
   materialColors: ['#087BC1', '#F8FAFC'],
   colorHex: '#087BC1',
   materialOptions: {
