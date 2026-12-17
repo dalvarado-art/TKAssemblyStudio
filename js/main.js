@@ -2050,7 +2050,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       gizmo.group.updateMatrixWorld(true);
       gizmo.rings.forEach(ring => {
         ring.group.visible = ring.axis === selectionRotationPreferredAxis;
-        ring.axisDirection.set(ring.axis === 'x' ? 1 : 0, ring.axis === 'y' ? 1 : 0, ring.axis === 'z' ? 1 : 0);
+        ring.axisDirection.set(ring.axis === 'x' ? 1 : 0, ring.axis === 'z' ? 1 : 0, ring.axis === 'y' ? 1 : 0);
         ring.group.quaternion.setFromUnitVectors(ring.localNormal, ring.axisDirection);
         ring.group.updateMatrixWorld(true);
         ring.basisX.set(1, 0, 0).applyQuaternion(ring.group.quaternion).normalize();
