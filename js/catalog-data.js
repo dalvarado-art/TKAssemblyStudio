@@ -195,6 +195,7 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   material: 'Plástico blanco y marcadores de alimentación',
   colorHex: '#F5F3E9',
   materialColors: ['#F5F3E9', '#E53935', '#2563EB'],
+  splitMaterialsByConnectedShells: true,
   materialRegions: [
     // Líneas de alimentación: rojo para positivo y azul para negativo.
     { componentIndex: 0, materialIndex: 1, shape: 'box', min: [-41.1, 21.9, 8.49], max: [42.6, 22.6, 8.56] },
