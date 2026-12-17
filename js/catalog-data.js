@@ -82,7 +82,7 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
     { componentIndex: 0, materialIndex: 0, shape: 'box', min: [-19.3, 12.5, 8.2], max: [-11.3, 17.0, 14.3] },
     { componentIndex: 0, materialIndex: 0, shape: 'box', min: [11.3, 12.5, 8.2], max: [19.3, 17.0, 14.3] },
     // El eje cilíndrico se procesa al final para mantenerlo blanco incluso dentro de los soportes.
-    { componentIndex: 0, materialIndex: 3, shape: 'cylinder', axis: 'x', center: [14.7, 11.25], radius: 1.5, min: -18.5, max: 19.2 },
+    { componentIndex: 0, materialIndex: 3, shape: 'cylinder', axis: 'x', center: [14.7, 11.25], radius: 2.9, min: -19.2, max: 19.2 },
   ],
   colorHex: '#FFD629',
   materialOptions: {
