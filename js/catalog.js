@@ -21,26 +21,27 @@ export function createCatalogController(getContext) {
       const renderCard = (part) => {
         const portCount = (part.ports || []).length;
         const needsCalibration = Boolean(part.portsNeedCalibration);
+        const isScrew = part.category === 'Tornillería' && part.fallbackProcedural === 'm3_phillips_screw';
         const safeId = escapeModelCheckText(part.id);
         const safeName = escapeModelCheckText(part.name);
         const safeCategory = escapeModelCheckText(part.category);
         return `
           <div class="group p-2.5 rounded-xl bg-cad-bg/70 hover:bg-cad-surface border border-cad-border hover:border-[#567DF6] transition flex items-center justify-between gap-2">
-            <button data-add-part="${safeId}" class="flex items-center gap-2.5 flex-1 text-left min-w-0 cursor-pointer">
+            <button data-add-part="${safeId}" title="${isScrew ? 'Insertar este tornillo en un agujero' : 'Añadir al ensamblaje'}" class="flex items-center gap-2.5 flex-1 text-left min-w-0 cursor-pointer">
               <div class="w-11 h-11 rounded-lg bg-slate-300 dark:bg-[#1e2430] border border-cad-border flex items-center justify-center shrink-0 overflow-hidden">
                 <canvas data-part-preview="${safeId}" width="88" height="88" class="w-11 h-11 bg-slate-300 dark:bg-[#1e2430]" aria-label="Vista previa de ${safeName}"></canvas>
               </div>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5">
                   <span class="font-semibold text-xs text-cad-text truncate">${safeName}</span>
-                  ${part.isFlexible ? '<span class="px-1.5 py-0.2 rounded bg-[#13D18D]/15 text-[#13D18D] text-[9px] font-mono font-bold shrink-0">FLEXIBLE</span>' : ''}
+                  ${part.isFlexible ? '<span class="px-1.5 py-0.2 rounded bg-[#13D18D]/15 text-[#13D18D] text-[9px] font-mono font-bold shrink-0">FLEXIBLE</span>' : ''}${isScrew ? '<span class="px-1.5 py-0.2 rounded bg-[#567DF6]/15 text-[#567DF6] text-[9px] font-mono font-bold shrink-0">INSERTAR</span>' : ''}
                 </div>
                 <div class="text-[11px] text-cad-muted truncate">
                   ${safeCategory} · <span class="text-[#13D18D] font-medium">${portCount} ${portCount === 1 ? 'puerto' : 'puertos'}</span>${needsCalibration ? ' · <span class="text-amber-500 font-medium">calibrar</span>' : ''}
                 </div>
               </div>
             </button>
-            <button data-edit-ports="${safeId}" class="p-1.5 rounded-lg bg-cad-panel hover:bg-[#567DF6] text-cad-muted hover:text-white border border-cad-border transition shrink-0 cursor-pointer" title="Calibrar puertos de conexión">
+            <button data-edit-ports="${safeId}" class="${isScrew ? 'hidden' : 'p-1.5 rounded-lg bg-cad-panel hover:bg-[#567DF6] text-cad-muted hover:text-white border border-cad-border transition shrink-0 cursor-pointer'}" title="Calibrar puertos de conexión">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>
             </button>
           </div>
