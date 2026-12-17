@@ -2566,9 +2566,22 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       pop.style.padding = hasConnectedAxis ? '0.65rem' : '';
 
       const swatchGrid = document.getElementById('qpColorSwatches');
-      swatchGrid.innerHTML = KNEX_COLORS.map(c =>
-        `<button data-qp-color="${c.hex}" class="w-5 h-5 rounded-full border border-white/30 hover:scale-110 transition cursor-pointer" style="background:${c.hex}" title="${c.name}"></button>`
-      ).join('');
+      const colorOptions = Array.isArray(part?.quickColorOptions) ? part.quickColorOptions : null;
+      const colorTitle = document.querySelector('#qpColorSection > span');
+      if (colorOptions) {
+        swatchGrid.className = 'grid grid-cols-3 gap-1.5';
+        swatchGrid.innerHTML = colorOptions.map(c => {
+          const selected = String(c.hex).toLowerCase() === String(inst.colorHex).toLowerCase();
+          return `<button type="button" data-qp-color="${c.hex}" aria-pressed="${selected}" class="px-2 py-1.5 rounded-md border text-[11px] font-mono transition cursor-pointer ${selected ? 'bg-[#567DF6] text-white border-[#567DF6]' : 'bg-cad-surface text-cad-text border-cad-border hover:border-[#567DF6]'}">${c.name}</button>`;
+        }).join('');
+        if (colorTitle) colorTitle.textContent = `Color ${colorOptions.length} de ${colorOptions.length} disponibles`;
+      } else {
+        swatchGrid.className = 'flex flex-wrap gap-1.5';
+        swatchGrid.innerHTML = KNEX_COLORS.map(c =>
+          `<button data-qp-color="${c.hex}" class="w-5 h-5 rounded-full border border-white/30 hover:scale-110 transition cursor-pointer" style="background:${c.hex}" title="${c.name}"></button>`
+        ).join('');
+        if (colorTitle) colorTitle.textContent = 'Color de pieza:';
+      }
 
       pop.classList.remove('hidden');
       pop.style.left = '';
