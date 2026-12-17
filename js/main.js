@@ -1641,6 +1641,10 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       movingLocalNormal: null
     };
     const matePickState = { active: false, slot: null, connectorA: null, connectorB: null, instanceA: null, instanceB: null };
+    const fastenerInsertState = {
+      active: false, part: null, ghost: null, locked: false, flip: false,
+      depth: 0, lastPointer: null, target: null
+    };
     const mateConnectorMarkers = new THREE.Group();
     mateConnectorMarkers.name = 'Mate Connector Markers';
     scene.add(mateConnectorMarkers);
@@ -2014,6 +2018,222 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         }
       };
     }
+
+    function disposeFastenerGhost() {
+      const ghost = fastenerInsertState.ghost;
+      if (!ghost) return;
+      scene.remove(ghost);
+      ghost.traverse(node => {
+        if (node.name === 'partEdges') {
+          node.geometry?.dispose?.();
+          node.material?.dispose?.();
+        }
+        if (node.isMesh) {
+          const materials = Array.isArray(node.material) ? node.material : [node.material];
+          materials.forEach(material => material?.dispose?.());
+        }
+      });
+      fastenerInsertState.ghost = null;
+    }
+
+    async function beginFastenerInsertion(partId) {
+      cancelFastenerInsertion(false);
+      const part = state.partsCatalog.find(item => item.id === partId);
+      if (!part || !(part.fallbackProcedural === 'm3_phillips_screw' || /^fastener_m3x/.test(part.id))) return;
+      try {
+        const geometry = await getPartGeometry(part);
+        const ghost = createPartMesh(geometry, part.colorHex || '#C7CDD4', part.materialColors, part.materialOptions);
+        ghost.name = 'Fastener Insertion Preview';
+        ghost.traverse(node => {
+          if (!node.isMesh || node.name === 'partEdges') return;
+          const materials = Array.isArray(node.material) ? node.material : [node.material];
+          node.material = materials.map(material => {
+            const previewMaterial = material.clone();
+            previewMaterial.transparent = true;
+            previewMaterial.opacity = 0.62;
+            previewMaterial.depthWrite = false;
+            return previewMaterial;
+          });
+        });
+        ghost.visible = false;
+        ghost.renderOrder = 1000;
+        scene.add(ghost);
+        fastenerInsertState.active = true;
+        fastenerInsertState.part = part;
+        fastenerInsertState.ghost = ghost;
+        fastenerInsertState.locked = false;
+        fastenerInsertState.flip = false;
+        fastenerInsertState.depth = 0;
+        fastenerInsertState.target = null;
+        fastenerInsertState.lastPointer = null;
+        document.getElementById('fastenerInsertPartName').textContent = part.name;
+        document.getElementById('fastenerInsertStatus').textContent = 'Mueve el cursor sobre la pared interior de un agujero cilíndrico.';
+        document.getElementById('fastenerInsertDepth').value = '0';
+        document.getElementById('fastenerInsertDepthValue').textContent = '0.0 mm';
+        document.getElementById('btnAcceptFastenerInsert').disabled = true;
+        document.getElementById('fastenerInsertPanel').classList.remove('hidden');
+        renderer.domElement.style.cursor = 'crosshair';
+        showToast('Modo insertar tornillo: busca un agujero compatible.', 'info');
+      } catch (error) {
+        showToast(error.message || 'No se pudo preparar el tornillo.', 'error');
+      }
+    }
+
+    function getFastenerHoleTarget(clientX, clientY) {
+      getPointerNDC(clientX, clientY);
+      raycaster.setFromCamera(pointerNDC, activeCamera);
+      const meshes = state.sceneInstances.filter(inst => inst.mesh?.visible).map(inst => inst.mesh);
+      const hit = raycaster.intersectObjects(meshes, true).find(item => item.face && item.object.userData.instance);
+      if (!hit) return null;
+      const instance = hit.object.userData.instance;
+      if (!instance) return null;
+      instance.mesh.updateMatrixWorld(true);
+      const cylinder = inferCylinderFeature(hit);
+      if (!cylinder?.axis || !cylinder.center || cylinder.featureType !== 'bore' || !Number.isFinite(cylinder.diameter)) return null;
+      const cameraLocal = activeCamera.position.clone().applyMatrix4(instance.mesh.matrixWorld.clone().invert());
+      let openingAtMax;
+      if (cylinder.capAtMin && !cylinder.capAtMax) openingAtMax = true;
+      else if (cylinder.capAtMax && !cylinder.capAtMin) openingAtMax = false;
+      else openingAtMax = cameraLocal.dot(cylinder.axis) >= (cylinder.axialMin + cylinder.axialMax) * 0.5;
+      const axial = openingAtMax ? cylinder.axialMax : cylinder.axialMin;
+      const localPoint = cylinder.center.clone().addScaledVector(cylinder.axis, axial);
+      const worldPoint = localPoint.clone().applyMatrix4(instance.mesh.matrixWorld);
+      const localOutward = cylinder.axis.clone().multiplyScalar(openingAtMax ? 1 : -1);
+      const worldOutward = localOutward.transformDirection(instance.mesh.matrixWorld).normalize();
+      if (fastenerInsertState.flip) worldOutward.negate();
+      const worldFrame = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), worldOutward);
+      const screwLocalFrame = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0));
+      const objectQuaternion = worldFrame.clone().multiply(screwLocalFrame.clone().invert());
+      const depth = fastenerInsertState.depth;
+      const objectPosition = worldPoint.clone().addScaledVector(worldOutward, -depth);
+      const connectorPosition = objectPosition.clone().applyMatrix4(instance.mesh.matrixWorld.clone().invert());
+      const connectorQuaternion = instance.mesh.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(worldFrame);
+      const screwDiameter = Number(fastenerInsertState.part?.diameter) || 3;
+      const clearance = cylinder.diameter - screwDiameter;
+      return {
+        instance, hit, cylinder, worldPoint, worldOutward, worldFrame,
+        objectPosition, objectQuaternion, screwLocalFrame,
+        connectorA: { position: connectorPosition.toArray(), quaternion: connectorQuaternion.toArray(), feature: {
+          type: 'bore', diameter: cylinder.diameter, depthType: cylinder.depthType,
+          nominalClearance: cylinder.nominalClearance || null, confidence: cylinder.confidence
+        }},
+        compatible: clearance >= -0.12,
+        clearance
+      };
+    }
+
+    function applyFastenerGhostPose(target) {
+      if (!target || !fastenerInsertState.ghost) return;
+      const objectPosition = target.worldPoint.clone().addScaledVector(target.worldOutward, -fastenerInsertState.depth);
+      fastenerInsertState.ghost.position.copy(objectPosition);
+      fastenerInsertState.ghost.quaternion.copy(target.objectQuaternion);
+      fastenerInsertState.ghost.visible = true;
+      target.connectorA.position.copy;
+      target.connectorA.position = objectPosition.clone().applyMatrix4(target.instance.mesh.matrixWorld.clone().invert()).toArray();
+    }
+
+    function updateFastenerInsertionPreview(clientX, clientY) {
+      if (!fastenerInsertState.active || fastenerInsertState.locked) return;
+      fastenerInsertState.lastPointer = { x: clientX, y: clientY };
+      const target = getFastenerHoleTarget(clientX, clientY);
+      if (!target) {
+        if (fastenerInsertState.ghost) fastenerInsertState.ghost.visible = false;
+        fastenerInsertState.target = null;
+        document.getElementById('btnAcceptFastenerInsert').disabled = true;
+        document.getElementById('fastenerInsertStatus').textContent = 'No se detecta un agujero cilíndrico. Apunta a la pared interior del agujero.';
+        return;
+      }
+      fastenerInsertState.target = target;
+      applyFastenerGhostPose(target);
+      const diameterText = target.cylinder.diameter.toFixed(2);
+      const match = target.cylinder.nominalClearance?.thread;
+      document.getElementById('fastenerInsertStatus').textContent = target.compatible
+        ? `Agujero Ø${diameterText} detectado${match ? ` · posible ${match}` : ''}. Haz clic para fijar esta selección.`
+        : `Agujero Ø${diameterText}: es menor que el diámetro del tornillo (${fastenerInsertState.part.diameter} mm).`;
+      document.getElementById('btnAcceptFastenerInsert').disabled = !target.compatible;
+    }
+
+    function cancelFastenerInsertion(showMessage = true) {
+      if (!fastenerInsertState.active && !fastenerInsertState.ghost) return;
+      disposeFastenerGhost();
+      fastenerInsertState.active = false;
+      fastenerInsertState.part = null;
+      fastenerInsertState.locked = false;
+      fastenerInsertState.target = null;
+      fastenerInsertState.lastPointer = null;
+      document.getElementById('fastenerInsertPanel')?.classList.add('hidden');
+      const acceptButton = document.getElementById('btnAcceptFastenerInsert');
+      if (acceptButton) acceptButton.disabled = true;
+      renderer.domElement.style.cursor = '';
+      if (showMessage) showToast('Inserción de tornillo cancelada.', 'info');
+    }
+
+    async function acceptFastenerInsertion() {
+      const target = fastenerInsertState.target;
+      const part = fastenerInsertState.part;
+      if (!fastenerInsertState.active || !target || !part || !target.compatible) return;
+      const position = target.worldPoint.clone().addScaledVector(target.worldOutward, -fastenerInsertState.depth);
+      const quaternion = target.objectQuaternion.clone();
+      let screw = null;
+      try {
+        screw = await addPartInstanceToScene(part.id, { position: position.toArray(), quaternion: quaternion.toArray(), silent: true });
+        if (!screw) throw new Error('No se pudo crear la instancia del tornillo.');
+        const mate = createMateRecord('fastened', target.instance, screw);
+        mate.connectorA = target.connectorA;
+        mate.connectorB = { position: [0, 0, 0], quaternion: target.screwLocalFrame.toArray() };
+        mate.connectorFeatures = { A: target.connectorA.feature, B: { type: 'screw-axis', diameter: part.diameter } };
+        state.mates.push(mate);
+        solveMateSet(THREE, [mate], state.sceneInstances);
+        selectInstance(screw);
+        pushHistorySnapshot();
+        scheduleAutoSave();
+        renderMateList();
+        cancelFastenerInsertion(false);
+        showToast('Tornillo insertado y vinculado al agujero.', 'success');
+      } catch (error) {
+        if (screw) {
+          scene.remove(screw.mesh);
+          state.sceneInstances = state.sceneInstances.filter(item => item !== screw);
+          updateSceneCountBadge();
+        }
+        showToast(error.message || 'No se pudo insertar el tornillo.', 'error');
+      }
+    }
+
+    renderer.domElement.addEventListener('pointermove', event => {
+      if (fastenerInsertState.active && !fastenerInsertState.locked) updateFastenerInsertionPreview(event.clientX, event.clientY);
+    });
+    renderer.domElement.addEventListener('pointerdown', event => {
+      if (!fastenerInsertState.active || event.button !== 0) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      fastenerInsertState.locked = false;
+      updateFastenerInsertionPreview(event.clientX, event.clientY);
+      if (!fastenerInsertState.target) {
+        showToast('No se detectó un agujero válido. Selecciona la pared interior del agujero.', 'warning');
+        return;
+      }
+      fastenerInsertState.locked = true;
+      document.getElementById('fastenerInsertStatus').textContent = 'Agujero seleccionado. Ajusta la profundidad o invierte el tornillo y confirma la inserción.';
+    }, true);
+
+    document.getElementById('fastenerInsertDepth')?.addEventListener('input', event => {
+      fastenerInsertState.depth = Number(event.target.value) || 0;
+      document.getElementById('fastenerInsertDepthValue').textContent = fastenerInsertState.depth.toFixed(1) + ' mm';
+      if (fastenerInsertState.target) applyFastenerGhostPose(fastenerInsertState.target);
+    });
+    document.getElementById('btnFlipFastenerInsert')?.addEventListener('click', () => {
+      fastenerInsertState.flip = !fastenerInsertState.flip;
+      const pointer = fastenerInsertState.lastPointer;
+      if (pointer && fastenerInsertState.target) {
+        fastenerInsertState.locked = false;
+        updateFastenerInsertionPreview(pointer.x, pointer.y);
+        fastenerInsertState.locked = true;
+      }
+    });
+    document.getElementById('btnAcceptFastenerInsert')?.addEventListener('click', acceptFastenerInsertion);
+    document.getElementById('btnCancelFastenerInsert')?.addEventListener('click', () => cancelFastenerInsertion(true));
+    document.getElementById('btnCloseFastenerInsert')?.addEventListener('click', () => cancelFastenerInsertion(true));
 
     function updateMateConnectorPreview(clientX, clientY) {
       if (!matePickState.active) {
@@ -4025,7 +4245,12 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       document.getElementById('partsCatalogList')?.addEventListener('click', (e) => {
         const addBtn = e.target.closest('[data-add-part]');
         if (addBtn) {
-          addPartInstanceToScene(addBtn.dataset.addPart);
+          const selectedPart = state.partsCatalog.find(part => part.id === addBtn.dataset.addPart);
+          if (selectedPart?.category === 'Tornillería' && selectedPart.fallbackProcedural === 'm3_phillips_screw') {
+            beginFastenerInsertion(addBtn.dataset.addPart);
+          } else {
+            addPartInstanceToScene(addBtn.dataset.addPart);
+          }
           return;
         }
         const portBtn = e.target.closest('[data-edit-ports]');
