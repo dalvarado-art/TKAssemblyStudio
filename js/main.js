@@ -2173,9 +2173,11 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       );
       quickJointRotationRaycaster.setFromCamera(quickJointRotationNdc, activeCamera);
       const gizmo = selectionRotationGizmo;
-      const hit = quickJointRotationRaycaster.intersectObjects(gizmo.rings.map(ring => ring.band), false)[0];
+      const visibleRings = gizmo.rings.filter(ring => ring.group.visible);
+      if (!visibleRings.length) return null;
+      const hit = quickJointRotationRaycaster.intersectObjects(visibleRings.map(ring => ring.band), false)[0];
       if (requireRingHit && !hit) return null;
-      const ring = selectionRotationDragState?.ring || (hit && gizmo.rings.find(item => item.band === hit.object));
+      const ring = selectionRotationDragState?.ring || (hit && visibleRings.find(item => item.band === hit.object));
       if (!ring) return null;
       const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(ring.axisDirection, gizmo.pivot);
       const point = quickJointRotationRaycaster.ray.intersectPlane(plane, new THREE.Vector3());
@@ -4035,7 +4037,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       };
       canvas.addEventListener('pointerdown', event => {
         if ((event.pointerType === 'mouse' && event.button !== 0) || !selectionRotationGizmo) return;
-        const labelRing = selectionRotationGizmo.rings.find(ring => getRotationLabelHit(event, ring.label));
+        const labelRing = selectionRotationGizmo.rings.find(ring => ring.group.visible && getRotationLabelHit(event, ring.label));
         if (labelRing) { event.preventDefault(); event.stopImmediatePropagation(); promptSelectionRotationAngle(labelRing); return; }
         const hit = getSelectionRotationPointerData(event, true);
         if (!hit) return;
