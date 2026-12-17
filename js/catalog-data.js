@@ -116,6 +116,27 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   modelRotation: [0, 0, -Math.PI / 2],
   scale: 1
 }, {
+  id: 'actuator_led_5mm',
+  name: 'LED 5 mm',
+  category: 'Actuadores',
+  description: 'LED estándar de 5 mm. El color de emisión se puede cambiar desde el menú de doble clic.',
+  modelPath: './modelos/actuadores/led5mm.stl',
+  material: 'LED',
+  colorHex: '#E53935',
+  materialColors: ['#E53935'],
+  quickColorOptions: [
+    { name: 'Red', hex: '#E53935' },
+    { name: 'Green', hex: '#16A34A' },
+    { name: 'Blue', hex: '#2563EB' },
+    { name: 'Yellow', hex: '#FACC15' },
+    { name: 'White', hex: '#F8FAFC' },
+    { name: 'Orange', hex: '#F97316' }
+  ],
+  materialOptions: { metalness: 0.02, roughness: 0.24, transparent: true, opacity: 0.92 },
+  fallbackPorts: [],
+  rawOrientation: true,
+  scale: 1
+}, {
   id: 'sensor_rotary_speed_encoder',
   name: 'Rotary Speed Encoder',
   category: 'Otros',
