@@ -139,7 +139,25 @@ export function initMobileAndPwaSupport({ showToast } = {}) {
       {
         id: 'workspaceMatesMenu',
         label: 'Mates',
-        items: [{ id: 'matesToolbarMenu' }]
+        items: [{
+          id: 'matesTypeDropdown',
+          transform: node => {
+            document.getElementById('btnOpenMates')?.classList.add('hidden');
+            node?.classList.remove('hidden', 'absolute', 'left-0', 'top-full', 'mt-1', 'min-w-52', 'rounded-xl', 'border', 'border-cad-border', 'bg-cad-panel', 'shadow-2xl', 'p-1.5', 'z-[1300]');
+            if (node) {
+              node.style.position = 'static';
+              node.style.display = 'grid';
+              node.style.width = '100%';
+              node.style.minWidth = '0';
+              node.style.maxWidth = 'none';
+              node.style.maxHeight = 'none';
+              node.style.padding = '0';
+              node.style.border = '0';
+              node.style.boxShadow = 'none';
+            }
+            return node;
+          }
+        }]
       },
       {
         id: 'workspaceReportsMenu',
