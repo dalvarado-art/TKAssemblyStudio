@@ -387,6 +387,70 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         if (!response.ok) throw new Error(`No se pudo cargar el modelo ${part.modelPath} (${response.status}).`);
         const buffer = await response.arrayBuffer();
         geom = new STLLoader().parse(buffer);
+        // Algunos STL contienen varias piezas desconectadas en una sola malla.
+        // Separarlas en grupos permite asignar materiales distintos sin editar el STL original.
+        if (part.splitMaterialsByConnectedShells && !geom.index && geom.attributes.position) {
+          const positions = geom.attributes.position;
+          const triangleCount = Math.floor(positions.count / 3);
+          const parents = Array.from({ length: triangleCount }, (_, index) => index);
+          const findRoot = value => {
+            let root = value;
+            while (parents[root] !== root) root = parents[root];
+            while (parents[value] !== value) {
+              const next = parents[value];
+              parents[value] = root;
+              value = next;
+            }
+            return root;
+          };
+          const joinTriangles = (a, b) => {
+            const rootA = findRoot(a), rootB = findRoot(b);
+            if (rootA !== rootB) parents[rootB] = rootA;
+          };
+          const vertexOwners = new Map();
+          for (let triangle = 0; triangle < triangleCount; triangle++) {
+            for (let vertex = 0; vertex < 3; vertex++) {
+              const offset = triangle * 3 + vertex;
+              const key = [
+                positions.getX(offset), positions.getY(offset), positions.getZ(offset)
+              ].map(value => Math.round(value * 10000)).join(',');
+              if (vertexOwners.has(key)) joinTriangles(triangle, vertexOwners.get(key));
+              else vertexOwners.set(key, triangle);
+            }
+          }
+          const components = new Map();
+          for (let triangle = 0; triangle < triangleCount; triangle++) {
+            const root = findRoot(triangle);
+            if (!components.has(root)) components.set(root, []);
+            components.get(root).push(triangle);
+          }
+          const orderedComponents = [...components.values()].sort((a, b) => b.length - a.length);
+          if (orderedComponents.length > 1 && orderedComponents.length <= (part.materialColors?.length || 1)) {
+            const orderedTriangles = orderedComponents.flat();
+            Object.entries(geom.attributes).forEach(([name, attribute]) => {
+              const reordered = new attribute.array.constructor(attribute.array.length);
+              let targetVertex = 0;
+              orderedTriangles.forEach(triangle => {
+                for (let vertex = 0; vertex < 3; vertex++) {
+                  const sourceVertex = triangle * 3 + vertex;
+                  for (let component = 0; component < attribute.itemSize; component++) {
+                    reordered[targetVertex * attribute.itemSize + component] =
+                      attribute.array[sourceVertex * attribute.itemSize + component];
+                  }
+                  targetVertex++;
+                }
+              });
+              geom.setAttribute(name, new THREE.BufferAttribute(reordered, attribute.itemSize, attribute.normalized));
+            });
+            geom.clearGroups();
+            let startVertex = 0;
+            orderedComponents.forEach((triangles, materialIndex) => {
+              const vertexCount = triangles.length * 3;
+              geom.addGroup(startVertex, vertexCount, materialIndex);
+              startVertex += vertexCount;
+            });
+          }
+        }
         if (!geom.attributes.normal) geom.computeVertexNormals();
         // STLLoader genera geometría sin grupos; crear un grupo permite renderizarla
         // también cuando el componente usa un arreglo de materiales.
@@ -474,19 +538,22 @@ let catalogController, persistenceController, tools3DController, interfaceContro
     // =========================================================================
     function createPartMesh(geom, colorHex, materialColors = null, materialOptions = null) {
       const hasMultipleMaterials = Array.isArray(materialColors) && materialColors.length > 1;
-      const makeMaterial = color => {
+      const makeMaterial = (color, index = 0) => {
+        const overrides = Array.isArray(materialOptions?.perMaterial)
+          ? (materialOptions.perMaterial[index] || {}) : {};
+        const config = { ...materialOptions, ...overrides };
         const options = {
           color: new THREE.Color(color),
-          roughness: Number.isFinite(materialOptions?.roughness) ? materialOptions.roughness : 0.34,
-          metalness: Number.isFinite(materialOptions?.metalness) ? materialOptions.metalness : 0.06,
-          transparent: Boolean(materialOptions?.transparent),
-          opacity: Number.isFinite(materialOptions?.opacity) ? materialOptions.opacity : 1,
-          depthWrite: materialOptions?.depthWrite !== false
+          roughness: Number.isFinite(config.roughness) ? config.roughness : 0.34,
+          metalness: Number.isFinite(config.metalness) ? config.metalness : 0.06,
+          transparent: Boolean(config.transparent),
+          opacity: Number.isFinite(config.opacity) ? config.opacity : 1,
+          depthWrite: config.depthWrite !== false
         };
-        if (Number(materialOptions?.transmission) > 0 && THREE.MeshPhysicalMaterial) {
-          options.transmission = Number(materialOptions.transmission);
-          options.thickness = Number(materialOptions.thickness) || 0.8;
-          options.ior = Number(materialOptions.ior) || 1.49;
+        if (Number(config.transmission) > 0 && THREE.MeshPhysicalMaterial) {
+          options.transmission = Number(config.transmission);
+          options.thickness = Number(config.thickness) || 0.8;
+          options.ior = Number(config.ior) || 1.49;
           return new THREE.MeshPhysicalMaterial(options);
         }
         return new THREE.MeshStandardMaterial(options);
