@@ -837,6 +837,30 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       renderer.domElement.style.cursor = mode === 'orbit' ? 'grab' : 'default';
       updateOrbitMouseMapping();
       attachGizmoToSelection();
+      // Aplicar el eje después de crear/recrear el gizmo; así no se pierde al reconstruir los aros.
+      if (mode === 'rotate') {
+        const axis = ['x', 'y', 'z'].includes(rotationAxis) ? rotationAxis : selectionRotationPreferredAxis;
+        selectionRotationPreferredAxis = axis;
+        if (selectionRotationGizmo) {
+          selectionRotationGizmo.rings.forEach(ring => {
+            ring.group.visible = ring.axis === axis;
+            const active = ring.axis === axis;
+            ring.band.material.opacity = active ? 0.42 : 0.12;
+            ring.group.traverse(child => {
+              if (child.isMesh && child.material && child !== ring.band) {
+                child.material.opacity = active ? 0.95 : 0.25;
+              }
+            });
+          });
+          updateSelectionRotationGizmoPose();
+        }
+        const selector = document.getElementById('rotationAxisSelector');
+        if (selector) {
+          selector.classList.remove('hidden');
+          selector.classList.add('flex');
+          selector.style.display = 'inline-flex';
+        }
+      }
       const quickPopover = document.getElementById('quickPiecePopover');
       if (mode !== 'rotate' && quickPopover && !quickPopover.classList.contains('hidden')) {
         const connection = getConnectorAxisConnection(state.selectedInstance);
@@ -3580,6 +3604,13 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       document.getElementById('btnModeOrbit')?.addEventListener('click', () => setToolMode('orbit'));
       document.getElementById('btnModeTranslate')?.addEventListener('click', () => setToolMode('translate'));
       document.getElementById('btnModeRotate')?.addEventListener('click', () => setToolMode('rotate'));
+      document.addEventListener('click', event => {
+        const axisButton = event.target.closest('[data-rotation-axis]');
+        if (!axisButton) return;
+        event.preventDefault();
+        event.stopPropagation();
+        setToolMode('rotate', axisButton.dataset.rotationAxis);
+      }, true);
       document.getElementById('btnShowHiddenPieces')?.addEventListener('click', showAllHiddenPieces);
       document.getElementById('btnFlushToPlane')?.addEventListener('click', alignSelectedFlushToPlane);
       document.getElementById('btnInspFlushPlane')?.addEventListener('click', alignSelectedFlushToPlane);
@@ -4042,15 +4073,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         });
       }
 
-      // Conectar explícitamente los controles X/Y/Z con el eje activo del gizmo.
-      document.querySelectorAll('[data-rotation-axis]').forEach(button => {
-        button.addEventListener('click', event => {
-          event.preventDefault();
-          event.stopPropagation();
-          setToolMode('rotate', button.dataset.rotationAxis);
-        });
-      });
-
+      // Los ejes se gestionan por delegación porque el menú reorganiza nodos del toolbar.
       const canvas = renderer.domElement;
       const finishSelectionRotationDrag = event => {
         const drag = selectionRotationDragState;
