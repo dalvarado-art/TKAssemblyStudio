@@ -59,5 +59,29 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   fallbackPorts: [],
   rawOrientation: true,
   scale: 1
+
+}, {
+  id: 'actuator_tt_dc_gearmotor',
+  name: 'Motorreductor TT DC',
+  category: 'Actuadores',
+  description: 'Motorreductor DC tipo TT con caja reductora amarilla, motor cilíndrico metálico y tapa posterior oscura.',
+  modelPath: './modelos/actuadores/motortt.stl',
+  splitMaterialsByConnectedShells: true,
+  materialColors: ['#FFD400', '#AEB4BC', '#343A40'],
+  materialRegions: [
+    { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'x', center: [0, 0], radius: 12.5, min: -61.5, max: -37.5 },
+    { componentIndex: 0, materialIndex: 2, shape: 'cylinder', axis: 'x', center: [0, 0], radius: 12.5, min: -66.3, max: -61.5 }
+  ],
+  colorHex: '#FFD400',
+  materialOptions: {
+    perMaterial: [
+      { roughness: 0.38, metalness: 0.02 },
+      { roughness: 0.3, metalness: 0.72 },
+      { roughness: 0.42, metalness: 0.48 }
+    ]
+  },
+  fallbackPorts: [],
+  rawOrientation: true,
+  scale: 1
 }]);
 export const KID_KNEX_PARTS = [];
