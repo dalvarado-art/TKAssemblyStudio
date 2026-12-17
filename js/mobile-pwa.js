@@ -129,7 +129,7 @@ export function initMobileAndPwaSupport({ showToast } = {}) {
       {
         id: 'workspaceTransformMenu',
         label: 'Transformar',
-        items: [{ id: 'btnModeDrag' }, { id: 'btnModeOrbit' }, { id: 'btnModeTranslate' }, { id: 'btnModeRotate' }, { id: 'btnFlushToPlane' }]
+        items: [{ id: 'btnModeDrag' }, { id: 'btnModeOrbit' }, { id: 'btnModeTranslate' }, { id: 'btnModeRotate' }, { id: 'rotationAxisSelector' }, { id: 'btnFlushToPlane' }]
       },
       {
         id: 'workspaceConnectMenu',
