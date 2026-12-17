@@ -4030,18 +4030,13 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         // Mantener sincronizados también los botones del menú de doble clic.
         document.querySelectorAll('[data-qp-rot]').forEach(button => {
           const active = button.dataset.qpRot === axis;
+          button.classList.toggle('bg-cad-surface', !active);
           button.classList.toggle('bg-[#567DF6]', active);
+          button.classList.toggle('text-cad-text', !active);
           button.classList.toggle('text-white', active);
+          button.classList.toggle('border-[#567DF6]', active);
           button.setAttribute('aria-pressed', String(active));
         });
-        // Si el menú rápido está abierto sobre una unión, regenerar su aro con el eje elegido.
-        const popover = document.getElementById('quickPiecePopover');
-        const joint = getConnectorAxisConnection(state.selectedInstance);
-        if (popover && !popover.classList.contains('hidden') && joint &&
-            (joint.connectorPort.type === 'hole' || joint.connectorPort.type === 'blindHole') &&
-            !isInstanceLocked(state.selectedInstance) && !isInstanceLocked(joint.axis)) {
-          showQuickJointRotationGizmo(state.selectedInstance, joint, axis);
-        }
       }
 
       const canvas = renderer.domElement;
