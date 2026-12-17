@@ -4030,7 +4030,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
           const selectedPart = state.partsCatalog.find(part => part.id === addBtn.dataset.addPart);
           addPartInstanceToScene(addBtn.dataset.addPart).then(instance => {
             if (!instance) return;
-            if (selectedPart?.category === 'Tornillería') {
+            if (selectedPart?.category === 'Tornillería' && selectedPart.fallbackProcedural === 'm3_phillips_screw') {
               openMateAssistant('fastened');
               showToast('Tornillo añadido. Selecciona su conector y luego el conector de la pieza donde deseas fijarlo.', 'info');
             }
