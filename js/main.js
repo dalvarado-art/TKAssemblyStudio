@@ -868,6 +868,12 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       }
     }
 
+    function getWorldRotationAxisForGizmoAxis(axis) {
+      if (axis === 'y') return 'z';
+      if (axis === 'z') return 'y';
+      return axis;
+    }
+
     function rotateSelectionAroundCenter(axis, angleRad, updateGizmo = true) {
       const selected = getActiveSelectionMembers();
       const members = selected.length === 1
@@ -4022,7 +4028,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         const target = THREE.MathUtils.degToRad(Math.round(degrees));
         const delta = target - (ring.currentAngle || 0);
         if (Math.abs(delta) < 0.0001) return;
-        rotateSelectionAroundCenter(ring.axis, delta, false);
+        rotateSelectionAroundCenter(getWorldRotationAxisForGizmoAxis(ring.axis), delta, false);
         ring.currentAngle = target;
         updateSelectionRotationAngleLabel(ring, target);
         updateSelectionRotationGizmoPose();
@@ -4125,7 +4131,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         const targetAngle = Math.round(drag.accumulatedAngle / step) * step;
         const rotationDelta = targetAngle - drag.appliedAngle;
         if (Math.abs(rotationDelta) < 0.0001) return;
-        rotateSelectionAroundCenter(drag.ring.axis, rotationDelta, false);
+        rotateSelectionAroundCenter(getWorldRotationAxisForGizmoAxis(drag.ring.axis), rotationDelta, false);
         drag.appliedAngle = targetAngle;
         drag.didRotate = true;
         drag.ring.currentAngle = drag.appliedAngle;
