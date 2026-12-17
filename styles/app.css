@@ -1943,10 +1943,14 @@
     min-height: 250px;
     max-height: calc(100dvh - 150px);
     padding-bottom: max(env(safe-area-inset-bottom), 8px);
-    display: flex;
     flex-direction: column;
     overflow: hidden;
     overscroll-behavior: contain;
+  }
+
+  /* The ID selector must not override Tailwind's hidden state. */
+  #leftSidebar.hidden {
+    display: none !important;
   }
 
   #leftSidebar > div:first-child {
