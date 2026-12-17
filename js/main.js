@@ -1643,7 +1643,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
     const matePickState = { active: false, slot: null, connectorA: null, connectorB: null, instanceA: null, instanceB: null };
     const fastenerInsertState = {
       active: false, part: null, ghost: null, locked: false, flip: false,
-      depth: 0, lastPointer: null, target: null
+      depth: 0, lastPointer: null, target: null, localConnectorQuaternion: null
     };
     const mateConnectorMarkers = new THREE.Group();
     mateConnectorMarkers.name = 'Mate Connector Markers';
@@ -2037,12 +2037,41 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       fastenerInsertState.ghost = null;
     }
 
+    function inferFastenerHeadFrame(geometry) {
+      geometry.computeBoundingBox();
+      const bounds = geometry.boundingBox;
+      const size = new THREE.Vector3();
+      bounds.getSize(size);
+      const extents = [size.x, size.y, size.z];
+      const axisIndex = extents.indexOf(Math.max(...extents));
+      const min = bounds.min.getComponent(axisIndex);
+      const max = bounds.max.getComponent(axisIndex);
+      const range = Math.max(0.001, max - min);
+      const positions = geometry.attributes.position;
+      let minRadius = 0, maxRadius = 0;
+      for (let i = 0; i < positions.count; i++) {
+        const point = new THREE.Vector3().fromBufferAttribute(positions, i);
+        const axial = point.getComponent(axisIndex);
+        const radial = Math.hypot(
+          point.getComponent((axisIndex + 1) % 3),
+          point.getComponent((axisIndex + 2) % 3)
+        );
+        if (axial <= min + range * 0.14) minRadius = Math.max(minRadius, radial);
+        if (axial >= max - range * 0.14) maxRadius = Math.max(maxRadius, radial);
+      }
+      const headAtMax = maxRadius >= minRadius * 1.18;
+      const direction = new THREE.Vector3();
+      direction.setComponent(axisIndex, headAtMax ? 1 : -1);
+      return new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), direction);
+    }
+
     async function beginFastenerInsertion(partId) {
       cancelFastenerInsertion(false);
       const part = state.partsCatalog.find(item => item.id === partId);
       if (!part || !(part.fallbackProcedural === 'm3_phillips_screw' || /^fastener_m3x/.test(part.id))) return;
       try {
         const geometry = await getPartGeometry(part);
+        fastenerInsertState.localConnectorQuaternion = inferFastenerHeadFrame(geometry);
         const ghost = createPartMesh(geometry, part.colorHex || '#C7CDD4', part.materialColors, part.materialOptions);
         ghost.name = 'Fastener Insertion Preview';
         ghost.traverse(node => {
@@ -2103,7 +2132,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       const worldOutward = localOutward.transformDirection(instance.mesh.matrixWorld).normalize();
       if (fastenerInsertState.flip) worldOutward.negate();
       const worldFrame = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), worldOutward);
-      const screwLocalFrame = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0));
+      const screwLocalFrame = fastenerInsertState.localConnectorQuaternion?.clone() || new THREE.Quaternion();
       const objectQuaternion = worldFrame.clone().multiply(screwLocalFrame.clone().invert());
       const depth = fastenerInsertState.depth;
       const objectPosition = worldPoint.clone().addScaledVector(worldOutward, -depth);
