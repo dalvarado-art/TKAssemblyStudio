@@ -424,7 +424,19 @@ let catalogController, persistenceController, tools3DController, interfaceContro
             if (!components.has(root)) components.set(root, []);
             components.get(root).push(triangle);
           }
-          const orderedComponents = [...components.values()].sort((a, b) => b.length - a.length);
+          const orderedComponents = [...components.values()].sort((a, b) => {
+            const minZA = Math.min(...a.map(triangle => Math.min(
+              positions.getZ(triangle * 3),
+              positions.getZ(triangle * 3 + 1),
+              positions.getZ(triangle * 3 + 2)
+            )));
+            const minZB = Math.min(...b.map(triangle => Math.min(
+              positions.getZ(triangle * 3),
+              positions.getZ(triangle * 3 + 1),
+              positions.getZ(triangle * 3 + 2)
+            )));
+            return minZA - minZB;
+          });
           if (orderedComponents.length > 1 && orderedComponents.length <= (part.materialColors?.length || 1)) {
             const orderedTriangles = orderedComponents.flat();
             Object.entries(geom.attributes).forEach(([name, attribute]) => {
