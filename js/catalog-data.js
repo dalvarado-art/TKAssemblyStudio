@@ -77,9 +77,9 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
     // Cuerpo cilíndrico metálico del motor. La sección frontal queda amarilla
     // como cubierta intermedia, igual que en el motor TT de referencia.
     { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'y', center: [0, 11.25], radius: 13.0, min: -37.7, max: -22.627 },
-    // Eje lateral de salida: solo el cilindro; el soporte cuadrado perforado
-    // permanece amarillo. En el eje X, el centro radial corresponde a Y/Z.
-    { componentIndex: 0, materialIndex: 3, shape: 'cylinder', axis: 'x', center: [11.25, 11.25], radius: 2.8, min: -19.2, max: 19.2 }
+    // Eje vertical de salida: el eje X atraviesa la caja y sobresale por ambas caras.
+    // Su centro radial real es Y=14.7, Z=11.25; el soporte cuadrado permanece amarillo.
+    { componentIndex: 0, materialIndex: 3, shape: 'cylinder', axis: 'x', center: [14.7, 11.25], radius: 3.2, min: -19.2, max: 19.2 }
   ],
   colorHex: '#FFD629',
   materialOptions: {
