@@ -2017,6 +2017,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       gizmo.group.position.copy(pivot);
       gizmo.group.updateMatrixWorld(true);
       gizmo.rings.forEach(ring => {
+        ring.group.visible = ring.axis === selectionRotationPreferredAxis;
         ring.axisDirection.set(ring.axis === 'x' ? 1 : 0, ring.axis === 'y' ? 1 : 0, ring.axis === 'z' ? 1 : 0);
         ring.group.quaternion.setFromUnitVectors(ring.localNormal, ring.axisDirection);
         ring.group.updateMatrixWorld(true);
@@ -2060,6 +2061,24 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         );
         band.renderOrder = 1000;
         ringGroup.add(band);
+        const segments = [];
+        for (let index = 0; index < 16; index++) {
+          const segment = new THREE.Mesh(
+            new THREE.RingGeometry(radius * 0.72, radius, 6, 1, index * Math.PI / 8, Math.PI / 8 - 0.012),
+            new THREE.MeshBasicMaterial({
+              color,
+              side: THREE.DoubleSide,
+              transparent: true,
+              opacity: 0.24,
+              depthTest: false,
+              depthWrite: false
+            })
+          );
+          segment.position.z = 0.045;
+          segment.renderOrder = 1001;
+          ringGroup.add(segment);
+          segments.push(segment);
+        }
         const outline = new THREE.Mesh(
           new THREE.TorusGeometry(radius, Math.max(0.35, radius * 0.006), 5, 128),
           new THREE.MeshBasicMaterial({ color, transparent: true, opacity: axis === selectionRotationPreferredAxis ? 0.95 : 0.55, depthTest: false, depthWrite: false })
@@ -2103,6 +2122,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
           currentAngle: 0,
           group: ringGroup,
           band,
+          segments,
           radius,
           localNormal: new THREE.Vector3(0, 0, 1),
           axisDirection: new THREE.Vector3(),
@@ -2113,6 +2133,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
       });
       scene.add(group);
       selectionRotationGizmo = { group, rings, members, pivot: new THREE.Vector3() };
+      rings.forEach(ring => { ring.group.visible = ring.axis === selectionRotationPreferredAxis; });
       updateSelectionRotationGizmoPose();
       rings.forEach(ring => updateSelectionRotationAngleLabel(ring, 0));
     }
@@ -3983,6 +4004,17 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         scheduleAutoSave();
       }
 
+      function setSelectionRotationAxis(axis) {
+        if (!['x', 'y', 'z'].includes(axis)) return;
+        selectionRotationPreferredAxis = axis;
+        if (selectionRotationGizmo) {
+          selectionRotationGizmo.rings.forEach(ring => {
+            ring.group.visible = ring.axis === axis;
+          });
+          updateSelectionRotationGizmoPose();
+        }
+      }
+
       const canvas = renderer.domElement;
       const finishSelectionRotationDrag = event => {
         const drag = selectionRotationDragState;
@@ -4321,6 +4353,11 @@ let catalogController, persistenceController, tools3DController, interfaceContro
 
       const ctrl = e.ctrlKey || e.metaKey;
       const key = e.key.toLowerCase();
+      if (state.transformMode === 'rotate' && ['x', 'y', 'z'].includes(key)) {
+        e.preventDefault();
+        setSelectionRotationAxis(key);
+        return;
+      }
 
       if (!ctrl && key === 'u' && !e.repeat) { e.preventDefault(); toggleJoinMode(); return; }
 
