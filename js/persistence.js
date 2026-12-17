@@ -9,7 +9,6 @@ function serializeSceneData() {
         notes: JSON.parse(JSON.stringify(state.sceneNotes)),
         manualSteps: JSON.parse(JSON.stringify(state.manualSteps)),
         hiddenInstanceUids: Array.from(state.hiddenInstanceUids),
-        mates: JSON.parse(JSON.stringify(state.mates || [])),
         customParts: Array.from(new Set(state.sceneInstances.map(inst => inst.partId)))
           .map(id => state.partsCatalog.find(part => part.id === id))
           .filter(part => part?.projectOnly && part.geometryData)
@@ -53,7 +52,6 @@ function serializeSceneData() {
           disposeInstanceRenderResources(i);
         });
         state.sceneInstances = [];
-        state.mates = Array.isArray(data.mates) ? JSON.parse(JSON.stringify(data.mates)) : [];
         state.partsCatalog = state.partsCatalog.filter(part => !part.projectOnly);
         state.geometryCache.clear();
         for (const customPart of (Array.isArray(data.customParts) ? data.customParts : [])) {
