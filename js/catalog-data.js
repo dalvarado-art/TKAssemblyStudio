@@ -155,8 +155,16 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   modelPath: './modelos/Baterias/battery-18650.stl',
   material: 'Celda Li-ion',
   colorHex: '#A64D96',
-  materialColors: ['#A64D96'],
-  materialOptions: { metalness: 0.12, roughness: 0.48 },
+  materialColors: ['#A64D96', '#C7CCD2'],
+  splitMaterialsByConnectedShells: true,
+  materialRegions: [
+    { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'z', center: [0, 0], min: 64.5, max: 65.01, radius: 3.9 },
+    { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'z', center: [0, 0], min: -0.01, max: 0.01, radius: 8.35 }
+  ],
+  materialOptions: { perMaterial: [
+    { metalness: 0.12, roughness: 0.48 },
+    { metalness: 0.82, roughness: 0.27 }
+  ] },
   fallbackPorts: [],
   rawOrientation: true,
   scale: 1
