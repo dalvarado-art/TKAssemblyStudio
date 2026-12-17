@@ -123,7 +123,14 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   modelPath: './modelos/actuadores/led5mm.stl',
   material: 'LED',
   colorHex: '#E53935',
-  materialColors: ['#E53935'],
+  materialColors: ['#E53935', '#BFC5CC'],
+  splitMaterialsByConnectedShells: true,
+  materialRegions: [
+    // Patilla del ánodo: metal plateado, separada de la cápsula roja.
+    { componentIndex: 0, materialIndex: 1, shape: 'box', min: [-1.7, -0.4, -26.5], max: [-0.9, 0.4, -8.8] },
+    // Patilla del cátodo: metal plateado, separada de la cápsula roja.
+    { componentIndex: 0, materialIndex: 1, shape: 'box', min: [0.9, -0.4, -26.5], max: [1.7, 0.4, -8.8] }
+  ],
   quickColorOptions: [
     { name: 'Red', hex: '#E53935' },
     { name: 'Green', hex: '#16A34A' },
@@ -132,7 +139,10 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
     { name: 'White', hex: '#F8FAFC' },
     { name: 'Orange', hex: '#F97316' }
   ],
-  materialOptions: { metalness: 0.02, roughness: 0.24, transparent: true, opacity: 0.92 },
+  materialOptions: { perMaterial: [
+    { metalness: 0.02, roughness: 0.24, transparent: true, opacity: 0.92 },
+    { metalness: 0.72, roughness: 0.28 }
+  ] },
   fallbackPorts: [],
   rawOrientation: true,
   scale: 1
