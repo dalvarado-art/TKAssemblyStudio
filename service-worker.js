@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tk-assembly-studio-shell-v86';
+const CACHE_NAME = 'tk-assembly-studio-shell-v87';
 const APP_SHELL = [
   './',
   './index.html',
@@ -38,7 +38,7 @@ const APP_SHELL = [
   './js/ar-viewer.js?v=14',
   './js/i18n.js?v=35',
   './js/state.js',
-  './js/catalog-data.js?v=24',
+  './js/catalog-data.js?v=25',
   './js/geometry-factories.js',
   './js/storage/catalog-db.js',
   './vendor/three/build/three.module.js',
@@ -53,6 +53,7 @@ const APP_SHELL = [
   './modelos/actuadores/servo.stl',
   './modelos/actuadores/motortt.stl',
   './modelos/actuadores/led5mm.stl',
+  './modelos/Baterias/battery-18650.stl',
   './vendor/three/examples/jsm/exporters/GLTFExporter.js',
   './vendor/three/examples/jsm/utils/TextureUtils.js',
   './vendor/qr/qrcode.min.js',
