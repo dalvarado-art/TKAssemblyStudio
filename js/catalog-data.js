@@ -115,5 +115,18 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   rawOrientation: true,
   modelRotation: [0, 0, -Math.PI / 2],
   scale: 1
+}, {
+  id: 'sensor_rotary_speed_encoder',
+  name: 'Rotary Speed Encoder',
+  category: 'Sensores',
+  description: 'Encoder rotatorio para detectar velocidad y movimiento de rotación. Modelo STL original con acabado negro.',
+  modelPath: './modelos/Otros/Rotary-Speed-Encoder.stl',
+  material: 'Plástico',
+  colorHex: '#181C24',
+  materialColors: ['#181C24'],
+  materialOptions: { metalness: 0.08, roughness: 0.62 },
+  fallbackPorts: [],
+  rawOrientation: true,
+  scale: 1
 }]);
 export const KID_KNEX_PARTS = [];
