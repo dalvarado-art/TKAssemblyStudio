@@ -4038,7 +4038,8 @@ let catalogController, persistenceController, tools3DController, interfaceContro
           lastPointerAngle: hit.angle,
           accumulatedAngle: 0,
           appliedAngle: 0,
-          didRotate: false
+          didRotate: false,
+          shiftSnap: event.shiftKey
         };
         canvas.setPointerCapture(event.pointerId);
       }, true);
@@ -4055,8 +4056,7 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         drag.lastPointerAngle = hit.angle;
         drag.accumulatedAngle += deltaAngle;
 
-        const fineAdjustment = hit.radius <= drag.ring.radius * 0.76 || hit.radius >= drag.ring.radius * 0.94;
-        const step = fineAdjustment ? Math.PI / 180 : Math.PI / 8;
+        const step = drag.shiftSnap ? Math.PI / 8 : Math.PI / 180;
         const targetAngle = Math.round(drag.accumulatedAngle / step) * step;
         const rotationDelta = targetAngle - drag.appliedAngle;
         if (Math.abs(rotationDelta) < 0.0001) return;
@@ -4099,7 +4099,8 @@ let catalogController, persistenceController, tools3DController, interfaceContro
           lastPointerAngle: hit.angle,
           accumulatedAngle: 0,
           appliedAngle: 0,
-          didRotate: false
+          didRotate: false,
+          shiftSnap: event.shiftKey
         };
         canvas.setPointerCapture(event.pointerId);
       }, true);
@@ -4116,11 +4117,10 @@ let catalogController, persistenceController, tools3DController, interfaceContro
         drag.lastPointerAngle = hit.angle;
         drag.accumulatedAngle += deltaAngle;
 
-        const fineAdjustment = hit.radius <= quickJointRotationGizmo.radius * 0.76 || hit.radius >= quickJointRotationGizmo.radius * 0.94;
-        const step = fineAdjustment ? Math.PI / 180 : Math.PI / 8;
+        const step = drag.shiftSnap ? Math.PI / 8 : Math.PI / 180;
         const targetAngle = Math.round(drag.accumulatedAngle / step) * step;
         const rotationDelta = targetAngle - drag.appliedAngle;
-        const mode = fineAdjustment ? 'Borde · 1°' : 'Centro · 22.5°';
+        const mode = drag.shiftSnap ? 'Shift · 22.5°' : 'Normal · 1°';
         if (Math.abs(rotationDelta) < 0.0001) {
           updateQuickJointRotationDisplay(quickJointRotationDisplayAngle, mode);
           return;
