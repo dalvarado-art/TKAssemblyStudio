@@ -298,8 +298,8 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
     { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'z', center: [23.5, 68.4], radius: 10.8, min: 5.8, max: 19.91, maxAbsNormalZ: 0.72 },
     { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'z', center: [47.5, 68.4], radius: 10.8, min: 5.8, max: 19.91, maxAbsNormalZ: 0.72 },
     // Rejillas oscuras de las caras frontales.
-    { componentIndex: 0, materialIndex: 2, shape: 'cylinder', axis: 'z', center: [23.5, 68.4], radius: 7.7, min: 18.0, max: 19.91 },
-    { componentIndex: 0, materialIndex: 2, shape: 'cylinder', axis: 'z', center: [47.5, 68.4], radius: 7.7, min: 18.0, max: 19.91 },
+    { componentIndex: 0, materialIndex: 2, shape: 'cylinder', axis: 'z', center: [23.5, 68.4], radius: 8.3, min: 17.0, max: 19.91 },
+    { componentIndex: 0, materialIndex: 2, shape: 'cylinder', axis: 'z', center: [47.5, 68.4], radius: 8.3, min: 17.0, max: 19.91 },
     // Resonador central.
     { componentIndex: 0, materialIndex: 3, shape: 'box', min: [30.5, 73.0, 5.8], max: [40.5, 77.81, 19.91] },
     // Cuatro terminales metálicos.
