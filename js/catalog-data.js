@@ -213,6 +213,30 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   rawOrientation: true,
   scale: 1
 }, {
+  id: 'wheel_tt_66mm',
+  name: 'Rueda para motor TT 66 mm',
+  category: 'Otros',
+  description: 'Rueda para motorreductor TT con neumático de caucho negro y rin amarillo. Diámetro exterior aproximado de 66 mm, ancho de 28.5 mm y alojamiento central para eje.',
+  modelPath: './modelos/Otros/wheel-tt.stl',
+  material: 'Caucho y plástico',
+  colorHex: '#202124',
+  splitMaterialsByConnectedShells: true,
+  materialColors: ['#202124', '#F4D000'],
+  // La malla viene como una sola isla. Se colorea el cubo y los radios
+  // amarillos por región radial, conservando el neumático exterior negro.
+  materialRegions: [
+    { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'z', center: [0, 0], radius: 25.8, min: -15.5, max: 13.0 }
+  ],
+  materialOptions: {
+    perMaterial: [
+      { metalness: 0.0, roughness: 0.88 },
+      { metalness: 0.0, roughness: 0.48 }
+    ]
+  },
+  fallbackPorts: [],
+  rawOrientation: true,
+  scale: 1
+}, {
   id: 'sensor_rotary_speed_encoder',
   name: 'Rotary Speed Encoder',
   category: 'Otros',
