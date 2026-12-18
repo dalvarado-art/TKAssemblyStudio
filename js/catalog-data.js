@@ -285,29 +285,28 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   id: 'sensor_hc_sr04',
   name: 'Sensor ultrasónico HC-SR04',
   category: 'Sensores',
-  description: 'Módulo ultrasónico HC-SR04 con placa electrónica azul, dos transductores cilíndricos blancos con rejillas oscuras, resonador ovalado y cuatro pines metálicos. Modelo STL original.',
+  description: 'Módulo ultrasónico HC-SR04 con PCB azul, dos transductores de carcasa gris claro y rejillas negras, resonador beige y cuatro pines metálicos con bases negras.',
   modelPath: './modelos/sensores/hc-sr04.stl',
   material: 'PCB, plástico y contactos metálicos',
-  colorHex: '#0876A5',
-  materialColors: ['#0876A5', '#D9DEE2', '#263746', '#E9E3D2', '#C7CCD2', '#171C22', '#F1F2E9'],
+  colorHex: '#0C4B6A',
+  materialColors: ['#0C4B6A', '#9EA3A9', '#17212B', '#979289', '#C7CCD2', '#171C22', '#F1F2E9'],
   splitMaterialsByConnectedShells: true,
   materialRegions: [
-    // Centros reales de los transductores: X=23.5/47.5, Y≈68.4; ejes longitudinales Z.
-    // Se amplía el radio para incluir las caras triangulares exteriores del STL.
-    // El inicio en Z=5.8 evita colorear la PCB, que queda debajo de los cilindros.
-    { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'z', center: [23.5, 68.4], radius: 10.8, min: 5.8, max: 19.91, maxAbsNormalZ: 0.72 },
-    { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'z', center: [47.5, 68.4], radius: 10.8, min: 5.8, max: 19.91, maxAbsNormalZ: 0.72 },
-    // Rejillas oscuras de las caras frontales.
-    { componentIndex: 0, materialIndex: 2, shape: 'cylinder', axis: 'z', center: [23.5, 68.4], radius: 8.3, min: 17.0, max: 19.91 },
-    { componentIndex: 0, materialIndex: 2, shape: 'cylinder', axis: 'z', center: [47.5, 68.4], radius: 8.3, min: 17.0, max: 19.91 },
-    // Resonador central.
+    // Los dos transductores comparten el mismo cilindro de selección. Se colorea
+    // únicamente la envolvente lateral gris; la cara frontal conserva la rejilla.
+    { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'z', center: [23.5, 68.4], radius: 10.8, min: 5.8, max: 17.0, maxAbsNormalZ: 0.72 },
+    { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'z', center: [47.5, 68.4], radius: 10.8, min: 5.8, max: 17.0, maxAbsNormalZ: 0.72 },
+    // Rejillas frontales oscuras: discos de trama y borde exterior.
+    { componentIndex: 0, materialIndex: 2, shape: 'cylinder', axis: 'z', center: [23.5, 68.4], radius: 10.8, min: 17.0, max: 19.91 },
+    { componentIndex: 0, materialIndex: 2, shape: 'cylinder', axis: 'z', center: [47.5, 68.4], radius: 10.8, min: 17.0, max: 19.91 },
+    // Resonador ovalado central, tono beige cálido.
     { componentIndex: 0, materialIndex: 3, shape: 'box', min: [30.5, 73.0, 5.8], max: [40.5, 77.81, 19.91] },
-    // Cuatro terminales metálicos.
+    // Contactos metálicos de los cuatro pines.
     { componentIndex: 0, materialIndex: 4, shape: 'box', min: [30.5, 53.0, 0.0], max: [31.8, 60.2, 3.2] },
     { componentIndex: 0, materialIndex: 4, shape: 'box', min: [33.3, 53.0, 0.0], max: [34.6, 60.2, 3.2] },
     { componentIndex: 0, materialIndex: 4, shape: 'box', min: [36.3, 53.0, 0.0], max: [37.6, 60.2, 3.2] },
     { componentIndex: 0, materialIndex: 4, shape: 'box', min: [39.3, 53.0, 0.0], max: [40.6, 60.2, 3.2] },
-    // Bases aislantes de los pines.
+    // Bases/plásticos aislantes oscuros de los pines.
     { componentIndex: 0, materialIndex: 5, shape: 'box', min: [30.3, 58.2, 0.0], max: [31.9, 60.0, 1.8] },
     { componentIndex: 0, materialIndex: 5, shape: 'box', min: [33.1, 58.2, 0.0], max: [34.7, 60.0, 1.8] },
     { componentIndex: 0, materialIndex: 5, shape: 'box', min: [36.1, 58.2, 0.0], max: [37.7, 60.0, 1.8] },
@@ -315,10 +314,10 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   ],
   materialOptions: {
     perMaterial: [
-      { metalness: 0.04, roughness: 0.58 },
-      { metalness: 0.0, roughness: 0.42 },
-      { metalness: 0.02, roughness: 0.82 },
-      { metalness: 0.0, roughness: 0.48 },
+      { metalness: 0.02, roughness: 0.68 },
+      { metalness: 0.0, roughness: 0.46 },
+      { metalness: 0.02, roughness: 0.78 },
+      { metalness: 0.0, roughness: 0.52 },
       { metalness: 0.62, roughness: 0.3 },
       { metalness: 0.02, roughness: 0.62 },
       { metalness: 0.0, roughness: 0.55 }
