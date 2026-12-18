@@ -282,6 +282,39 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   rawOrientation: true,
   scale: 1
 }, {
+  id: 'sensor_hc_sr04',
+  name: 'Sensor ultrasónico HC-SR04',
+  category: 'Sensores',
+  description: 'Módulo ultrasónico HC-SR04 con placa electrónica azul, dos transductores cilíndricos blancos con rejillas oscuras, resonador ovalado y cuatro pines metálicos. Modelo STL original.',
+  modelPath: './modelos/sensores/hc-sr04.stl',
+  material: 'PCB, plástico y contactos metálicos',
+  colorHex: '#0876A5',
+  materialColors: ['#0876A5', '#D9DEE2', '#263746', '#E9E3D2', '#C7CCD2', '#171C22', '#F1F2E9'],
+  materialRegions: [
+    { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'z', center: [23.5, 65.5], radius: 7.6, min: 3.0, max: 19.91 },
+    { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'z', center: [47.5, 65.5], radius: 7.6, min: 3.0, max: 19.91 },
+    { componentIndex: 0, materialIndex: 2, shape: 'cylinder', axis: 'z', center: [23.5, 65.5], radius: 6.45, min: 18.0, max: 19.91 },
+    { componentIndex: 0, materialIndex: 2, shape: 'cylinder', axis: 'z', center: [47.5, 65.5], radius: 6.45, min: 18.0, max: 19.91 },
+    { componentIndex: 0, materialIndex: 3, shape: 'box', min: [30.5, 73.0, 15.5], max: [40.5, 77.8, 19.91] },
+    { componentIndex: 0, materialIndex: 5, shape: 'box', min: [27.0, 53.0, 1.0], max: [44.0, 57.5, 5.0] },
+    { componentIndex: 0, materialIndex: 4, shape: 'box', min: [27.5, 53.0, 0.0], max: [43.5, 56.8, 8.0] },
+    { componentIndex: 0, materialIndex: 6, shape: 'box', min: [29.0, 59.0, 1.0], max: [42.0, 71.5, 3.2] }
+  ],
+  materialOptions: {
+    perMaterial: [
+      { metalness: 0.04, roughness: 0.58 },
+      { metalness: 0.0, roughness: 0.42 },
+      { metalness: 0.02, roughness: 0.82 },
+      { metalness: 0.0, roughness: 0.48 },
+      { metalness: 0.62, roughness: 0.3 },
+      { metalness: 0.02, roughness: 0.62 },
+      { metalness: 0.0, roughness: 0.55 }
+    ]
+  },
+  fallbackPorts: [],
+  rawOrientation: true,
+  scale: 1
+}, {
   id: 'sensor_rotary_speed_encoder',
   name: 'Rotary Speed Encoder',
   category: 'Otros',
