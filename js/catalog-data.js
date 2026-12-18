@@ -293,9 +293,10 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   splitMaterialsByConnectedShells: true,
   materialRegions: [
     // Centros reales de los transductores: X=23.5/47.5, Y≈68.4; ejes longitudinales Z.
-    // El radio se ajusta al contorno exterior del cilindro sin invadir la PCB.
-    { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'z', center: [23.5, 68.4], radius: 8.6, min: 3.0, max: 19.91 },
-    { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'z', center: [47.5, 68.4], radius: 8.6, min: 3.0, max: 19.91 },
+    // Se amplía el radio para incluir las caras triangulares exteriores del STL.
+    // El inicio en Z=5.8 evita colorear la PCB, que queda debajo de los cilindros.
+    { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'z', center: [23.5, 68.4], radius: 10.8, min: 5.8, max: 19.91 },
+    { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'z', center: [47.5, 68.4], radius: 10.8, min: 5.8, max: 19.91 },
     // Rejillas oscuras de las caras frontales.
     { componentIndex: 0, materialIndex: 2, shape: 'cylinder', axis: 'z', center: [23.5, 68.4], radius: 7.7, min: 18.0, max: 19.91 },
     { componentIndex: 0, materialIndex: 2, shape: 'cylinder', axis: 'z', center: [47.5, 68.4], radius: 7.7, min: 18.0, max: 19.91 },
