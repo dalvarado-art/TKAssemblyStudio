@@ -201,8 +201,8 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
     // Estas coordenadas ya están expresadas en el espacio local centrado de la malla.
     { name: 'rail-positive-top', color: '#E53935', position: [-0.75, 23.55, 4.80], size: [78, 0.55, 0.04] },
     { name: 'rail-negative-top', color: '#2563EB', position: [-0.75, 17.95, 4.80], size: [78, 0.55, 0.04] },
-    { name: 'rail-positive-bottom', color: '#E53935', position: [-0.75, -23.55, 4.80], size: [78, 0.55, 0.04] },
-    { name: 'rail-negative-bottom', color: '#2563EB', position: [-0.75, -17.95, 4.80], size: [78, 0.55, 0.04] }
+    { name: 'rail-positive-bottom', color: '#E53935', position: [-0.75, -19.45, 4.80], size: [78, 0.55, 0.04] },
+    { name: 'rail-negative-bottom', color: '#2563EB', position: [-0.75, -25.05, 4.80], size: [78, 0.55, 0.04] }
   ],
   materialOptions: { perMaterial: [
     { metalness: 0.0, roughness: 0.72 },
