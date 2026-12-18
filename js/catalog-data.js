@@ -197,10 +197,10 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   materialColors: ['#F5F3E9'],
   surfaceOverlays: [
     // Rieles de alimentación: rojo (+) y azul (−), aplicados como bandas continuas sobre la cara superior.
-    { name: 'rail-positive-top', color: '#E53935', position: [0.75, 22.25, 8.59], size: [82, 0.42, 0.035] },
-    { name: 'rail-negative-top', color: '#2563EB', position: [0.75, 20.35, 8.59], size: [82, 0.42, 0.035] },
-    { name: 'rail-positive-bottom', color: '#E53935', position: [0.75, -22.25, 8.59], size: [82, 0.42, 0.035] },
-    { name: 'rail-negative-bottom', color: '#2563EB', position: [0.75, -20.35, 8.59], size: [82, 0.42, 0.035] }
+    { name: 'rail-positive-top', color: '#E53935', position: [0, 21.8, 8.57], size: [78, 0.55, 0.04] },
+    { name: 'rail-negative-top', color: '#2563EB', position: [0, 19.9, 8.57], size: [78, 0.55, 0.04] },
+    { name: 'rail-positive-bottom', color: '#E53935', position: [0, -21.8, 8.57], size: [78, 0.55, 0.04] },
+    { name: 'rail-negative-bottom', color: '#2563EB', position: [0, -19.9, 8.57], size: [78, 0.55, 0.04] }
   ],
   materialOptions: { perMaterial: [
     { metalness: 0.0, roughness: 0.72 },
