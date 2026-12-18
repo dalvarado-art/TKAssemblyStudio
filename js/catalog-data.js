@@ -126,14 +126,14 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   colorHex: '#181818',
   splitMaterialsByConnectedShells: true,
   // El STL contiene tres islas: los dos terminales (primero) y el cuerpo (tercero).
-  materialColors: ['#C7CCD2', '#181818'],
+  // El índice 0 es el cuerpo negro (colorHex); el índice 1 son las patas plateadas.
+  materialColors: ['#181818', '#D9DEE5'],
   // Orden de componentes por altura Z: terminal inferior, terminal superior y cuerpo.
-  // El material base (índice 0) se aplica al cuerpo negro; los pines usan índice 1 plateado.
   componentMaterials: [1, 1, 0],
   materialOptions: {
     perMaterial: [
-      { metalness: 0.82, roughness: 0.27 },
-      { metalness: 0.02, roughness: 0.72 }
+      { metalness: 0.02, roughness: 0.72 },
+      { metalness: 0.32, roughness: 0.38 }
     ]
   },
   fallbackPorts: [],
