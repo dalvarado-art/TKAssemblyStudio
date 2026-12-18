@@ -452,6 +452,20 @@ let catalogController, persistenceController, tools3DController, interfaceContro
                   const cx = (positions.getX(triangle * 3) + positions.getX(triangle * 3 + 1) + positions.getX(triangle * 3 + 2)) / 3;
                   const cy = (positions.getY(triangle * 3) + positions.getY(triangle * 3 + 1) + positions.getY(triangle * 3 + 2)) / 3;
                   const cz = (positions.getZ(triangle * 3) + positions.getZ(triangle * 3 + 1) + positions.getZ(triangle * 3 + 2)) / 3;
+                  // Normal unitaria del triángulo: distingue la pared curva del
+                  // transductor (normal principalmente horizontal) de la PCB (normal Z).
+                  const p0x = positions.getX(triangle * 3), p0y = positions.getY(triangle * 3), p0z = positions.getZ(triangle * 3);
+                  const e1x = positions.getX(triangle * 3 + 1) - p0x;
+                  const e1y = positions.getY(triangle * 3 + 1) - p0y;
+                  const e1z = positions.getZ(triangle * 3 + 1) - p0z;
+                  const e2x = positions.getX(triangle * 3 + 2) - p0x;
+                  const e2y = positions.getY(triangle * 3 + 2) - p0y;
+                  const e2z = positions.getZ(triangle * 3 + 2) - p0z;
+                  const normalX = e1y * e2z - e1z * e2y;
+                  const normalY = e1z * e2x - e1x * e2z;
+                  const normalZ = e1x * e2y - e1y * e2x;
+                  const normalLength = Math.hypot(normalX, normalY, normalZ) || 1;
+                  const absNormalZ = Math.abs(normalZ) / normalLength;
                   if (region.shape === 'cylinder') {
                     const point = [cx, cy, cz];
                     const axisIndex = ({ x: 0, y: 1, z: 2 })[region.axis] ?? 2;
@@ -459,7 +473,8 @@ let catalogController, persistenceController, tools3DController, interfaceContro
                     const axial = point[axisIndex];
                     const dx = point[radialAxes[0]] - region.center[0];
                     const dy = point[radialAxes[1]] - region.center[1];
-                    if (axial >= region.min && axial <= region.max && Math.hypot(dx, dy) <= region.radius) {
+                    if (axial >= region.min && axial <= region.max && Math.hypot(dx, dy) <= region.radius &&
+                      (region.maxAbsNormalZ == null || absNormalZ <= region.maxAbsNormalZ)) {
                       materialIndex = region.materialIndex;
                     }
                   } else if (region.shape === 'box') {
