@@ -187,6 +187,28 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   rawOrientation: true,
   scale: 1
 }, {
+  id: 'batteryholder_4xaa',
+  name: 'Portapilas 4 x AA',
+  category: 'Baterías',
+  description: 'Portapilas para cuatro baterías AA. Carcasa plástica negra con contactos y resortes metálicos plateados. Dimensiones aproximadas: 57 × 62 × 16.5 mm.',
+  modelPath: './modelos/Baterias/batteryholder-4xAA.stl',
+  material: 'Plástico y contactos metálicos',
+  colorHex: '#181C24',
+  splitMaterialsByConnectedShells: true,
+  // La carcasa es la primera isla del STL; las demás islas son contactos,
+  // terminales y resortes, que se muestran en acabado metálico plateado.
+  materialColors: ['#181C24', '#C7CCD2'],
+  componentMaterials: [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  materialOptions: {
+    perMaterial: [
+      { metalness: 0.02, roughness: 0.62 },
+      { metalness: 0.82, roughness: 0.27 }
+    ]
+  },
+  fallbackPorts: [],
+  rawOrientation: true,
+  scale: 1
+}, {
   id: 'protoboard_400',
   name: 'Protoboard 400 puntos',
   category: 'Otros',
