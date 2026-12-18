@@ -292,20 +292,21 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   materialColors: ['#0876A5', '#D9DEE2', '#263746', '#E9E3D2', '#C7CCD2', '#171C22', '#F1F2E9'],
   splitMaterialsByConnectedShells: true,
   materialRegions: [
-    // La PCB ocupa el plano X-Y; los transductores sobresalen perpendicularmente en Z.
-    { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'z', center: [23.5, 65.5], radius: 9.2, min: 3.0, max: 19.91 },
-    { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'z', center: [47.5, 65.5], radius: 9.2, min: 3.0, max: 19.91 },
-    // Rejillas oscuras únicamente en la cara frontal.
-    { componentIndex: 0, materialIndex: 2, shape: 'cylinder', axis: 'z', center: [23.5, 65.5], radius: 7.7, min: 18.0, max: 19.91 },
-    { componentIndex: 0, materialIndex: 2, shape: 'cylinder', axis: 'z', center: [47.5, 65.5], radius: 7.7, min: 18.0, max: 19.91 },
-    // Resonador central: pequeño componente ovalado sobre la placa.
+    // Centros reales de los transductores: X=23.5/47.5, Y≈68.4; ejes longitudinales Z.
+    // El radio se ajusta al contorno exterior del cilindro sin invadir la PCB.
+    { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'z', center: [23.5, 68.4], radius: 8.6, min: 3.0, max: 19.91 },
+    { componentIndex: 0, materialIndex: 1, shape: 'cylinder', axis: 'z', center: [47.5, 68.4], radius: 8.6, min: 3.0, max: 19.91 },
+    // Rejillas oscuras de las caras frontales.
+    { componentIndex: 0, materialIndex: 2, shape: 'cylinder', axis: 'z', center: [23.5, 68.4], radius: 7.7, min: 18.0, max: 19.91 },
+    { componentIndex: 0, materialIndex: 2, shape: 'cylinder', axis: 'z', center: [47.5, 68.4], radius: 7.7, min: 18.0, max: 19.91 },
+    // Resonador central.
     { componentIndex: 0, materialIndex: 3, shape: 'box', min: [30.5, 69.0, 1.2], max: [40.5, 77.81, 5.5] },
-    // Cuatro pines metálicos que salen por el borde inferior.
+    // Cuatro terminales metálicos.
     { componentIndex: 0, materialIndex: 4, shape: 'box', min: [30.5, 53.0, 0.0], max: [31.8, 60.2, 3.2] },
     { componentIndex: 0, materialIndex: 4, shape: 'box', min: [33.3, 53.0, 0.0], max: [34.6, 60.2, 3.2] },
     { componentIndex: 0, materialIndex: 4, shape: 'box', min: [36.3, 53.0, 0.0], max: [37.6, 60.2, 3.2] },
     { componentIndex: 0, materialIndex: 4, shape: 'box', min: [39.3, 53.0, 0.0], max: [40.6, 60.2, 3.2] },
-    // Aislantes negros de los terminales.
+    // Bases aislantes de los pines.
     { componentIndex: 0, materialIndex: 5, shape: 'box', min: [30.3, 58.2, 0.0], max: [31.9, 60.0, 1.8] },
     { componentIndex: 0, materialIndex: 5, shape: 'box', min: [33.1, 58.2, 0.0], max: [34.7, 60.0, 1.8] },
     { componentIndex: 0, materialIndex: 5, shape: 'box', min: [36.1, 58.2, 0.0], max: [37.7, 60.0, 1.8] },
