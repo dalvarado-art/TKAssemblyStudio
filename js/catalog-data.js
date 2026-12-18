@@ -127,7 +127,9 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   splitMaterialsByConnectedShells: true,
   // El STL contiene tres islas: los dos terminales (primero) y el cuerpo (tercero).
   materialColors: ['#C7CCD2', '#181818'],
-  componentMaterials: [0, 0, 1],
+  // Orden de componentes por altura Z: terminal inferior, terminal superior y cuerpo.
+  // El material base (índice 0) se aplica al cuerpo negro; los pines usan índice 1 plateado.
+  componentMaterials: [1, 1, 0],
   materialOptions: {
     perMaterial: [
       { metalness: 0.82, roughness: 0.27 },
