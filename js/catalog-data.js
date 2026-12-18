@@ -117,6 +117,27 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   modelRotation: [0, 0, -Math.PI / 2],
   scale: 1
 }, {
+  id: 'actuator_buzzer',
+  name: 'Buzzer',
+  category: 'Actuadores',
+  description: 'Zumbador piezoeléctrico cilíndrico negro con dos terminales metálicos. Modelo de buzzer pasivo/activo de dos pines.',
+  modelPath: './modelos/actuadores/buzzer.stl',
+  material: 'Plástico y terminales metálicos',
+  colorHex: '#181818',
+  splitMaterialsByConnectedShells: true,
+  // El STL contiene tres islas: los dos terminales (primero) y el cuerpo (tercero).
+  materialColors: ['#C7CCD2', '#181818'],
+  componentMaterials: [0, 0, 1],
+  materialOptions: {
+    perMaterial: [
+      { metalness: 0.82, roughness: 0.27 },
+      { metalness: 0.02, roughness: 0.72 }
+    ]
+  },
+  fallbackPorts: [],
+  rawOrientation: true,
+  scale: 1
+}, {
   id: 'actuator_led_5mm',
   name: 'LED 5 mm',
   category: 'Actuadores',
