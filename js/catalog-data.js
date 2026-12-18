@@ -290,6 +290,7 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
   material: 'PCB, plástico y contactos metálicos',
   colorHex: '#0876A5',
   materialColors: ['#0876A5', '#D9DEE2', '#263746', '#E9E3D2', '#C7CCD2', '#171C22', '#F1F2E9'],
+  splitMaterialsByConnectedShells: true,
   materialRegions: [
     // El STL está orientado con la placa en el plano X-Z y la profundidad en Y.
     // Carcasas cilíndricas blancas: ejes longitudinales paralelos a Y.
