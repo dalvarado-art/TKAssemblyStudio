@@ -296,8 +296,12 @@ export const PRELOADED_PARTS = [5, 6, 10, 30].map(length => ({
     { componentIndex: 0, materialIndex: 2, shape: 'cylinder', axis: 'z', center: [23.5, 65.5], radius: 6.45, min: 18.0, max: 19.91 },
     { componentIndex: 0, materialIndex: 2, shape: 'cylinder', axis: 'z', center: [47.5, 65.5], radius: 6.45, min: 18.0, max: 19.91 },
     { componentIndex: 0, materialIndex: 3, shape: 'box', min: [30.5, 73.0, 15.5], max: [40.5, 77.8, 19.91] },
-    { componentIndex: 0, materialIndex: 5, shape: 'box', min: [27.0, 53.0, 1.0], max: [44.0, 57.5, 5.0] },
-    { componentIndex: 0, materialIndex: 4, shape: 'box', min: [27.5, 53.0, 0.0], max: [43.5, 56.8, 8.0] },
+    { componentIndex: 0, materialIndex: 5, shape: 'box', min: [29.5, 58.2, 0.0], max: [41.5, 61.0, 4.0] },
+    // Cuatro pines metálicos individuales que sobresalen del borde de la placa.
+    { componentIndex: 0, materialIndex: 4, shape: 'box', min: [30.7, 53.0, 0.4], max: [31.8, 59.0, 3.2] },
+    { componentIndex: 0, materialIndex: 4, shape: 'box', min: [33.5, 53.0, 0.4], max: [34.5, 59.0, 3.2] },
+    { componentIndex: 0, materialIndex: 4, shape: 'box', min: [36.5, 53.0, 0.4], max: [37.5, 59.0, 3.2] },
+    { componentIndex: 0, materialIndex: 4, shape: 'box', min: [39.5, 53.0, 0.4], max: [40.5, 59.0, 3.2] },
     { componentIndex: 0, materialIndex: 6, shape: 'box', min: [29.0, 59.0, 1.0], max: [42.0, 71.5, 3.2] }
   ],
   materialOptions: {
